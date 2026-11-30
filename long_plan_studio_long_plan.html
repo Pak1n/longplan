@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Long Plan Studio — ระบบกรอกรายงานการพยาบาลอัตโนมัติ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip สำหรับอ่านและแก้ไขโครงสร้าง XML ของไฟล์ .docx -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Google Identity Services & Google API Client (เชื่อมต่อ Google Drive Server โดยตรง) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://apis.google.com/js/api.js" async defer></script>
+    <!-- Google Fonts: Inter + Anuphan (ฟอนต์ไทยสไตล์โมเดิร์นเข้ากับ Apple UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --apple-bg: #F5F5F7;
+            --apple-card: rgba(255, 255, 255, 0.82);
+            --apple-text: #1D1D1F;
+            --apple-secondary: #86868B;
+            --apple-blue: #0071E3;
+            --apple-blue-hover: #0077ED;
+            --apple-border: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', 'Anuphan', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--apple-bg);
+            color: var(--apple-text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Apple Frosted Glassmorphism */
+        .apple-nav {
+            background: rgba(251, 251, 253, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--apple-border);
+        }
+
+        .apple-card {
+            background: var(--apple-card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border-radius: 24px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .apple-card:hover {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Apple Signature Pill Button */
+        .apple-btn-primary {
+            background-color: var(--apple-blue);
+            color: #FFFFFF;
+            border-radius: 980px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
+        }
+
+        .apple-btn-primary:hover:not(:disabled) {
+            background-color: var(--apple-blue-hover);
+            transform: scale(1.015);
+            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.35);
+        }
+
+        .apple-btn-primary:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .apple-btn-primary:disabled {
+            background-color: #D2D2D7;
+            color: #86868B;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Dropzone Styling */
+        .apple-dropzone {
+            border: 1.5px dashed #C7C7CC;
+            border-radius: 18px;
+            background: rgba(245, 245, 247, 0.6);
+            transition: all 0.25s ease;
+        }
+
+        .apple-dropzone:hover, .apple-dropzone.dragover {
+            border-color: var(--apple-blue);
+            background: rgba(0, 113, 227, 0.04);
+        }
+
+        /* iOS Toggle Switch */
+        .ios-switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 28px;
+        }
+        .ios-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .ios-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #E5E5EA;
+            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 34px;
+        }
+        .ios-slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        input:checked + .ios-slider {
+            background-color: #34C759;
+        }
+        input:checked + .ios-slider:before {
+            transform: translateX(18px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1D1D6;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #AEAEB2;
+        }
+
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Top Apple Glass Navigation Bar -->
+    <header class="apple-nav sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0071E3] to-[#40A9FF] flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <span class="font-semibold text-[17px] tracking-tight text-[#1D1D1F]">Long Plan Studio</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="scrollToAskAI()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-2xs">
+                    <span>💬 ถาม AI เพิ่มเติม</span>
+                </button>
+                <span id="cloudStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#0071E3]"></span>
+                    Drive Cloud Ready
+                </span>
+                <button id="openSettingsBtn" class="p-2 rounded-full hover:bg-black/5 text-[#1D1D1F] transition" title="ตั้งค่า API Key & Google Drive Client ID">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
+
+        <!-- Hero Section -->
+        <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/5 shadow-xs text-xs font-medium text-[#86868B]">
+                <span>☁️ เชื่อมต่อ Google Drive Server • ไม่กินพื้นที่ & ไม่หน่วงเครื่อง</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F] leading-[1.15]">
+                กรอกรายงาน Long Plan<br>
+                <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ในคลิกเดียว</span>
+            </h1>
+            <p class="text-[15px] sm:text-[17px] text-[#86868B] font-normal leading-relaxed">
+                ดึงไฟล์ต้นฉบับและภาพถ่ายลายมือจาก Google Drive โดยตรง ประมวลผลผ่านเซิร์ฟเวอร์ AI แล้วเซฟไฟล์ที่กรอกเสร็จแล้วกลับขึ้น Drive อัตโนมัติพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
+            </p>
+        </section>
+
+        <!-- Cloud Connection Bar (Google Drive Server Direct Mode) -->
+        <section class="apple-card p-5 sm:p-6 bg-gradient-to-r from-white via-[#F5F9FF] to-white border border-[#0071E3]/15">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#E8F2FF] text-[#0071E3] flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm1.73 0l6.55 11.5h6.86L16.3 3.5H9.44zm6.05 12.5l-3.43 6h10.29l3.43-6H15.49z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">เชื่อมต่อพื้นที่ Google Drive ของคุณ</h3>
+                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F5F7] text-[#86868B]">โหมดเลือกไฟล์ทั่วไป</span>
+                        </div>
+                        <p id="driveConnDesc" class="text-xs text-[#86868B] mt-0.5">ล็อกอิน Google Drive เพื่อเลือกโฟลเดอร์และเซฟไฟล์ผลลัพธ์กลับขึ้น Drive อัตโนมัติ (ไม่เปลืองสเปกเครื่อง)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="connectGoogleDriveBtn" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-xs flex items-center gap-2">
+                        <span>🔗 ล็อกอิน Google Drive</span>
+                    </button>
+                    <button type="button" id="disconnectDriveBtn" class="hidden px-3 py-2 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
+                        ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Google Drive Browser Panel (แสดงเมื่อเชื่อมต่อสำเร็จ) -->
+            <div id="driveCloudBrowser" class="hidden mt-5 pt-5 border-t border-black/5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-[#1D1D1F]">📄 เลือกไฟล์แบบฟอร์มต้นฉบับใน Drive:</label>
+                        <select id="driveTemplateSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/10 text-xs sm:text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
+                            <option value="">-- กำลังโหลดรายชื่อไฟล์... --</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold text-[#1D1D1F]">📁 เลือกโฟลเดอร์รูปภาพ/PDF ข้อมูลเคสใน Drive:</label>
+                        <select id="driveFolderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/10 text-xs sm:text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
+                            <option value="">-- กำลังโหลดรายชื่อโฟลเดอร์... --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 text-xs text-[#1D1D1F] cursor-pointer">
+                        <input type="checkbox" id="autoSaveToDriveCheck" checked class="rounded text-[#0071E3] focus:ring-0">
+                        <span>บันทึกไฟล์ที่กรอกเสร็จแล้วกลับเข้าโฟลเดอร์นี้ใน Google Drive อัตโนมัติ</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="refreshDriveListBtn" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
+                            🔄 รีเฟรช Drive
+                        </button>
+                        <button type="button" id="loadFromDriveCloudBtn" class="apple-btn-primary px-4 py-1.5 text-xs">
+                            ⬇️ ดึงไฟล์ที่เลือกเข้าสู่ระบบ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error / Message Banner (Replaces alert()) -->
+        <div id="messageBanner" class="hidden rounded-2xl p-4 flex items-start gap-3 transition-all duration-300">
+            <div id="messageIcon" class="mt-0.5 shrink-0"></div>
+            <div class="flex-1 text-sm leading-relaxed" id="messageText"></div>
+            <button onclick="hideMessage()" class="text-current opacity-60 hover:opacity-100 p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Step 1: Upload DOCX Template -->
+        <section class="apple-card p-6 sm:p-8 space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">1</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">แบบฟอร์มรายงานต้นฉบับ</h2>
+                        <p class="text-xs sm:text-sm text-[#86868B]">รองรับทุกนามสกุลไฟล์ (.docx, .doc, .pdf, รูปภาพ, .txt ฯลฯ)</p>
+                    </div>
+                </div>
+                <span id="docxBadge" class="hidden px-3 py-1 rounded-full text-xs font-medium bg-[#E8F8EE] text-[#248A3D]">พร้อมใช้งาน</span>
+            </div>
+
+            <div id="docxDropzone" class="apple-dropzone p-6 sm:p-8 text-center cursor-pointer relative">
+                <input type="file" id="docxInput" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <div id="docxEmptyState" class="space-y-2.5 pointer-events-none">
+                    <div class="w-12 h-12 rounded-2xl bg-white shadow-xs border border-black/5 mx-auto flex items-center justify-center text-[#0071E3]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                    </div>
+                    <p class="text-sm sm:text-base font-medium text-[#1D1D1F]">แตะเพื่อเลือกไฟล์แบบฟอร์มทุกรูปแบบ หรือลากไฟล์มาวางที่นี่</p>
+                    <p class="text-xs text-[#86868B]">รองรับทั้ง .docx ต้นฉบับ (คงฟอนต์เดิม) และไฟล์แบบฟอร์ม .pdf / รูปภาพ / ข้อความ (แปลงเป็น .docx ให้อัตโนมัติ)</p>
+                </div>
+
+                <div id="docxLoadedState" class="hidden flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-black/5 shadow-xs text-left">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div id="templateExtBadge" class="w-11 h-11 rounded-xl bg-[#E8F2FF] text-[#0071E3] flex items-center justify-center shrink-0 font-bold text-xs uppercase">
+                            DOCX
+                        </div>
+                        <div class="min-w-0">
+                            <p id="docxFileName" class="text-sm font-semibold text-[#1D1D1F] truncate">filename.docx</p>
+                            <p id="docxStats" class="text-xs text-[#86868B] mt-0.5">พบช่องว่างที่ต้องกรอก 0 จุด</p>
+                        </div>
+                    </div>
+                    <button type="button" id="removeDocxBtn" class="relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition shrink-0">
+                        เปลี่ยนไฟล์
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Case Data Sources (All File Types Supported) -->
+        <section class="apple-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">2</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ข้อมูลเคสผู้ป่วย (รองรับไฟล์ทุกรูปแบบ)</h2>
+                        <p class="text-xs sm:text-sm text-[#86868B]">อัปโหลดรูปถ่ายลายมือ, PDF, Word, Excel, ข้อความ หรือไฟล์ใดก็ได้ (เลือกหลายไฟล์พร้อมกันได้)</p>
+                    </div>
+                </div>
+                <span id="filesCountBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#86868B]">0 ไฟล์</span>
+            </div>
+
+            <!-- Multi-File Dropzone (No accept restriction = all files allowed) -->
+            <div id="caseDropzone" class="apple-dropzone p-6 sm:p-8 text-center cursor-pointer relative">
+                <input type="file" id="caseFilesInput" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <div class="space-y-2.5 pointer-events-none">
+                    <div class="w-12 h-12 rounded-2xl bg-white shadow-xs border border-black/5 mx-auto flex items-center justify-center text-[#0071E3]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-sm sm:text-base font-medium text-[#1D1D1F]">แตะเพื่อเลือกไฟล์ข้อมูลเคสทุกรูปแบบ หรือถ่ายรูปจาก iPad/iPhone</p>
+                    <p class="text-xs text-[#86868B]">รองรับ JPG, PNG, HEIC, PDF, DOCX, TXT, CSV, XLSX และไฟล์อื่นๆ • ประมวลผลใน RAM 100%</p>
+                </div>
+            </div>
+
+            <!-- File Previews Grid -->
+            <div id="previewGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1"></div>
+
+            <!-- Handwriting Enhancement Toggle -->
+            <div class="flex items-center justify-between p-4 rounded-2xl bg-[#F5F5F7]/80 border border-black/5">
+                <div class="pr-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-[#1D1D1F]">✨ เพิ่มความคมชัดลายมืออัตโนมัติ</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#0071E3]/10 text-[#0071E3]">แนะนำ</span>
+                    </div>
+                    <p class="text-xs text-[#86868B] mt-0.5">ปรับ Contrast และ Sharpness ของเส้นปากกา/ดินสอใน RAM ก่อนส่งให้ AI อ่าน</p>
+                </div>
+                <label class="ios-switch shrink-0">
+                    <input type="checkbox" id="enhanceToggle" checked>
+                    <span class="ios-slider"></span>
+                </label>
+            </div>
+
+            <!-- Optional Google Drive Folder Link -->
+            <div class="pt-2 border-t border-black/5 space-y-2.5">
+                <label class="block text-xs font-semibold text-[#1D1D1F]">🔗 หรือวางลิงก์โฟลเดอร์ Google Drive (เปิดแชร์สาธารณะ):</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm transition">
+                    <button type="button" id="fetchDriveBtn" class="px-4 py-2.5 rounded-xl bg-white border border-black/10 hover:bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] transition shrink-0">
+                        ดึงไฟล์จาก Drive
+                    </button>
+                </div>
+                <p class="text-[11px] text-[#86868B] leading-relaxed">
+                    💡 หมายเหตุ: หากเบราว์เซอร์ติดนโยบายความปลอดภัย (CORS) ของ Google Drive แนะนำให้กดเลือกไฟล์จากแอป <strong>Files (ไฟล์)</strong> บน iPhone/iPad ซึ่งสามารถกดเลือกโฟลเดอร์ใน Google Drive ได้โดยตรงและเสถียร 100% ครับ
+                </p>
+            </div>
+        </section>
+
+        <!-- Step 3: AI Processing & Real-time Progress -->
+        <section class="apple-card p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">3</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ประมวลผลด้วย Gemini AI</h2>
+                        <p class="text-xs sm:text-sm text-[#86868B]">วิเคราะห์ข้อมูล แกะลายมือ และไฮไลท์จุดตรวจสอบสีแดง</p>
+                    </div>
+                </div>
+
+                <!-- Apple Segmented Control for Model -->
+                <div class="inline-flex p-1 rounded-full bg-[#F5F5F7] border border-black/5 self-start sm:self-auto">
+                    <button type="button" data-model="gemini-3-flash-preview" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
+                        ⚡ Flash (รวดเร็ว)
+                    </button>
+                    <button type="button" data-model="gemini-2.5-pro" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
+                        🧠 Pro (ละเอียดสูง)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Action Button -->
+            <div class="pt-1">
+                <button type="button" id="startProcessBtn" class="apple-btn-primary w-full py-4 px-6 text-base sm:text-[17px] flex items-center justify-center gap-2.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span>เริ่มวิเคราะห์และกรอกข้อมูลลงไฟล์ Word</span>
+                </button>
+            </div>
+
+            <!-- Real-time Progress Container -->
+            <div id="progressSection" class="hidden space-y-3 pt-2">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                    <span id="progressStatusText" class="font-medium text-[#1D1D1F] animate-pulse-subtle">กำลังเตรียมข้อมูล...</span>
+                    <span id="progressPercentText" class="font-bold text-[#0071E3] tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#E5E5EA] rounded-full overflow-hidden">
+                    <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#0071E3] to-[#30B0C7] rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+                <div id="logContainer" class="p-3.5 rounded-2xl bg-[#F5F5F7] text-xs text-[#86868B] space-y-1.5 max-h-36 overflow-y-auto font-mono"></div>
+            </div>
+        </section>
+
+        <!-- Step 4: Results & Download Section -->
+        <section id="resultSection" class="hidden apple-card p-6 sm:p-8 space-y-6 border-2 border-[#0071E3]/20">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/5 pb-5">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F8EE] text-[#248A3D] text-xs font-semibold">
+                        ✓ เสร็จสมบูรณ์ 100%
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-[#1D1D1F]">รายงาน Long Plan พร้อมดาวน์โหลด</h2>
+                    <p class="text-xs sm:text-sm text-[#86868B]">ตรวจสอบจุดที่ไฮไลท์สีแดงก่อนนำไปใช้งานจริง</p>
+                </div>
+                <button type="button" id="downloadDocxBtn" class="apple-btn-primary px-6 py-3.5 text-sm sm:text-base flex items-center justify-center gap-2 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>ดาวน์โหลดไฟล์ Word (.docx)</span>
+                </button>
+            </div>
+
+            <!-- Google Drive Saved Link Banner -->
+            <div id="driveSavedBanner" class="hidden p-4 rounded-2xl bg-[#E8F2FF] border border-[#0071E3]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs sm:text-sm text-[#0071E3] font-medium">
+                    <span>☁️ บันทึกไฟล์ลง Google Drive ของคุณเรียบร้อยแล้ว!</span>
+                </div>
+                <a id="openDriveFileLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition text-center">
+                    เปิดดูไฟล์ใน Google Drive ↗
+                </a>
+            </div>
+
+            <!-- Summary Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div class="p-4 rounded-2xl bg-[#F5F5F7]">
+                    <p class="text-xs text-[#86868B]">ช่องที่กรอกข้อมูลทั้งหมด</p>
+                    <p id="statTotalFilled" class="text-2xl font-bold text-[#1D1D1F] mt-1 tabular-nums">0</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#E8F8EE]/70">
+                    <p class="text-xs text-[#248A3D]">ข้อมูลชัดเจน (มั่นใจสูง)</p>
+                    <p id="statConfident" class="text-2xl font-bold text-[#248A3D] mt-1 tabular-nums">0</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-[#FFEBEB]/80">
+                    <p class="text-xs text-[#D70015]">จุดไฮไลท์สีแดง (ควรตรวจสอบ)</p>
+                    <p id="statUncertain" class="text-2xl font-bold text-[#D70015] mt-1 tabular-nums">0</p>
+                </div>
+            </div>
+
+            <!-- Interactive Preview Table -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-[#1D1D1F]">ตัวอย่างข้อมูลที่กรอกลงในเอกสาร</h3>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="filterAllBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white">ทั้งหมด</button>
+                        <button type="button" id="filterRedBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FFEBEB] text-[#D70015]">เฉพาะจุดสีแดง</button>
+                    </div>
+                </div>
+                <div class="border border-black/10 rounded-2xl overflow-hidden bg-white">
+                    <div class="max-h-80 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-[#F5F5F7] text-[#86868B] sticky top-0 border-b border-black/5">
+                                <tr>
+                                    <th class="py-2.5 px-4 font-medium w-1/3">หัวข้อ / บริบทช่องว่าง</th>
+                                    <th class="py-2.5 px-4 font-medium">ข้อความที่ AI กรอกให้</th>
+                                    <th class="py-2.5 px-4 font-medium w-24 text-center">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewTableBody" class="divide-y divide-black/5"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 5: Interactive AI Q&A Assistant (ถาม AI เพิ่มเติมเกี่ยวกับเคสหรือคำตอบ) -->
+        <section id="askAiSection" class="apple-card p-6 sm:p-8 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#1D1D1F] to-[#434348] text-white flex items-center justify-center shadow-xs shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ถาม AI เพิ่มเติม (ผู้ช่วยวิเคราะห์เคส & คำตอบ)</h2>
+                        <p class="text-xs sm:text-sm text-[#86868B]">ถามได้ทุกเรื่อง เช่น ตรงนี้คืออะไร, ทำไมไฮไลท์สีแดง, แปลผล Lab หรือวิธีเขียนแผนการพยาบาล</p>
+                    </div>
+                </div>
+                <button type="button" id="clearChatBtn" class="self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#86868B] hover:text-[#1D1D1F] transition">
+                    ล้างแชท
+                </button>
+            </div>
+
+            <!-- Quick Suggestion Chips -->
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="sendQuickPrompt('อธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละจุดคืออะไร ไม่ชัดเจนตรงไหน และควรตรวจสอบอย่างไร?')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
+                    🔴 อธิบายจุดที่ไฮไลท์สีแดง
+                </button>
+                <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อมูลสำคัญของเคสนี้ (อาการสำคัญ, การวินิจฉัย, ยาที่ได้รับ และผล Lab ที่ผิดปกติ) แบบเข้าใจง่าย')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
+                    🩺 สรุปอาการสำคัญและผล Lab
+                </button>
+                <button type="button" onclick="sendQuickPrompt('จากข้อมูลเคสผู้ป่วยเด็กคนนี้ ควรตั้งข้อวินิจฉัยการพยาบาล (Nursing Diagnosis) อะไรบ้าง เรียงตามลำดับความสำคัญ พร้อมเหตุผล')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
+                    📋 ช่วยคิดข้อวินิจฉัยการพยาบาล
+                </button>
+                <button type="button" onclick="sendQuickPrompt('แนะนำวิธีการเขียนข้อมูลสนับสนุน (S/O) และกิจกรรมการพยาบาลให้สมบูรณ์สำหรับรายงาน Long Plan ฉบับนี้')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
+                    ✍️ วิธีเขียนแผนการพยาบาลตรงนี้
+                </button>
+            </div>
+
+            <!-- Chat Messages History -->
+            <div id="chatMessagesBox" class="space-y-4 max-h-[420px] overflow-y-auto p-4 rounded-2xl bg-[#F5F5F7]/70 border border-black/5">
+                <div class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
+                    <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%]">
+                        สวัสดีครับ! ผมพร้อมช่วยตอบคำถามเกี่ยวกับข้อมูลในรูปภาพลายมือ ไฟล์ PDF หรือคำตอบที่กรอกลงในรายงาน Long Plan คุณสามารถพิมพ์ถามหรือแนบไฟล์เพิ่มเติมตรงช่องด้านล่างได้เลยครับ
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attached Files Preview in Chat -->
+            <div id="chatAttachedList" class="hidden flex flex-wrap gap-2"></div>
+
+            <!-- Chat Input Area (Supports attaching any file type) -->
+            <div class="flex items-end gap-2 bg-[#F5F5F7] p-2 rounded-2xl border border-black/5 focus-within:border-[#0071E3] focus-within:bg-white transition">
+                <label class="p-2.5 rounded-xl hover:bg-black/5 text-[#86868B] hover:text-[#0071E3] cursor-pointer transition shrink-0" title="แนบไฟล์ทุกรูปแบบเพื่อถาม AI">
+                    <input type="file" id="chatFileInput" multiple class="hidden">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                    </svg>
+                </label>
+                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถาม เช่น 'ตรงนี้คืออะไร?', 'ยาตัวนี้ขนาดเท่าไหร่?', 'ทำไมตรงนี้ถึงไฮไลท์สีแดง?'..." class="flex-1 bg-transparent border-none focus:outline-none text-sm text-[#1D1D1F] py-2 px-1 resize-none max-h-32"></textarea>
+                <button type="button" id="sendChatBtn" class="apple-btn-primary px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
+                    <span>ส่งคำถาม</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-[#86868B] border-t border-black/5">
+        <p>Long Plan Studio • รองรับการทำงานบน Google Drive Server และประมวลผลแบบไม่เปลืองพื้นที่เครื่อง</p>
+    </footer>
+
+    <!-- Custom API Key & Google Drive Client ID Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-[#1D1D1F]">ตั้งค่า API & Google Drive</h3>
+                <button id="closeSettingsBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔑 Gemini API Key (ทางเลือก)</label>
+                    <p class="text-[11px] text-[#86868B] mb-1.5">เว้นว่างไว้เพื่อใช้ระบบอัตโนมัติ หรือใส่ Key ส่วนตัว (คั่นหลายอันด้วย <code>,</code>)</p>
+                    <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                </div>
+                <div class="pt-2 border-t border-black/5">
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID (สำหรับปุ่มล็อกอิน Drive)</label>
+                    <p class="text-[11px] text-[#86868B] mb-1.5">นำ Web Client ID จากโปรเจกต์ <code>MyLongPlanApp</code> ใน Google Cloud Console มาวางที่นี่</p>
+                    <input type="text" id="googleClientIdInput" placeholder="474632297309-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="saveSettingsBtn" class="apple-btn-primary px-5 py-2.5 text-sm">บันทึกการตั้งค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // State Management
+        // ============================================================================
+        const appState = {
+            templateFile: null,
+            isDocxTemplate: false,
+            templateMediaPart: null,
+            docxZip: null,
+            documentXmlDoc: null,
+            slots: [],
+            caseFiles: [],
+            selectedModel: "gemini-3-flash-preview",
+            customApiKeys: (localStorage.getItem("lp_gemini_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean),
+            googleClientId: localStorage.getItem("lp_google_client_id") || "",
+            googleAccessToken: null,
+            selectedDriveFolderId: null,
+            filledResults: [],
+            finalDocxBlob: null,
+            isProcessing: false,
+            chatHistory: [],
+            chatAttachments: []
+        };
+
+        // Sync inputs with saved localStorage values
+        const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
+        if (savedKeysStr) {
+            document.getElementById("customApiKeyInput").value = savedKeysStr;
+        }
+        if (appState.googleClientId) {
+            document.getElementById("googleClientIdInput").value = appState.googleClientId;
+        }
+
+        function scrollToAskAI() {
+            document.getElementById("askAiSection").scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(() => document.getElementById("chatInput").focus(), 400);
+        }
+
+        // ============================================================================
+        // UI Helpers: Banners, Modals, Model Switcher & Progress
+        // ============================================================================
+        function showMessage(text, type = "info") {
+            const banner = document.getElementById("messageBanner");
+            const icon = document.getElementById("messageIcon");
+            const msgText = document.getElementById("messageText");
+
+            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "bg-[#E8F8EE]", "text-[#248A3D]", "bg-[#E8F2FF]", "text-[#0071E3]");
+            if (type === "error") {
+                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else if (type === "success") {
+                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+            msgText.textContent = text;
+        }
+
+        function hideMessage() {
+            document.getElementById("messageBanner").classList.add("hidden");
+        }
+
+        const settingsModal = document.getElementById("settingsModal");
+        document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("hidden"));
+        document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
+
+        document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+            const rawKeys = document.getElementById("customApiKeyInput").value;
+            const clientId = document.getElementById("googleClientIdInput").value.trim();
+            appState.customApiKeys = rawKeys.split(",").map(k => k.trim()).filter(Boolean);
+            localStorage.setItem("lp_gemini_api_keys", rawKeys);
+            appState.googleClientId = clientId;
+            if (clientId) {
+                localStorage.setItem("lp_google_client_id", clientId);
+            } else {
+                localStorage.removeItem("lp_google_client_id");
+            }
+            settingsModal.classList.add("hidden");
+            showMessage("บันทึกการตั้งค่าเรียบร้อยแล้วครับ", "success");
+        });
+
+        // Model Switcher
+        document.querySelectorAll(".model-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".model-pill").forEach(b => {
+                    b.classList.remove("bg-white", "text-[#1D1D1F]", "font-semibold", "shadow-xs");
+                    b.classList.add("text-[#86868B]", "font-medium");
+                });
+                btn.classList.add("bg-white", "text-[#1D1D1F]", "font-semibold", "shadow-xs");
+                btn.classList.remove("text-[#86868B]", "font-medium");
+                appState.selectedModel = btn.getAttribute("data-model");
+            });
+        });
+
+        // ============================================================================
+        // Google Drive Cloud Server Integration (OAuth2 + Drive API v3)
+        // ============================================================================
+        let tokenClient = null;
+
+        document.getElementById("connectGoogleDriveBtn").addEventListener("click", () => {
+            if (!appState.googleClientId) {
+                settingsModal.classList.remove("hidden");
+                showMessage("กรุณาวาง Google OAuth Client ID (ประเภท Web application) ในช่องตั้งค่าก่อนกดล็อกอิน Drive ครับ", "info");
+                return;
+            }
+            if (typeof google === "undefined" || !google.accounts) {
+                showMessage("กำลังโหลดระบบล็อกอินของ Google กรุณารอสักครู่แล้วกดใหม่อีกครั้งครับ", "info");
+                return;
+            }
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: appState.googleClientId,
+                scope: "https://www.googleapis.com/auth/drive",
+                callback: async (tokenResponse) => {
+                    if (tokenResponse && tokenResponse.access_token) {
+                        appState.googleAccessToken = tokenResponse.access_token;
+                        document.getElementById("driveConnTag").textContent = "เชื่อมต่อ Drive แล้ว";
+                        document.getElementById("driveConnTag").className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]";
+                        document.getElementById("driveConnDesc").textContent = "พร้อมดึงไฟล์และเซฟผลลัพธ์กลับขึ้น Google Drive Server โดยตรง";
+                        document.getElementById("connectGoogleDriveBtn").classList.add("hidden");
+                        document.getElementById("disconnectDriveBtn").classList.remove("hidden");
+                        document.getElementById("driveCloudBrowser").classList.remove("hidden");
+                        showMessage("เชื่อมต่อ Google Drive สำเร็จ! กำลังดึงรายชื่อไฟล์และโฟลเดอร์...", "success");
+                        await loadDriveCatalog();
+                    }
+                }
+            });
+            tokenClient.requestAccessToken({ prompt: "consent" });
+        });
+
+        document.getElementById("disconnectDriveBtn").addEventListener("click", () => {
+            appState.googleAccessToken = null;
+            appState.selectedDriveFolderId = null;
+            document.getElementById("driveConnTag").textContent = "โหมดเลือกไฟล์ทั่วไป";
+            document.getElementById("driveConnTag").className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F5F7] text-[#86868B]";
+            document.getElementById("connectGoogleDriveBtn").classList.remove("hidden");
+            document.getElementById("disconnectDriveBtn").classList.add("hidden");
+            document.getElementById("driveCloudBrowser").classList.add("hidden");
+            showMessage("ออกจากระบบ Google Drive เรียบร้อยแล้ว", "info");
+        });
+
+        async function loadDriveCatalog() {
+            if (!appState.googleAccessToken) return;
+            const headers = { Authorization: `Bearer ${appState.googleAccessToken}` };
+            try {
+                const [filesRes, foldersRes] = await Promise.all([
+                    fetch("https://www.googleapis.com/drive/v3/files?q=mimeType!='application/vnd.google-apps.folder' and trashed=false&fields=files(id,name,mimeType)&pageSize=50", { headers }),
+                    fetch("https://www.googleapis.com/drive/v3/files?q=mimeType='application/vnd.google-apps.folder' and trashed=false&fields=files(id,name)&pageSize=50", { headers })
+                ]);
+                const filesData = await filesRes.json();
+                const foldersData = await foldersRes.json();
+
+                const tplSelect = document.getElementById("driveTemplateSelect");
+                tplSelect.innerHTML = `<option value="">-- เลือกไฟล์แบบฟอร์มต้นฉบับ --</option>` +
+                    (filesData.files || []).map(f => `<option value="${f.id}" data-name="${f.name}" data-mime="${f.mimeType}">${f.name}</option>`).join("");
+
+                const fldSelect = document.getElementById("driveFolderSelect");
+                fldSelect.innerHTML = `<option value="">-- เลือกโฟลเดอร์ข้อมูลเคส --</option>` +
+                    (foldersData.files || []).map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+            } catch (err) {
+                showMessage("ไม่สามารถโหลดรายชื่อไฟล์จาก Google Drive ได้: " + err.message, "error");
+            }
+        }
+
+        document.getElementById("refreshDriveListBtn").addEventListener("click", loadDriveCatalog);
+
+        document.getElementById("loadFromDriveCloudBtn").addEventListener("click", async () => {
+            if (!appState.googleAccessToken) return;
+            const tplSelect = document.getElementById("driveTemplateSelect");
+            const fldSelect = document.getElementById("driveFolderSelect");
+            const tplId = tplSelect.value;
+            const fldId = fldSelect.value;
+
+            if (!tplId && !fldId) {
+                showMessage("กรุณาเลือกไฟล์แบบฟอร์ม หรือโฟลเดอร์ข้อมูลเคสอย่างน้อย 1 รายการครับ", "error");
+                return;
+            }
+
+            const headers = { Authorization: `Bearer ${appState.googleAccessToken}` };
+            showMessage("กำลังดึงไฟล์จาก Google Drive Server...", "info");
+
+            try {
+                if (tplId) {
+                    const opt = tplSelect.options[tplSelect.selectedIndex];
+                    const fname = opt.getAttribute("data-name");
+                    const mime = opt.getAttribute("data-mime");
+                    let dlUrl = `https://www.googleapis.com/drive/v3/files/${tplId}?alt=media`;
+                    let finalName = fname;
+                    if (mime === "application/vnd.google-apps.document") {
+                        dlUrl = `https://www.googleapis.com/drive/v3/files/${tplId}/export?mimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document`;
+                        finalName = fname.endsWith(".docx") ? fname : `${fname}.docx`;
+                    }
+                    const res = await fetch(dlUrl, { headers });
+                    const blob = await res.blob();
+                    const fileObj = new File([blob], finalName, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+                    await handleTemplateUpload(fileObj);
+                }
+
+                if (fldId) {
+                    appState.selectedDriveFolderId = fldId;
+                    const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q='${fldId}' in parents and trashed=false&fields=files(id,name,mimeType,size)&pageSize=100`, { headers });
+                    const listData = await listRes.json();
+                    const items = listData.files || [];
+                    const downloadedFiles = [];
+
+                    for (const item of items) {
+                        if (item.mimeType === "application/vnd.google-apps.folder") continue;
+                        const fRes = await fetch(`https://www.googleapis.com/drive/v3/files/${item.id}?alt=media`, { headers });
+                        if (fRes.ok) {
+                            const blob = await fRes.blob();
+                            downloadedFiles.push(new File([blob], item.name, { type: item.mimeType || blob.type }));
+                        }
+                    }
+                    if (downloadedFiles.length > 0) {
+                        handleCaseFilesAdded(downloadedFiles);
+                    }
+                }
+
+                showMessage("ดึงไฟล์จาก Google Drive Server เข้าสู่ระบบเรียบร้อยแล้ว!", "success");
+            } catch (err) {
+                showMessage("เกิดข้อผิดพลาดในการดึงไฟล์จาก Drive: " + err.message, "error");
+            }
+        });
+
+        async function uploadResultToGoogleDrive(blob, fileName) {
+            if (!appState.googleAccessToken || !document.getElementById("autoSaveToDriveCheck").checked) return null;
+            const metadata = {
+                name: fileName,
+                mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            };
+            if (appState.selectedDriveFolderId) {
+                metadata.parents = [appState.selectedDriveFolderId];
+            }
+
+            const form = new FormData();
+            form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+            form.append("file", blob);
+
+            const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${appState.googleAccessToken}` },
+                body: form
+            });
+            if (!res.ok) return null;
+            return await res.json();
+        }
+
+        function updateProgress(percent, statusText, logMsg = null) {
+            document.getElementById("progressSection").classList.remove("hidden");
+            document.getElementById("progressBarFill").style.width = `${percent}%`;
+            document.getElementById("progressPercentText").textContent = `${percent}%`;
+            document.getElementById("progressStatusText").textContent = statusText;
+            if (logMsg) {
+                const logBox = document.getElementById("logContainer");
+                const line = document.createElement("div");
+                line.textContent = `[${new Date().toLocaleTimeString('th-TH')}] ${logMsg}`;
+                logBox.appendChild(line);
+                logBox.scrollTop = logBox.scrollHeight;
+            }
+        }
+
+        // ============================================================================
+        // Step 1: Template File Handling (.docx or any file converted to .docx)
+        // ============================================================================
+        const docxInput = document.getElementById("docxInput");
+        docxInput.addEventListener("change", (e) => {
+            if (e.target.files.length > 0) handleTemplateUpload(e.target.files[0]);
+        });
+
+        document.getElementById("removeDocxBtn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            appState.templateFile = null;
+            appState.isDocxTemplate = false;
+            appState.templateMediaPart = null;
+            appState.docxZip = null;
+            appState.documentXmlDoc = null;
+            appState.slots = [];
+            docxInput.value = "";
+            document.getElementById("docxEmptyState").classList.remove("hidden");
+            document.getElementById("docxLoadedState").classList.add("hidden");
+            document.getElementById("docxBadge").classList.add("hidden");
+        });
+
+        async function handleTemplateUpload(file) {
+            hideMessage();
+            appState.templateFile = file;
+            const ext = file.name.split('.').pop().toLowerCase();
+            document.getElementById("docxFileName").textContent = file.name;
+            document.getElementById("templateExtBadge").textContent = ext.slice(0, 4).toUpperCase();
+            document.getElementById("docxEmptyState").classList.add("hidden");
+            document.getElementById("docxLoadedState").classList.remove("hidden");
+            document.getElementById("docxBadge").classList.remove("hidden");
+
+            if (ext === "docx") {
+                try {
+                    const arrayBuf = await file.arrayBuffer();
+                    const zip = await JSZip.loadAsync(arrayBuf);
+                    const docXmlFile = zip.file("word/document.xml");
+                    if (!docXmlFile) throw new Error("ไม่พบโครงสร้าง word/document.xml");
+
+                    const xmlStr = await docXmlFile.async("string");
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
+
+                    appState.isDocxTemplate = true;
+                    appState.docxZip = zip;
+                    appState.documentXmlDoc = xmlDoc;
+                    appState.slots = extractSlotsFromDocxXml(xmlDoc);
+
+                    document.getElementById("docxStats").textContent = `สแกนพบช่องว่าง/จุดไข่ปลาในไฟล์ Word ทั้งหมด ${appState.slots.length} จุด`;
+                } catch (err) {
+                    appState.isDocxTemplate = false;
+                    appState.templateMediaPart = await fileToGeminiPart(file);
+                    document.getElementById("docxStats").textContent = "โหมดวิเคราะห์แบบฟอร์มอัตโนมัติ (AI จะสร้างไฟล์ .docx ใหม่ให้)";
+                }
+            } else {
+                appState.isDocxTemplate = false;
+                appState.templateMediaPart = await fileToGeminiPart(file);
+                document.getElementById("docxStats").textContent = `ไฟล์แบบฟอร์ม ${ext.toUpperCase()} • AI จะวิเคราะห์หัวข้อและสร้างไฟล์ .docx ให้อัตโนมัติ`;
+            }
+        }
+
+        function extractSlotsFromDocxXml(xmlDoc) {
+            const slots = [];
+            const paragraphs = xmlDoc.getElementsByTagName("w:p");
+            for (let i = 0; i < paragraphs.length; i++) {
+                const p = paragraphs[i];
+                const fullText = p.textContent || "";
+                const inTable = p.closest && p.closest("w:tc");
+                if (!inTable && (fullText.includes("....") || fullText.includes("……") || fullText.includes("____"))) {
+                    slots.push({
+                        id: slots.length,
+                        type: "paragraph",
+                        pIndex: i,
+                        originalText: fullText.trim()
+                    });
+                }
+            }
+
+            const tables = xmlDoc.getElementsByTagName("w:tbl");
+            for (let t = 0; t < tables.length; t++) {
+                const rows = tables[t].getElementsByTagName("w:tr");
+                for (let r = 0; r < rows.length; r++) {
+                    const cells = rows[r].getElementsByTagName("w:tc");
+                    const rowTexts = Array.from(cells).map(c => (c.textContent || "").trim()).filter(Boolean);
+                    const rowContext = rowTexts.join(" | ").slice(0, 120);
+
+                    for (let c = 0; c < cells.length; c++) {
+                        const cellText = (cells[c].textContent || "").trim();
+                        if (cellText.includes("....") || cellText.includes("……") || cellText.includes("____") || cellText === "") {
+                            slots.push({
+                                id: slots.length,
+                                type: "table",
+                                tIndex: t,
+                                rIndex: r,
+                                cIndex: c,
+                                context: rowContext,
+                                originalText: cellText
+                            });
+                        }
+                    }
+                }
+            }
+            return slots;
+        }
+
+        // ============================================================================
+        // Step 2: Case Files Handling & Handwriting Image Enhancement in RAM
+        // ============================================================================
+        const caseFilesInput = document.getElementById("caseFilesInput");
+        caseFilesInput.addEventListener("change", (e) => {
+            if (e.target.files.length > 0) handleCaseFilesAdded(Array.from(e.target.files));
+        });
+
+        function handleCaseFilesAdded(newFiles) {
+            hideMessage();
+            newFiles.forEach(file => {
+                appState.caseFiles.push({
+                    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random()}`,
+                    file: file,
+                    name: file.name,
+                    type: file.type || "application/octet-stream",
+                    previewUrl: file.type && file.type.startsWith("image/") ? URL.createObjectURL(file) : null
+                });
+            });
+            renderCaseFilesGrid();
+        }
+
+        function removeCaseFile(id) {
+            const idx = appState.caseFiles.findIndex(f => f.id === id);
+            if (idx > -1) {
+                if (appState.caseFiles[idx].previewUrl) URL.revokeObjectURL(appState.caseFiles[idx].previewUrl);
+                appState.caseFiles.splice(idx, 1);
+                renderCaseFilesGrid();
+            }
+        }
+
+        function renderCaseFilesGrid() {
+            const grid = document.getElementById("previewGrid");
+            const badge = document.getElementById("filesCountBadge");
+            badge.textContent = `${appState.caseFiles.length} ไฟล์`;
+
+            if (appState.caseFiles.length === 0) {
+                grid.classList.add("hidden");
+                grid.innerHTML = "";
+                return;
+            }
+
+            grid.classList.remove("hidden");
+            grid.innerHTML = appState.caseFiles.map(item => `
+                <div class="relative group rounded-2xl bg-white border border-black/10 p-2.5 flex flex-col items-center text-center shadow-2xs">
+                    <button type="button" onclick="removeCaseFile('${item.id}')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#1D1D1F] text-white text-xs flex items-center justify-center shadow-md hover:bg-[#FF3B30] transition z-10">✕</button>
+                    ${item.previewUrl
+                        ? `<img src="${item.previewUrl}" alt="${item.name}" class="w-full h-20 object-cover rounded-xl mb-2">`
+                        : `<div class="w-full h-20 rounded-xl bg-[#F5F5F7] flex items-center justify-center text-xs font-bold text-[#0071E3] mb-2 uppercase">${item.name.split('.').pop()}</div>`
+                    }
+                    <p class="text-[11px] font-medium text-[#1D1D1F] truncate w-full px-1">${item.name}</p>
+                </div>
+            `).join("");
+        }
+
+        // Public Drive Folder Fetcher (Fallback)
+        document.getElementById("fetchDriveBtn").addEventListener("click", async () => {
+            const url = document.getElementById("driveLinkInput").value.trim();
+            if (!url) {
+                showMessage("กรุณาวางลิงก์โฟลเดอร์ Google Drive ก่อนครับ", "error");
+                return;
+            }
+            const match = url.match(/folders\/([a-zA-Z0-9_-]+)/);
+            if (!match) {
+                showMessage("รูปแบบลิงก์โฟลเดอร์ Google Drive ไม่ถูกต้อง", "error");
+                return;
+            }
+            showMessage("กำลังพยายามดึงไฟล์จากลิงก์ Google Drive สาธารณะ...", "info");
+            try {
+                const embedUrl = `https://drive.google.com/embeddedfolderview?id=${match[1]}#list`;
+                const res = await fetch(embedUrl);
+                if (!res.ok) throw new Error("CORS Blocked");
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, "text/html");
+                const entries = doc.querySelectorAll(".flip-entry");
+                if (entries.length === 0) throw new Error("ไม่พบไฟล์หรือติดสิทธิ์การเข้าถึง");
+
+                const fetchedFiles = [];
+                for (const entry of entries) {
+                    const fid = entry.id.replace("entry-", "");
+                    const title = entry.querySelector(".flip-entry-title")?.textContent?.trim();
+                    if (fid && title) {
+                        const fileRes = await fetch(`https://drive.google.com/uc?export=download&id=${fid}`);
+                        if (fileRes.ok) {
+                            const blob = await fileRes.blob();
+                            fetchedFiles.push(new File([blob], title, { type: blob.type }));
+                        }
+                    }
+                }
+                if (fetchedFiles.length > 0) {
+                    handleCaseFilesAdded(fetchedFiles);
+                    showMessage(`ดึงไฟล์จาก Google Drive สำเร็จ ${fetchedFiles.length} ไฟล์!`, "success");
+                } else {
+                    throw new Error("ไม่สามารถโหลดไฟล์ได้");
+                }
+            } catch (err) {
+                showMessage("เบราว์เซอร์ติดนโยบายความปลอดภัย (CORS) ของลิงก์สาธารณะ แนะนำให้กดปุ่ม '🔗 ล็อกอิน Google Drive' ด้านบนสุดเพื่อเชื่อมต่อโดยตรงครับ", "info");
+            }
+        });
+
+        async function enhanceHandwritingCanvas(file) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    const maxDim = 2200;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.filter = "contrast(125%) brightness(103%)";
+                    ctx.drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(url);
+                    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+                    resolve({
+                        inlineData: {
+                            mimeType: "image/jpeg",
+                            data: dataUrl.split(",")[1]
+                        }
+                    });
+                };
+                img.onerror = async () => {
+                    URL.revokeObjectURL(url);
+                    resolve(await fileToGeminiPart(file));
+                };
+                img.src = url;
+            });
+        }
+
+        async function fileToGeminiPart(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64 = reader.result.split(",")[1];
+                    let mime = file.type;
+                    if (!mime || mime === "application/octet-stream") {
+                        const ext = file.name.split(".").pop().toLowerCase();
+                        const mimeMap = {
+                            pdf: "application/pdf",
+                            jpg: "image/jpeg", jpeg: "image/jpeg",
+                            png: "image/png", webp: "image/webp",
+                            txt: "text/plain", csv: "text/csv",
+                            html: "text/html", json: "application/json"
+                        };
+                        mime = mimeMap[ext] || "application/octet-stream";
+                    }
+                    resolve({ inlineData: { mimeType: mime, data: base64 } });
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ============================================================================
+        // Gemini API Caller with Smart Model & Key Fallback
+        // ============================================================================
+        async function callGeminiAPI(parts, systemInstruction = "", expectJson = true) {
+            const defaultApiKey = "";
+            const keys = appState.customApiKeys.length > 0 ? appState.customApiKeys : [defaultApiKey];
+            const fallbackModels = [
+                appState.selectedModel,
+                "gemini-3-flash-preview",
+                "gemini-2.5-flash",
+                "gemini-2.5-pro",
+                "gemini-2.5-flash-lite"
+            ].filter((v, i, a) => a.indexOf(v) === i);
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                generationConfig: {
+                    temperature: 0.2
+                }
+            };
+
+            if (systemInstruction) {
+                payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+            if (expectJson) {
+                payload.generationConfig.responseMimeType = "application/json";
+            }
+
+            let lastError = null;
+            for (const key of keys) {
+                for (const model of fallbackModels) {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                    for (let attempt = 0; attempt < 2; attempt++) {
+                        try {
+                            const res = await fetch(url, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(payload)
+                            });
+                            if (!res.ok) {
+                                const errData = await res.json().catch(() => ({}));
+                                throw new Error(errData.error?.message || `HTTP ${res.status}`);
+                            }
+                            const data = await res.json();
+                            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (!text) throw new Error("ไม่ได้รับข้อความตอบกลับจาก AI");
+                            return text;
+                        } catch (err) {
+                            lastError = err;
+                            if (err.message.includes("503") || err.message.includes("429") || err.message.includes("high demand")) {
+                                await new Promise(r => setTimeout(r, 4000));
+                            } else {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            throw lastError || new Error("ไม่สามารถเชื่อมต่อ Gemini AI ได้ในขณะนี้");
+        }
+
+        // ============================================================================
+        // Step 3: Main Processing Execution
+        // ============================================================================
+        document.getElementById("startProcessBtn").addEventListener("click", async () => {
+            if (appState.isProcessing) return;
+            if (!appState.templateFile) {
+                showMessage("กรุณาอัปโหลดไฟล์แบบฟอร์มรายงานต้นฉบับในขั้นตอนที่ 1 ก่อนครับ", "error");
+                return;
+            }
+            if (appState.caseFiles.length === 0) {
+                showMessage("กรุณาอัปโหลดรูปภาพลายมือหรือไฟล์ข้อมูลเคสในขั้นตอนที่ 2 อย่างน้อย 1 ไฟล์ครับ", "error");
+                return;
+            }
+
+            hideMessage();
+            appState.isProcessing = true;
+            const startBtn = document.getElementById("startProcessBtn");
+            startBtn.disabled = true;
+            document.getElementById("logContainer").innerHTML = "";
+
+            try {
+                updateProgress(10, "กำลังเตรียมไฟล์ข้อมูลในหน่วยความจำ...", "🚀 เริ่มต้นประมวลผลแบบ Zero-Disk (ใช้ RAM & Google Cloud)");
+                const enhance = document.getElementById("enhanceToggle").checked;
+                const mediaParts = [];
+
+                for (let i = 0; i < appState.caseFiles.length; i++) {
+                    const item = appState.caseFiles[i];
+                    const pct = 10 + Math.round(((i + 1) / appState.caseFiles.length) * 20);
+                    updateProgress(pct, `กำลังเตรียมไฟล์ (${i + 1}/${appState.caseFiles.length})...`, `📄 เตรียมไฟล์: ${item.name}`);
+                    if (enhance && item.type.startsWith("image/")) {
+                        mediaParts.push(await enhanceHandwritingCanvas(item.file));
+                    } else {
+                        mediaParts.push(await fileToGeminiPart(item.file));
+                    }
+                }
+
+                const systemPrompt = `คุณคือพยาบาลวิชาชีพที่มีความเชี่ยวชาญในการอ่านลายมือแพทย์ ลายมือพยาบาล และบันทึกทางการแพทย์ภาษาไทยและอังกฤษ
+หน้าที่ของคุณคือวิเคราะห์ไฟล์ข้อมูลเคสผู้ป่วยเด็กทั้งหมดที่แนบมา แล้วกรอกข้อมูลลงในช่องว่างของรายงาน Long Plan
+กฎสำคัญ:
+1. ตั้งใจอ่านข้อความที่เป็น "ลายมือเขียน" ในทุกภาพอย่างละเอียด ใช้บริบททางการพยาบาล (V/S, ชื่อยา, ขนาดยา, ผล Lab, อาการสำคัญ) ช่วยตีความ
+2. ประเมินความมั่นใจ ("confident": true หรือ false):
+   - ใส่ true เฉพาะเมื่อข้อความ/ลายมืออ่านชัดเจนและปรากฏหลักฐานในเอกสารที่แนบมา
+   - ใส่ false ทันที หากลายมือหวัดจนไม่มั่นใจ, ตัวเลขไม่ชัด, ไม่มีข้อมูลในเอกสาร, หรือต้องวิเคราะห์/เขียนตามทฤษฎีขึ้นมาเอง`;
+
+                let filledList = [];
+
+                if (appState.isDocxTemplate && appState.slots.length > 0) {
+                    const batchSize = 150;
+                    const totalBatches = Math.ceil(appState.slots.length / batchSize);
+
+                    for (let b = 0; b < totalBatches; b++) {
+                        const batch = appState.slots.slice(b * batchSize, (b + 1) * batchSize);
+                        const pct = 35 + Math.round((b / totalBatches) * 50);
+                        updateProgress(pct, `AI กำลังแกะลายมือและกรอกข้อมูล (ชุดที่ ${b + 1}/${totalBatches})...`, `🤖 ส่งข้อมูลชุดที่ ${b + 1}/${totalBatches} (${batch.length} ช่อง) ให้ Gemini วิเคราะห์...`);
+
+                        const prompt = `นำข้อมูลจากไฟล์เคสผู้ป่วยทั้งหมดไปเติมลงในช่องว่างตามรายการ JSON ด้านล่าง:
+- สำหรับ type="paragraph": คงหัวข้อเดิมไว้ แต่แทนที่จุดไข่ปลา (.... หรือ ……) ด้วยข้อมูลจริง
+- สำหรับ type="table": ดูจาก context ว่าช่องนั้นถามอะไร แล้วเขียนข้อมูลลงไปแทนที่จุดไข่ปลาหรือช่องว่าง
+- ตอบกลับเป็น JSON Array ที่มีคีย์: "id" (ตัวเลขตรงกับต้นฉบับ), "label" (ชื่อหัวข้อสั้นๆ), "filled_text" (ข้อความที่กรอก), "confident" (boolean)
+
+รายการช่องว่าง:
+${JSON.stringify(batch)}`;
+
+                        const rawJson = await callGeminiAPI([...mediaParts, { text: prompt }], systemPrompt, true);
+                        const parsed = JSON.parse(rawJson);
+                        if (Array.isArray(parsed)) {
+                            filledList.push(...parsed);
+                        }
+                    }
+
+                    updateProgress(90, "กำลังเขียนข้อมูลลงไฟล์ Word และไฮไลท์สีแดงจุดที่ไม่มั่นใจ...", "✍️ กำลังบันทึกข้อความลงในโครงสร้าง XML ของไฟล์ .docx...");
+                    applyResultsToDocxXml(appState.documentXmlDoc, appState.slots, filledList);
+
+                    const serializer = new XMLSerializer();
+                    const updatedXmlStr = serializer.serializeToString(appState.documentXmlDoc);
+                    appState.docxZip.file("word/document.xml", updatedXmlStr);
+                    appState.finalDocxBlob = await appState.docxZip.generateAsync({
+                        type: "blob",
+                        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    });
+                } else {
+                    updateProgress(45, "AI กำลังอ่านแบบฟอร์มต้นฉบับและสรุปรายงาน Long Plan...", "🤖 กำลังวิเคราะห์โครงสร้างแบบฟอร์มและแกะลายมือทั้งหมด...");
+                    const allParts = [...mediaParts];
+                    if (appState.templateMediaPart) allParts.push(appState.templateMediaPart);
+
+                    const prompt = `วิเคราะห์แบบฟอร์มต้นฉบับที่แนบมา แล้วดึงข้อมูลจากไฟล์เคสผู้ป่วยทั้งหมดมากรอกให้ครบทุกหัวข้อของรายงาน Long Plan
+ตอบกลับเป็น JSON Array โดยแต่ละรายการมีคีย์: "id" (ลำดับตัวเลข), "label" (ชื่อหัวข้อในแบบฟอร์ม), "filled_text" (เนื้อหาที่กรอก), "confident" (boolean: true หากมีหลักฐานชัดเจน, false หากไม่มั่นใจหรือวิเคราะห์ตามทฤษฎี)`;
+
+                    const rawJson = await callGeminiAPI([...allParts, { text: prompt }], systemPrompt, true);
+                    filledList = JSON.parse(rawJson);
+
+                    updateProgress(90, "กำลังสร้างไฟล์ Word (.docx) ฉบับสมบูรณ์...", "✍️ กำลังสร้างไฟล์ .docx พร้อมไฮไลท์สีแดง...");
+                    appState.finalDocxBlob = await generateCleanDocxFromResults(filledList);
+                }
+
+                appState.filledResults = filledList;
+                const confidentCount = filledList.filter(i => i.confident === true).length;
+                const uncertainCount = filledList.filter(i => i.confident === false).length;
+
+                updateProgress(100, "เสร็จสมบูรณ์ 100%!", `✅ สร้างไฟล์รายงานฉบับสมบูรณ์เรียบร้อย (พบจุดไฮไลท์สีแดง ${uncertainCount} จุด)`);
+
+                const outFileName = `กรอกแล้ว_${appState.templateFile.name.replace(/\.[^/.]+$/, "")}.docx`;
+                const driveSavedBanner = document.getElementById("driveSavedBanner");
+                driveSavedBanner.classList.add("hidden");
+
+                if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck").checked) {
+                    updateProgress(100, "กำลังอัปโหลดไฟล์กลับขึ้น Google Drive...", "☁️ กำลังบันทึกไฟล์ผลลัพธ์ลง Google Drive ของคุณ...");
+                    uploadResultToGoogleDrive(appState.finalDocxBlob, outFileName).then((uploadedInfo) => {
+                        if (uploadedInfo && uploadedInfo.webViewLink) {
+                            driveSavedBanner.classList.remove("hidden");
+                            document.getElementById("openDriveFileLink").href = uploadedInfo.webViewLink;
+                        }
+                    });
+                }
+
+                document.getElementById("statTotalFilled").textContent = appState.filledResults.length;
+                document.getElementById("statConfident").textContent = confidentCount;
+                document.getElementById("statUncertain").textContent = uncertainCount;
+
+                renderPreviewTable("all");
+                const resultSec = document.getElementById("resultSection");
+                resultSec.classList.remove("hidden");
+                resultSec.scrollIntoView({ behavior: "smooth", block: "start" });
+
+            } catch (err) {
+                updateProgress(0, "เกิดข้อผิดพลาดระหว่างประมวลผล", `❌ Error: ${err.message}`);
+                showMessage(`เกิดข้อผิดพลาด: ${err.message}`, "error");
+            } finally {
+                appState.isProcessing = false;
+                startBtn.disabled = false;
+            }
+        });
+
+        function applyResultsToDocxXml(xmlDoc, slots, filledList) {
+            const resultMap = new Map(filledList.map(item => [item.id, item]));
+            const paragraphs = xmlDoc.getElementsByTagName("w:p");
+            const tables = xmlDoc.getElementsByTagName("w:tbl");
+
+            slots.forEach(slot => {
+                const res = resultMap.get(slot.id);
+                if (!res || !res.filled_text) return;
+
+                let targetP = null;
+                if (slot.type === "paragraph") {
+                    targetP = paragraphs[slot.pIndex];
+                } else if (slot.type === "table") {
+                    const row = tables[slot.tIndex]?.getElementsByTagName("w:tr")[slot.rIndex];
+                    const cell = row?.getElementsByTagName("w:tc")[slot.cIndex];
+                    if (cell) {
+                        targetP = cell.getElementsByTagName("w:p")[0];
+                    }
+                }
+
+                if (targetP) {
+                    writeParagraphXmlWithHighlight(xmlDoc, targetP, res.filled_text, res.confident === true);
+                }
+            });
+        }
+
+        function writeParagraphXmlWithHighlight(xmlDoc, pNode, newText, isConfident) {
+            const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+            const runs = Array.from(pNode.getElementsByTagName("w:r"));
+            let templateRPr = null;
+
+            if (runs.length > 0) {
+                const existingRPr = runs[0].getElementsByTagName("w:rPr")[0];
+                if (existingRPr) templateRPr = existingRPr.cloneNode(true);
+                runs.forEach(r => r.parentNode.removeChild(r));
+            }
+
+            const newRun = xmlDoc.createElementNS(wNs, "w:r");
+            const rPr = templateRPr || xmlDoc.createElementNS(wNs, "w:rPr");
+
+            // Remove old highlight if exists
+            const oldHl = rPr.getElementsByTagName("w:highlight")[0];
+            if (oldHl) rPr.removeChild(oldHl);
+
+            if (!isConfident) {
+                const hl = xmlDoc.createElementNS(wNs, "w:highlight");
+                hl.setAttributeNS(wNs, "w:val", "red");
+                rPr.appendChild(hl);
+            }
+
+            newRun.appendChild(rPr);
+            const tNode = xmlDoc.createElementNS(wNs, "w:t");
+            tNode.setAttribute("xml:space", "preserve");
+            tNode.textContent = newText;
+            newRun.appendChild(tNode);
+            pNode.appendChild(newRun);
+        }
+
+        async function generateCleanDocxFromResults(filledList) {
+            const zip = new JSZip();
+            zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`);
+            zip.folder("_rels").file(".rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+
+            const escapeXml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const bodyXml = filledList.map(item => {
+                const hlXml = item.confident ? "" : `<w:highlight w:val="red"/>`;
+                return `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${escapeXml(item.label || "หัวข้อ")}: </w:t></w:r><w:r><w:rPr>${hlXml}</w:rPr><w:t xml:space="preserve">${escapeXml(item.filled_text)}</w:t></w:r></w:p>`;
+            }).join("");
+
+            zip.folder("word").file("document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>${bodyXml}</w:body>
+</w:document>`);
+
+            return await zip.generateAsync({
+                type: "blob",
+                mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            });
+        }
+
+        // ============================================================================
+        // Step 4: Results Preview Table & Download
+        // ============================================================================
+        function renderPreviewTable(filterMode = "all") {
+            const tbody = document.getElementById("previewTableBody");
+            const items = filterMode === "red"
+                ? appState.filledResults.filter(i => i.confident === false)
+                : appState.filledResults;
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-[#86868B]">ไม่พบรายการในหมวดหมู่นี้</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => {
+                const slot = appState.slots.find(s => s.id === item.id);
+                const label = item.label || slot?.context || slot?.originalText || `ช่องที่ #${item.id + 1}`;
+                const isRed = item.confident === false;
+                return `
+                    <tr class="${isRed ? 'bg-[#FFEBEB]/40' : ''}">
+                        <td class="py-2.5 px-4 font-medium text-[#1D1D1F] align-top">${label}</td>
+                        <td class="py-2.5 px-4 text-[#1D1D1F] align-top">
+                            <span class="${isRed ? 'bg-[#FF3B30] text-white px-1.5 py-0.5 rounded-sm' : ''}">${item.filled_text}</span>
+                        </td>
+                        <td class="py-2.5 px-4 text-center align-top">
+                            ${isRed
+                                ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBEB] text-[#D70015]">ควรตรวจสอบ</span>`
+                                : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">ชัดเจน</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("filterAllBtn").addEventListener("click", () => {
+            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white";
+            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F]";
+            renderPreviewTable("all");
+        });
+
+        document.getElementById("filterRedBtn").addEventListener("click", () => {
+            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#D70015] text-white";
+            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F]";
+            renderPreviewTable("red");
+        });
+
+        document.getElementById("downloadDocxBtn").addEventListener("click", () => {
+            if (!appState.finalDocxBlob) return;
+            const outFileName = `กรอกแล้ว_${appState.templateFile ? appState.templateFile.name.replace(/\.[^/.]+$/, "") : "Long_Plan"}.docx`;
+            const url = URL.createObjectURL(appState.finalDocxBlob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = outFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        // ============================================================================
+        // Step 5: Interactive AI Q&A Assistant
+        // ============================================================================
+        const chatFileInput = document.getElementById("chatFileInput");
+        chatFileInput.addEventListener("change", (e) => {
+            if (e.target.files.length > 0) {
+                Array.from(e.target.files).forEach(f => appState.chatAttachments.push(f));
+                renderChatAttachments();
+                chatFileInput.value = "";
+            }
+        });
+
+        function renderChatAttachments() {
+            const box = document.getElementById("chatAttachedList");
+            if (appState.chatAttachments.length === 0) {
+                box.classList.add("hidden");
+                box.innerHTML = "";
+                return;
+            }
+            box.classList.remove("hidden");
+            box.innerHTML = appState.chatAttachments.map((f, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F2FF] text-[#0071E3] text-xs font-medium">
+                    <span>📎 ${f.name}</span>
+                    <button type="button" onclick="removeChatAttachment(${idx})" class="hover:text-[#D70015] font-bold">✕</button>
+                </span>
+            `).join("");
+        }
+
+        function removeChatAttachment(idx) {
+            appState.chatAttachments.splice(idx, 1);
+            renderChatAttachments();
+        }
+
+        function sendQuickPrompt(text) {
+            document.getElementById("chatInput").value = text;
+            handleSendChat();
+        }
+
+        document.getElementById("sendChatBtn").addEventListener("click", handleSendChat);
+        document.getElementById("chatInput").addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendChat();
+            }
+        });
+
+        document.getElementById("clearChatBtn").addEventListener("click", () => {
+            appState.chatHistory = [];
+            document.getElementById("chatMessagesBox").innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
+                    <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%]">
+                        ล้างประวัติการสนทนาเรียบร้อยแล้วครับ พิมพ์ถามคำถามใหม่ได้เลย!
+                    </div>
+                </div>
+            `;
+        });
+
+        async function handleSendChat() {
+            const input = document.getElementById("chatInput");
+            const question = input.value.trim();
+            if (!question && appState.chatAttachments.length === 0) return;
+
+            const chatBox = document.getElementById("chatMessagesBox");
+            const attachedNames = appState.chatAttachments.map(f => f.name);
+
+            // Render User Bubble
+            const userHtml = `
+                <div class="flex items-start justify-end gap-2.5">
+                    <div class="bg-[#0071E3] text-white rounded-2xl rounded-tr-sm px-4 py-3 text-xs sm:text-sm shadow-2xs leading-relaxed max-w-[85%] whitespace-pre-wrap">
+                        ${attachedNames.length ? `<div class="text-[11px] opacity-85 mb-1">📎 แนบไฟล์: ${attachedNames.join(", ")}</div>` : ""}
+                        ${question.replace(/</g, "&lt;")}
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML("beforeend", userHtml);
+            input.value = "";
+
+            // Loading Bubble
+            const loadingId = `ai_load_${Date.now()}`;
+            chatBox.insertAdjacentHTML("beforeend", `
+                <div id="${loadingId}" class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
+                    <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#86868B] shadow-2xs border border-black/5 animate-pulse-subtle">
+                        กำลังวิเคราะห์ข้อมูลและพิมพ์คำตอบ...
+                    </div>
+                </div>
+            `);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const parts = [];
+                // Include case files context
+                for (const item of appState.caseFiles) {
+                    parts.push(await fileToGeminiPart(item.file));
+                }
+                // Include newly attached chat files
+                for (const f of appState.chatAttachments) {
+                    parts.push(await fileToGeminiPart(f));
+                }
+                appState.chatAttachments = [];
+                renderChatAttachments();
+
+                let contextSummary = "";
+                if (appState.filledResults.length > 0) {
+                    contextSummary = `\n\nข้อมูลที่เพิ่งกรอกลงรายงาน Long Plan ล่าสุด:\n${JSON.stringify(appState.filledResults.slice(0, 80))}`;
+                }
+
+                parts.push({
+                    text: `คำถามจากผู้ใช้: ${question || "ช่วยอธิบายไฟล์ที่แนบมานี้"}${contextSummary}\n\nตอบเป็นภาษาไทยที่ชัดเจน เป็นระเบียบ อ่านง่าย พร้อมคำแนะนำทางการพยาบาลที่นำไปใช้งานต่อได้ทันที`
+                });
+
+                const reply = await callGeminiAPI(parts, "คุณคืออาจารย์พยาบาลและผู้ช่วยอัจฉริยะที่เชี่ยวชาญการทำรายงาน Long Plan การอ่านลายมือแพทย์/พยาบาล และการวางแผนการพยาบาล", false);
+
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) {
+                    const formattedReply = reply.replace(/</g, "&lt;").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+                    loadEl.innerHTML = `
+                        <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
+                        <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] space-y-2">
+                            <div class="whitespace-pre-wrap">${formattedReply}</div>
+                            <div class="pt-1 border-t border-black/5 flex justify-end">
+                                <button type="button" onclick="copyTextToClipboard(this)" data-copy="${reply.replace(/"/g, '&quot;')}" class="text-[11px] font-medium text-[#0071E3] hover:underline">
+                                    📋 คัดลอกคำตอบ
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                const loadEl = document.getElementById(loadingId);
+                if (loadEl) {
+                    loadEl.innerHTML = `
+                        <div class="w-7 h-7 rounded-full bg-[#FF3B30] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">!</div>
+                        <div class="bg-[#FFEBEB] text-[#D70015] rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm max-w-[88%]">
+                            เกิดข้อผิดพลาด: ${err.message}
+                        </div>
+                    `;
+                }
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function copyTextToClipboard(btn) {
+            const text = btn.getAttribute("data-copy");
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+            const orig = btn.textContent;
+            btn.textContent = "✓ คัดลอกแล้ว";
+            setTimeout(() => btn.textContent = orig, 1500);
+        }
+    </script>
+</body>
+</html>
