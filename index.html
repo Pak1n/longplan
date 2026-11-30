@@ -1061,9 +1061,6 @@
                     <li><strong>ชื่อผู้ใช้งาน (Username)</strong> ที่ต้องการตั้ง</li>
                     <li><strong>หอผู้ป่วย / วอร์ด</strong> ที่กำลังขึ้นฝึกปฏิบัติงาน</li>
                 </ul>
-                <div class="p-3 rounded-xl bg-white border border-black/5 text-[11px] text-[#86868B]">
-                    💡 <strong>สำหรับแอดมิน:</strong> สามารถล็อกอินด้วยบัญชี <code>admin</code> (รหัสผ่าน <code>admin1234</code>) เพื่อกดสร้างรหัสผ่านให้ผู้ใช้งานใหม่และซิงค์ขึ้น Google Drive ได้ทันที
-                </div>
                 <button type="button" onclick="switchAuthMode('login')" class="apple-btn-primary w-full py-2.5 text-xs font-semibold">
                     กลับไปหน้ากรอกรหัสผ่านเข้าสู่ระบบ
                 </button>
@@ -2203,7 +2200,6 @@
                 const trimmed = text.trim();
                 const inTableCell = p.parentNode && p.parentNode.localName === "tc";
 
-                // Check for blanks like ..., ___, [ ], หรือช่องตารางว่างที่มีหัวข้ออยู่ช่องซ้ายมือ
                 const hasPlaceholder = /(\.{3,}|_{3,}|…{2,}|\[\s*\]|\(\s*\))/.test(trimmed);
                 const endsWithColon = /[:：]\s*$/.test(trimmed) && trimmed.length < 90;
                 let tableHeaderContext = "";
@@ -2374,7 +2370,6 @@
             const keys = getActiveApiKeys();
             let items = [];
 
-            // Method 1: Use Google Drive API v3 with API Key (Supports multi-images & multi-files cleanly!)
             if (keys.length > 0) {
                 const apiUrl = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+trashed=false&fields=files(id,name,mimeType)&pageSize=50&key=${encodeURIComponent(keys[0])}`;
                 try {
@@ -2386,7 +2381,6 @@
                 } catch (e) {}
             }
 
-            // Method 2: Fallback HTML scraping via CORS proxy if API key didn't list files
             if (items.length === 0) {
                 const folderPageUrl = `https://drive.google.com/drive/folders/${folderId}`;
                 const html = await fetchWithCorsFallback(folderPageUrl, false);
@@ -2523,13 +2517,11 @@
                 const enhanceEnabled = document.getElementById("enhanceToggle").checked;
                 const contentParts = [];
 
-                // Attach template if non-docx
                 if (!appState.isDocxTemplate && appState.templateMediaPart) {
                     contentParts.push({ text: "นี่คือไฟล์แบบฟอร์มรายงานต้นฉบับที่ต้องวิเคราะห์หัวข้อและกรอกข้อมูล:" });
                     contentParts.push(appState.templateMediaPart);
                 }
 
-                // Attach all case files (with optional handwriting enhancement for images)
                 for (let i = 0; i < appState.caseFiles.length; i++) {
                     const item = appState.caseFiles[i];
                     appendLog(`📄 เตรียมไฟล์ (${i + 1}/${appState.caseFiles.length}): ${item.name}`);
@@ -2543,7 +2535,6 @@
                     setProgress(15 + Math.round(((i + 1) / appState.caseFiles.length) * 25), `เตรียมข้อมูลไฟล์ ${i + 1}/${appState.caseFiles.length}...`);
                 }
 
-                // Check reference Short Plan case if selected
                 const refCaseId = document.getElementById("referenceCaseSelect").value;
                 const refCase = appState.caseLogs.find(c => c.id === refCaseId);
                 const refPromptText = refCase
@@ -2593,7 +2584,6 @@ ${refPromptText}
                 await rebuildDocxOutputs();
                 await saveCurrentCaseToHistory();
 
-                // Automatically upload both generated .docx files to Google Drive Cloud if connected
                 if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck")?.checked) {
                     setProgress(92, "☁️ กำลังอัปโหลดไฟล์ Word ทั้ง 2 แบบขึ้น Google Drive...");
                     appendLog("☁️ กำลังบันทึกไฟล์ผลลัพธ์ลงโฟลเดอร์ Google Drive...");
@@ -2682,7 +2672,6 @@ ${refPromptText}
         }
 
         async function rebuildDocxOutputs() {
-            // 1. Build Filled Original Form (.docx)
             if (appState.isDocxTemplate && appState.docxZip && appState.documentXmlDoc) {
                 const xmlClone = appState.documentXmlDoc.cloneNode(true);
                 const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -2717,7 +2706,6 @@ ${refPromptText}
                 appState.docxZip.file("word/document.xml", updatedXml);
                 appState.finalDocxBlob = await appState.docxZip.generateAsync({ type: "blob" });
             } else {
-                // Generate clean .docx from extracted answers if template was PDF/Image
                 appState.finalDocxBlob = await createCleanDocxBlob(
                     `${appState.selectedPlanType} - ${appState.extractedCaseMeta?.patientName || "รายงานผู้ป่วย"}`,
                     appState.filledResults,
@@ -2725,7 +2713,6 @@ ${refPromptText}
                 );
             }
 
-            // 2. Build Matched Answers Summary (.docx)
             appState.matchedAnswersBlob = await createCleanDocxBlob(
                 `สรุปคำตอบที่แมทช์กับแบบฟอร์ม (${appState.selectedPlanType})`,
                 appState.filledResults,
