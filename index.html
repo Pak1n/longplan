@@ -306,15 +306,18 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">เชื่อมต่อพื้นที่ Google Drive ของคุณ</h3>
-                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F5F7] text-[#86868B]">โหมดเลือกไฟล์ทั่วไป</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">ฐานข้อมูลหลัก Google Drive Cloud</h3>
+                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]">ยังไม่ได้เชื่อมต่อ Drive</span>
                         </div>
-                        <p id="driveConnDesc" class="text-xs text-[#86868B] mt-0.5">ล็อกอิน Google Drive เพื่อเลือกโฟลเดอร์และเซฟไฟล์ผลลัพธ์กลับขึ้น Drive อัตโนมัติ (ไม่เปลืองสเปกเครื่อง)</p>
+                        <p id="driveConnDesc" class="text-xs text-[#86868B] mt-0.5">ล็อกอิน Google Drive เพื่อเก็บทุกอย่างไว้บนคลาวด์ส่วนตัว (บัญชีผู้ใช้, สมุดเคส, ไฟล์ Word และเซฟเกม) ซิงค์ทุกเครื่องอัตโนมัติ</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="connectGoogleDriveBtn" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-xs flex items-center gap-2">
                         <span>🔗 ล็อกอิน Google Drive</span>
+                    </button>
+                    <button type="button" id="syncDriveNowBtn" class="hidden px-3 py-2 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
+                        ☁️ ซิงค์ทันที
                     </button>
                     <button type="button" id="disconnectDriveBtn" class="hidden px-3 py-2 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
                         ออกจากระบบ
@@ -341,7 +344,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="inline-flex items-center gap-2 text-xs text-[#1D1D1F] cursor-pointer">
                         <input type="checkbox" id="autoSaveToDriveCheck" checked class="rounded text-[#0071E3] focus:ring-0">
-                        <span>บันทึกไฟล์ที่กรอกเสร็จแล้วกลับเข้าโฟลเดอร์นี้ใน Google Drive อัตโนมัติ</span>
+                        <span>บันทึกไฟล์ Word (.docx) ทั้ง 2 แบบลงโฟลเดอร์ฐานข้อมูล Google Drive อัตโนมัติ</span>
                     </label>
                     <div class="flex items-center gap-2">
                         <button type="button" id="refreshDriveListBtn" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
@@ -1090,14 +1093,96 @@
 
     <script>
         // ============================================================================
-        // Slide-over Side Drawer & Day / Night Theme Switcher
+        // State Management & Core UI Helpers (Declared First to Prevent ReferenceError)
+        // ============================================================================
+        const appState = {
+            templateFile: null,
+            isDocxTemplate: false,
+            templateMediaPart: null,
+            docxZip: null,
+            documentXmlDoc: null,
+            slots: [],
+            caseFiles: [],
+            selectedModel: "gemini-3-flash-preview",
+            selectedPlanType: "Long Plan",
+            customApiKeys: (localStorage.getItem("lp_gemini_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean),
+            googleClientId: localStorage.getItem("lp_google_client_id") || "",
+            googleAccessToken: null,
+            selectedDriveFolderId: null,
+            filledResults: [],
+            extractedCaseMeta: null,
+            finalDocxBlob: null,
+            matchedAnswersBlob: null,
+            isProcessing: false,
+            chatHistory: [],
+            chatAttachments: [],
+            currentUser: JSON.parse(localStorage.getItem("lp_current_user") || "null"),
+            caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]"),
+            authMode: "login"
+        };
+
+        function getActiveApiKeys() {
+            const inputVal = document.getElementById("customApiKeyInput")?.value || "";
+            const keys = inputVal.split(",").map(k => k.trim()).filter(Boolean);
+            if (keys.length > 0) return keys;
+            return appState.customApiKeys;
+        }
+
+        function showMessage(htmlText, type = "info") {
+            const banner = document.getElementById("messageBanner");
+            const icon = document.getElementById("messageIcon");
+            const textEl = document.getElementById("messageText");
+            if (!banner || !textEl) return;
+
+            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "bg-[#E8F8EE]", "text-[#248A3D]", "bg-[#E8F2FF]", "text-[#0071E3]");
+            if (type === "error") {
+                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
+                icon.textContent = "⚠️";
+            } else if (type === "success") {
+                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
+                icon.textContent = "✅";
+            } else {
+                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
+                icon.textContent = "ℹ️";
+            }
+            textEl.innerHTML = htmlText;
+            banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        window.hideMessage = function() {
+            document.getElementById("messageBanner")?.classList.add("hidden");
+        };
+
+        function setProgress(percent, statusText) {
+            const sec = document.getElementById("progressSection");
+            const fill = document.getElementById("progressBarFill");
+            const pct = document.getElementById("progressPercentText");
+            const st = document.getElementById("progressStatusText");
+            if (sec) sec.classList.remove("hidden");
+            if (fill) fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+            if (pct) pct.textContent = `${Math.round(percent)}%`;
+            if (st && statusText) st.textContent = statusText;
+        }
+
+        function appendLog(msg) {
+            const box = document.getElementById("logContainer");
+            if (!box) return;
+            const time = new Date().toLocaleTimeString("th-TH", { hour12: false });
+            const line = document.createElement("div");
+            line.textContent = `[${time}] ${msg}`;
+            box.appendChild(line);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ============================================================================
+        // Side Drawer, Day/Night Theme, Settings & Pills Navigation
         // ============================================================================
         window.toggleSideDrawer = function(forceOpen) {
-            const panel = document.getElementById("sideDrawerPanel");
             const backdrop = document.getElementById("sideDrawerBackdrop");
-            const isClosed = panel.classList.contains("side-drawer-closed");
-            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : isClosed;
-            if (shouldOpen) {
+            const panel = document.getElementById("sideDrawerPanel");
+            const isOpen = panel.classList.contains("side-drawer-open");
+            const nextState = typeof forceOpen === "boolean" ? forceOpen : !isOpen;
+            if (nextState) {
                 backdrop.classList.remove("hidden");
                 panel.classList.remove("side-drawer-closed");
                 panel.classList.add("side-drawer-open");
@@ -1108,38 +1193,85 @@
             }
         };
 
-        function applyTheme(theme) {
-            const isDark = theme === "dark";
-            document.documentElement.classList.toggle("dark", isDark);
+        window.toggleDayNightTheme = function() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle("dark");
+            localStorage.setItem("lp_dark_mode", isDark ? "1" : "0");
+            updateThemeButtonUI(isDark);
+        };
+
+        function updateThemeButtonUI(isDark) {
             const icon = document.getElementById("themeToggleIcon");
             const text = document.getElementById("themeToggleText");
             if (icon) icon.textContent = isDark ? "☀️" : "🌙";
             if (text) text.textContent = isDark ? "โหมดกลางวัน (Light Mode)" : "โหมดกลางคืน (Dark Mode)";
         }
 
-        window.toggleDayNightTheme = function() {
-            const nextTheme = document.documentElement.classList.contains("dark") ? "light" : "dark";
-            localStorage.setItem("lp_theme_mode", nextTheme);
-            applyTheme(nextTheme);
-        };
+        if (localStorage.getItem("lp_dark_mode") === "1") {
+            document.documentElement.classList.add("dark");
+            updateThemeButtonUI(true);
+        }
 
-        const savedTheme = localStorage.getItem("lp_theme_mode") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        applyTheme(savedTheme);
+        // Settings Modal & History Modal Close Buttons
+        document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+            document.getElementById("settingsModal").classList.add("hidden");
+        });
+
+        document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+            const keysRaw = document.getElementById("customApiKeyInput").value.trim();
+            const clientIdRaw = document.getElementById("googleClientIdInput").value.trim();
+            localStorage.setItem("lp_gemini_api_keys", keysRaw);
+            localStorage.setItem("lp_google_client_id", clientIdRaw);
+            appState.customApiKeys = keysRaw.split(",").map(k => k.trim()).filter(Boolean);
+            appState.googleClientId = clientIdRaw;
+            document.getElementById("settingsModal").classList.add("hidden");
+            showMessage("บันทึกการตั้งค่า API Key และ Google Client ID เรียบร้อยแล้วครับ", "success");
+        });
+
+        document.getElementById("closeHistoryModalBtn").addEventListener("click", () => {
+            document.getElementById("historyModal").classList.add("hidden");
+        });
+
+        document.getElementById("logoutUserBtn").addEventListener("click", () => {
+            appState.currentUser = null;
+            localStorage.removeItem("lp_current_user");
+            updateUserUI();
+            document.getElementById("authModal").classList.add("hidden");
+            showMessage("ออกจากระบบเรียบร้อยแล้ว", "info");
+        });
+
+        // Plan Type & Model Selector Pills
+        document.querySelectorAll(".plantype-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                appState.selectedPlanType = btn.dataset.plantype;
+                document.querySelectorAll(".plantype-pill").forEach(b => {
+                    b.className = b === btn
+                        ? "plantype-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition"
+                        : "plantype-pill px-3 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                });
+            });
+        });
+
+        document.querySelectorAll(".model-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                appState.selectedModel = btn.dataset.model;
+                document.querySelectorAll(".model-pill").forEach(b => {
+                    b.className = b === btn
+                        ? "model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition"
+                        : "model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                });
+            });
+        });
 
         // ============================================================================
-        // Cloud Database Setup (Cross-Device Sync across iPhone, iPad & Desktop)
+        // Google Drive Full Cloud Database (Stores Users, Cases, Game & DOCX Files)
         // ============================================================================
-        let db = null;
-        let auth = null;
-        let firestoreFns = null;
-        let cloudReady = false;
-        let unsubscribeCases = null;
-        const appId = typeof __app_id !== "undefined" ? __app_id : "medplan-studio-shared-v1";
-
-        // Deterministic Cross-Device Cloud Endpoints (Same URL on every device!)
-        const CLOUD_KV_NS = "https://kvdb.io/M7pQ9xL2vN8kR4wT6yZ1c";
-        const BACKUP_KV_NS = "https://keyvalue.immanuel.co/api/KeyVal";
-        const BACKUP_APP_KEY = "medplan_studio_v2026_global";
+        const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
+        const DRIVE_DB_FILE_NAME = "medplan_database.json";
+        let driveDbFolderId = localStorage.getItem("lp_drive_db_folder_id") || null;
+        let driveDbFileId = localStorage.getItem("lp_drive_db_file_id") || null;
+        let driveTokenClient = null;
+        let isSyncingDriveDb = false;
 
         function normalizeUserKey(rawUsername) {
             return String(rawUsername || "")
@@ -1161,280 +1293,389 @@
             localStorage.setItem("lp_local_users_db", JSON.stringify(map));
         }
 
-        async function cloudGetUser(safeUserKey) {
-            // 1. Check Firebase if available
-            if (cloudReady && db && auth?.currentUser && firestoreFns) {
-                try {
-                    const userRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
-                    const snap = await firestoreFns.getDoc(userRef);
-                    if (snap.exists()) return snap.data();
-                } catch (e) {}
+        async function driveApiRequest(url, options = {}) {
+            if (!appState.googleAccessToken) throw new Error("ยังไม่ได้เชื่อมต่อ Google Drive");
+            const headers = new Headers(options.headers || {});
+            headers.set("Authorization", `Bearer ${appState.googleAccessToken}`);
+            const res = await fetch(url, { ...options, headers });
+            if (res.status === 401) {
+                appState.googleAccessToken = null;
+                localStorage.removeItem("lp_google_access_token");
+                updateDriveConnectionUI(false);
+                throw new Error("เซสชัน Google Drive หมดอายุ กรุณากดปุ่ม '🔗 ล็อกอิน Google Drive' ใหม่อีกครั้งครับ");
             }
-
-            // 2. Check Primary Cross-Device KV Store (Identical URL on Mobile & Desktop)
-            try {
-                const res = await fetch(`${CLOUD_KV_NS}/u_${safeUserKey}?t=${Date.now()}`, {
-                    method: "GET",
-                    cache: "no-store"
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.pwHash) return data;
-                }
-            } catch (e) {}
-
-            // 3. Check Backup Cross-Device KeyValue Store
-            try {
-                const res2 = await fetch(`${BACKUP_KV_NS}/GetValue/${BACKUP_APP_KEY}/u_${safeUserKey}`, {
-                    method: "GET",
-                    cache: "no-store"
-                });
-                if (res2.ok) {
-                    const rawText = await res2.text();
-                    const parsedOnce = JSON.parse(rawText);
-                    const data = typeof parsedOnce === "string" ? JSON.parse(parsedOnce) : parsedOnce;
-                    if (data && data.pwHash) return data;
-                }
-            } catch (e) {}
-
-            // 4. Local cache fallback (same device)
-            const localMap = getLocalUsersMap();
-            if (localMap[safeUserKey]) return localMap[safeUserKey];
-            return null;
+            return res;
         }
 
-        async function cloudSaveUser(safeUserKey, profileData) {
-            const localMap = getLocalUsersMap();
-            localMap[safeUserKey] = profileData;
-            saveLocalUsersMap(localMap);
+        async function ensureDriveCloudDatabase() {
+            if (!appState.googleAccessToken) return null;
 
-            const tasks = [];
+            // 1. Ensure folder "MedPlan_Studio_Cloud_DB" exists in user's Google Drive
+            const qFolder = encodeURIComponent(`name='${DRIVE_DB_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+            const folderRes = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name)`);
+            const folderData = await folderRes.json();
 
-            if (cloudReady && db && auth?.currentUser && firestoreFns) {
-                const userRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
-                tasks.push(firestoreFns.setDoc(userRef, profileData, { merge: true }).catch(() => {}));
-            }
-
-            // Save to Primary Cross-Device KV Store
-            tasks.push(
-                fetch(`${CLOUD_KV_NS}/u_${safeUserKey}`, {
+            if (folderData.files && folderData.files.length > 0) {
+                driveDbFolderId = folderData.files[0].id;
+            } else {
+                const createFolderRes = await driveApiRequest("https://www.googleapis.com/drive/v3/files", {
                     method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-                    body: JSON.stringify(profileData)
-                }).catch(() => {})
-            );
-
-            // Save to Backup Cross-Device KeyValue Store
-            tasks.push(
-                fetch(`${BACKUP_KV_NS}/UpdateValue/${BACKUP_APP_KEY}/u_${safeUserKey}/${encodeURIComponent(JSON.stringify(profileData))}`, {
-                    method: "POST"
-                }).catch(() => {})
-            );
-
-            await Promise.all(tasks);
-        }
-
-        async function cloudGetUserCases(safeUserKey) {
-            try {
-                const res = await fetch(`${CLOUD_KV_NS}/c_${safeUserKey}?t=${Date.now()}`, {
-                    method: "GET",
-                    cache: "no-store"
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: DRIVE_DB_FOLDER_NAME,
+                        mimeType: "application/vnd.google-apps.folder"
+                    })
                 });
-                if (res.ok) {
-                    const list = await res.json();
-                    if (Array.isArray(list)) return list;
-                }
-            } catch (e) {}
+                const createdFolder = await createFolderRes.json();
+                driveDbFolderId = createdFolder.id;
+            }
+            localStorage.setItem("lp_drive_db_folder_id", driveDbFolderId);
 
-            try {
-                const res2 = await fetch(`${BACKUP_KV_NS}/GetValue/${BACKUP_APP_KEY}/c_${safeUserKey}`, {
-                    method: "GET",
-                    cache: "no-store"
-                });
-                if (res2.ok) {
-                    const rawText = await res2.text();
-                    const parsedOnce = JSON.parse(rawText);
-                    const list = typeof parsedOnce === "string" ? JSON.parse(parsedOnce) : parsedOnce;
-                    if (Array.isArray(list)) return list;
-                }
-            } catch (e) {}
+            // 2. Ensure "medplan_database.json" exists inside that folder
+            const qFile = encodeURIComponent(`name='${DRIVE_DB_FILE_NAME}' and '${driveDbFolderId}' in parents and trashed=false`);
+            const fileRes = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${qFile}&fields=files(id,name)`);
+            const fileData = await fileRes.json();
 
-            return null;
-        }
-
-        async function cloudSaveUserCases(safeUserKey, casesArray) {
-            const compactCases = casesArray.slice(0, 30);
-            const tasks = [
-                fetch(`${CLOUD_KV_NS}/c_${safeUserKey}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-                    body: JSON.stringify(compactCases)
-                }).catch(() => {}),
-                fetch(`${BACKUP_KV_NS}/UpdateValue/${BACKUP_APP_KEY}/c_${safeUserKey}/${encodeURIComponent(JSON.stringify(compactCases))}`, {
-                    method: "POST"
-                }).catch(() => {})
-            ];
-            await Promise.all(tasks);
-        }
-
-        function getLocalUsersMap() {
-            try {
-                return JSON.parse(localStorage.getItem("lp_local_users_db") || "{}");
-            } catch (e) {
-                return {};
+            if (fileData.files && fileData.files.length > 0) {
+                driveDbFileId = fileData.files[0].id;
+                localStorage.setItem("lp_drive_db_file_id", driveDbFileId);
+                return await readDriveDatabaseJson();
+            } else {
+                const initialDb = {
+                    version: 1,
+                    updatedAt: Date.now(),
+                    users: getLocalUsersMap(),
+                    cases: {},
+                    tycoon: tycoonState
+                };
+                await writeDriveDatabaseJson(initialDb, true);
+                return initialDb;
             }
         }
 
-        function saveLocalUsersMap(map) {
-            localStorage.setItem("lp_local_users_db", JSON.stringify(map));
+        async function readDriveDatabaseJson() {
+            if (!appState.googleAccessToken || !driveDbFileId) return null;
+            const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${driveDbFileId}?alt=media&t=${Date.now()}`);
+            if (!res.ok) return null;
+            return await res.json();
         }
 
-        async function fetchSharedRegistry() {
+        async function writeDriveDatabaseJson(dbPayload, isNewFile = false) {
+            if (!appState.googleAccessToken) return;
+            dbPayload.updatedAt = Date.now();
+            const metadata = isNewFile
+                ? { name: DRIVE_DB_FILE_NAME, mimeType: "application/json", parents: [driveDbFolderId] }
+                : { name: DRIVE_DB_FILE_NAME, mimeType: "application/json" };
+
+            const boundary = "medplan_cloud_boundary_" + Date.now();
+            const multipartBody =
+                `--${boundary}\r\n` +
+                `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+                `${JSON.stringify(metadata)}\r\n` +
+                `--${boundary}\r\n` +
+                `Content-Type: application/json\r\n\r\n` +
+                `${JSON.stringify(dbPayload, null, 2)}\r\n` +
+                `--${boundary}--`;
+
+            const url = isNewFile
+                ? "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id"
+                : `https://www.googleapis.com/upload/drive/v3/files/${driveDbFileId}?uploadType=multipart&fields=id`;
+
+            const res = await driveApiRequest(url, {
+                method: isNewFile ? "POST" : "PATCH",
+                headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+                body: multipartBody
+            });
+            const data = await res.json();
+            if (data.id) {
+                driveDbFileId = data.id;
+                localStorage.setItem("lp_drive_db_file_id", driveDbFileId);
+            }
+        }
+
+        async function uploadBinaryFileToDrive(blob, fileName, mimeType, targetFolderId = null) {
+            if (!appState.googleAccessToken) return null;
+            if (!driveDbFolderId) await ensureDriveCloudDatabase();
+            const folderId = targetFolderId || driveDbFolderId;
+            const metadata = {
+                name: fileName,
+                mimeType: mimeType || "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                parents: [folderId]
+            };
+
+            const form = new FormData();
+            form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+            form.append("file", blob, fileName);
+
+            const res = await driveApiRequest("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", {
+                method: "POST",
+                body: form
+            });
+            if (!res.ok) return null;
+            return await res.json();
+        }
+
+        async function syncAllStateFromGoogleDrive() {
+            if (!appState.googleAccessToken || isSyncingDriveDb) return;
+            isSyncingDriveDb = true;
             try {
-                const res = await fetch(getActiveBlobUrl(), {
-                    method: "GET",
-                    headers: { "Accept": "application/json" },
-                    cache: "no-store"
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && typeof data === "object" && data.users) {
-                        return data;
+                const cloudDb = await ensureDriveCloudDatabase();
+                if (!cloudDb) return;
+
+                // Merge users
+                const localUsers = getLocalUsersMap();
+                const mergedUsers = { ...localUsers, ...(cloudDb.users || {}) };
+                saveLocalUsersMap(mergedUsers);
+
+                // Sync logged-in user profile & cases
+                if (appState.currentUser?.username) {
+                    const safeKey = normalizeUserKey(appState.currentUser.username);
+                    if (mergedUsers[safeKey]) {
+                        appState.currentUser.displayName = mergedUsers[safeKey].displayName || appState.currentUser.displayName;
+                        appState.currentUser.ward = mergedUsers[safeKey].ward || appState.currentUser.ward;
+                        localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    }
+                    const driveCases = cloudDb.cases?.[safeKey];
+                    if (Array.isArray(driveCases)) {
+                        appState.caseLogs = driveCases;
+                        localStorage.setItem("lp_case_logs", JSON.stringify(driveCases));
                     }
                 }
-            } catch (e) {}
-            return null;
+
+                // Sync Nurse Tycoon progress from Google Drive
+                if (cloudDb.tycoon && typeof cloudDb.tycoon.money === "number") {
+                    if ((cloudDb.tycoon.cured || 0) >= (tycoonState.cured || 0)) {
+                        Object.assign(tycoonState, cloudDb.tycoon);
+                        saveTycoonState();
+                    }
+                }
+
+                updateUserUI();
+                if (!document.getElementById("historyModal").classList.contains("hidden")) {
+                    renderCaseHistoryModal();
+                }
+            } finally {
+                isSyncingDriveDb = false;
+            }
         }
 
-        async function updateSharedRegistry(mutatorFn) {
+        async function pushAllStateToGoogleDrive() {
+            if (!appState.googleAccessToken) return;
             try {
-                const current = (await fetchSharedRegistry()) || { users: {}, cases: {} };
-                mutatorFn(current);
-                const putRes = await fetch(getActiveBlobUrl(), {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                    body: JSON.stringify(current)
-                });
-                if (!putRes.ok) {
-                    // Create a real new JSONBlob if default doesn't exist yet
-                    const postRes = await fetch("https://jsonblob.com/api/jsonBlob", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                        body: JSON.stringify(current)
-                    });
-                    const loc = postRes.headers.get("Location");
-                    if (loc) localStorage.setItem("lp_shared_blob_url", loc);
+                const cloudDb = (await ensureDriveCloudDatabase()) || { version: 1, users: {}, cases: {}, tycoon: {} };
+                cloudDb.users = { ...(cloudDb.users || {}), ...getLocalUsersMap() };
+                if (appState.currentUser?.username) {
+                    const safeKey = normalizeUserKey(appState.currentUser.username);
+                    if (!cloudDb.cases) cloudDb.cases = {};
+                    cloudDb.cases[safeKey] = appState.caseLogs;
                 }
-            } catch (e) {}
+                cloudDb.tycoon = tycoonState;
+                await writeDriveDatabaseJson(cloudDb, !driveDbFileId);
+            } catch (e) {
+                console.warn("Google Drive background sync skipped:", e);
+            }
         }
 
         async function cloudGetUser(safeUserKey) {
-            if (cloudReady && db && auth?.currentUser && firestoreFns) {
-                try {
-                    const userRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
-                    const snap = await firestoreFns.getDoc(userRef);
-                    if (snap.exists()) return snap.data();
-                } catch (e) {}
+            if (appState.googleAccessToken) {
+                const cloudDb = await ensureDriveCloudDatabase();
+                if (cloudDb?.users?.[safeUserKey]) {
+                    const localMap = getLocalUsersMap();
+                    localMap[safeUserKey] = cloudDb.users[safeUserKey];
+                    saveLocalUsersMap(localMap);
+                    return cloudDb.users[safeUserKey];
+                }
             }
-            const registry = await fetchSharedRegistry();
-            if (registry && registry.users && registry.users[safeUserKey]) {
-                return registry.users[safeUserKey];
-            }
-            try {
-                const res = await fetch(`${CLOUD_KV_BASE}/user_${safeUserKey}`, { cache: "no-store" });
-                if (res.ok) return await res.json();
-            } catch (e) {}
             const localMap = getLocalUsersMap();
-            if (localMap[safeUserKey]) return localMap[safeUserKey];
-            return null;
+            return localMap[safeUserKey] || null;
         }
 
         async function cloudSaveUser(safeUserKey, profileData) {
             const localMap = getLocalUsersMap();
             localMap[safeUserKey] = profileData;
             saveLocalUsersMap(localMap);
-
-            if (cloudReady && db && auth?.currentUser && firestoreFns) {
-                const userRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
-                await firestoreFns.setDoc(userRef, profileData, { merge: true }).catch(() => {});
+            if (appState.googleAccessToken) {
+                await pushAllStateToGoogleDrive();
             }
-            await updateSharedRegistry((reg) => {
-                if (!reg.users) reg.users = {};
-                reg.users[safeUserKey] = profileData;
-            });
-            try {
-                await fetch(`${CLOUD_KV_BASE}/user_${safeUserKey}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(profileData)
-                });
-            } catch (e) {}
-        }
-
-        async function cloudGetUserCases(safeUserKey) {
-            const registry = await fetchSharedRegistry();
-            if (registry && registry.cases && Array.isArray(registry.cases[safeUserKey])) {
-                return registry.cases[safeUserKey];
-            }
-            try {
-                const res = await fetch(`${CLOUD_KV_BASE}/cases_${safeUserKey}`, { cache: "no-store" });
-                if (res.ok) {
-                    const list = await res.json();
-                    if (Array.isArray(list)) return list;
-                }
-            } catch (e) {}
-            return null;
         }
 
         async function cloudSaveUserCases(safeUserKey, casesArray) {
-            await updateSharedRegistry((reg) => {
-                if (!reg.cases) reg.cases = {};
-                reg.cases[safeUserKey] = casesArray;
-            });
+            if (appState.googleAccessToken) {
+                await pushAllStateToGoogleDrive();
+            }
+        }
+
+        async function subscribeToUserCases(username) {
+            if (!username) return;
+            if (appState.googleAccessToken) {
+                await syncAllStateFromGoogleDrive();
+            }
+        }
+
+        function updateDriveConnectionUI(isConnected, emailOrLabel = "") {
+            const tag = document.getElementById("driveConnTag");
+            const desc = document.getElementById("driveConnDesc");
+            const connBtn = document.getElementById("connectGoogleDriveBtn");
+            const syncBtn = document.getElementById("syncDriveNowBtn");
+            const discBtn = document.getElementById("disconnectDriveBtn");
+            const browser = document.getElementById("driveCloudBrowser");
+
+            if (isConnected) {
+                tag.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]";
+                tag.textContent = "● เชื่อมต่อ Google Drive Cloud แล้ว";
+                desc.textContent = `เก็บข้อมูลทั้งหมดไว้ในโฟลเดอร์ "${DRIVE_DB_FOLDER_NAME}" บน Google Drive ${emailOrLabel ? `(${emailOrLabel})` : ""} เรียบร้อยแล้ว`;
+                connBtn.classList.add("hidden");
+                syncBtn.classList.remove("hidden");
+                discBtn.classList.remove("hidden");
+                browser.classList.remove("hidden");
+                populateUserDriveSelectors();
+            } else {
+                tag.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]";
+                tag.textContent = "ยังไม่ได้เชื่อมต่อ Drive";
+                desc.textContent = "ล็อกอิน Google Drive เพื่อเก็บทุกอย่างไว้บนคลาวด์ส่วนตัว (บัญชีผู้ใช้, สมุดเคส, ไฟล์ Word และเซฟเกม) ซิงค์ทุกเครื่องอัตโนมัติ";
+                connBtn.classList.remove("hidden");
+                syncBtn.classList.add("hidden");
+                discBtn.classList.add("hidden");
+                browser.classList.add("hidden");
+            }
+        }
+
+        async function populateUserDriveSelectors() {
+            if (!appState.googleAccessToken) return;
+            const tplSel = document.getElementById("driveTemplateSelect");
+            const fldSel = document.getElementById("driveFolderSelect");
             try {
-                await fetch(`${CLOUD_KV_BASE}/cases_${safeUserKey}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(casesArray)
-                });
+                const [filesRes, foldersRes] = await Promise.all([
+                    driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("trashed=false and mimeType!='application/vnd.google-apps.folder'")}&fields=files(id,name,mimeType)&pageSize=40&orderBy=modifiedTime desc`),
+                    driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("trashed=false and mimeType='application/vnd.google-apps.folder'")}&fields=files(id,name)&pageSize=40&orderBy=modifiedTime desc`)
+                ]);
+                const filesData = await filesRes.json();
+                const foldersData = await foldersRes.json();
+
+                tplSel.innerHTML = `<option value="">-- เลือกไฟล์แบบฟอร์มจาก Google Drive --</option>` +
+                    (filesData.files || []).map(f => `<option value="${f.id}" data-mime="${f.mimeType}" data-name="${escapeHtml(f.name)}">${escapeHtml(f.name)}</option>`).join("");
+
+                fldSel.innerHTML = `<option value="">-- เลือกโฟลเดอร์เคสผู้ป่วยใน Google Drive --</option>` +
+                    (foldersData.files || []).map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join("");
             } catch (e) {}
         }
+
+        document.getElementById("connectGoogleDriveBtn").addEventListener("click", () => {
+            const clientId = (document.getElementById("googleClientIdInput").value || appState.googleClientId || "").trim();
+            if (!clientId) {
+                document.getElementById("settingsModal").classList.remove("hidden");
+                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าต่างตั้งค่าก่อนกดเชื่อมต่อ Google Drive ครับ", "error");
+                return;
+            }
+            if (!window.google?.accounts?.oauth2) {
+                showMessage("กำลังโหลดระบบ Google Identity กรุณารอ 2 วินาทีแล้วกดอีกครั้งครับ", "info");
+                return;
+            }
+            driveTokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: clientId,
+                scope: "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email",
+                callback: async (tokenResponse) => {
+                    if (tokenResponse.error) {
+                        showMessage(`เชื่อมต่อ Google Drive ไม่สำเร็จ: ${tokenResponse.error}`, "error");
+                        return;
+                    }
+                    appState.googleAccessToken = tokenResponse.access_token;
+                    localStorage.setItem("lp_google_access_token", tokenResponse.access_token);
+                    showMessage("กำลังเชื่อมต่อและซิงค์ฐานข้อมูลจาก Google Drive ของคุณ...", "info");
+                    await syncAllStateFromGoogleDrive();
+                    updateDriveConnectionUI(true);
+                    showMessage(`เชื่อมต่อ Google Drive Cloud สำเร็จ! ข้อมูลทั้งหมดถูกซิงค์กับโฟลเดอร์ "${DRIVE_DB_FOLDER_NAME}" แล้วครับ`, "success");
+                }
+            });
+            driveTokenClient.requestAccessToken({ prompt: "consent" });
+        });
+
+        document.getElementById("syncDriveNowBtn").addEventListener("click", async () => {
+            const btn = document.getElementById("syncDriveNowBtn");
+            btn.textContent = "⏳ กำลังซิงค์...";
+            await pushAllStateToGoogleDrive();
+            await syncAllStateFromGoogleDrive();
+            btn.textContent = "☁️ ซิงค์ทันที";
+            showMessage("ซิงค์ข้อมูลทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ!", "success");
+        });
+
+        document.getElementById("disconnectDriveBtn").addEventListener("click", () => {
+            appState.googleAccessToken = null;
+            localStorage.removeItem("lp_google_access_token");
+            updateDriveConnectionUI(false);
+            showMessage("ตัดการเชื่อมต่อ Google Drive เรียบร้อยแล้ว", "info");
+        });
+
+        document.getElementById("refreshDriveListBtn").addEventListener("click", () => populateUserDriveSelectors());
+
+        document.getElementById("loadFromDriveCloudBtn").addEventListener("click", async () => {
+            const tplSel = document.getElementById("driveTemplateSelect");
+            const fldSel = document.getElementById("driveFolderSelect");
+            const tplId = tplSel.value;
+            const fldId = fldSel.value;
+            if (!tplId && !fldId) {
+                showMessage("กรุณาเลือกไฟล์แบบฟอร์ม หรือโฟลเดอร์เคสจากรายการก่อนกดดึงไฟล์ครับ", "error");
+                return;
+            }
+            const btn = document.getElementById("loadFromDriveCloudBtn");
+            btn.disabled = true;
+            btn.textContent = "⏳ กำลังดึงไฟล์...";
+            try {
+                if (tplId) {
+                    const opt = tplSel.selectedOptions[0];
+                    const name = opt.dataset.name || "Template.docx";
+                    const mime = opt.dataset.mime || "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                    const isGoogleDoc = mime === "application/vnd.google-apps.document";
+                    const dlUrl = isGoogleDoc
+                        ? `https://www.googleapis.com/drive/v3/files/${tplId}/export?mimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document`
+                        : `https://www.googleapis.com/drive/v3/files/${tplId}?alt=media`;
+                    const res = await driveApiRequest(dlUrl);
+                    const blob = await res.blob();
+                    const finalName = isGoogleDoc && !name.endsWith(".docx") ? `${name}.docx` : name;
+                    const fileObj = new File([blob], finalName, { type: blob.type || mime });
+                    await handleTemplateFile(fileObj);
+                }
+                if (fldId) {
+                    appState.selectedDriveFolderId = fldId;
+                    const listRes = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${fldId}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`)}&fields=files(id,name,mimeType)&pageSize=40`);
+                    const listData = await listRes.json();
+                    for (const item of (listData.files || [])) {
+                        const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${item.id}?alt=media`);
+                        if (!res.ok) continue;
+                        const blob = await res.blob();
+                        const finalMime = blob.type || item.mimeType || "image/jpeg";
+                        const fileObj = new File([blob], item.name, { type: finalMime });
+                        appState.caseFiles.push({
+                            id: `cf_drv_${item.id}_${Date.now()}`,
+                            name: item.name,
+                            mimeType: finalMime,
+                            fileObj,
+                            previewUrl: finalMime.startsWith("image/") ? URL.createObjectURL(fileObj) : null,
+                            source: "drive"
+                        });
+                    }
+                    renderCaseFilesGrid();
+                }
+                showMessage("ดึงไฟล์จาก Google Drive เข้าสู่ระบบเรียบร้อยแล้วครับ!", "success");
+            } catch (e) {
+                showMessage(`เกิดข้อผิดพลาดในการดึงไฟล์จาก Drive: ${e.message}`, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "⬇️ ดึงไฟล์ที่เลือกเข้าสู่ระบบ";
+            }
+        });
 
         async function initCloudSync() {
-            try {
-                if (typeof __firebase_config !== "undefined") {
-                    const [appMod, authMod, fsMod] = await Promise.all([
-                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-                        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-                    ]);
-                    firestoreFns = fsMod;
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = appMod.initializeApp(firebaseConfig);
-                    auth = authMod.getAuth(app);
-                    db = fsMod.getFirestore(app);
-
-                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                        await authMod.signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await authMod.signInAnonymously(auth);
-                    }
-
-                    authMod.onAuthStateChanged(auth, (user) => {
-                        if (user) {
-                            cloudReady = true;
-                            if (appState.currentUser && appState.currentUser.username) {
-                                subscribeToUserCases(appState.currentUser.username);
-                            }
-                        }
-                    });
-                } else if (appState.currentUser && appState.currentUser.username) {
-                    subscribeToUserCases(appState.currentUser.username);
-                }
-            } catch (e) {
-                console.warn("Cloud sync using cross-device KV fallback:", e);
-                if (appState.currentUser && appState.currentUser.username) {
-                    subscribeToUserCases(appState.currentUser.username);
+            const savedToken = localStorage.getItem("lp_google_access_token");
+            if (savedToken) {
+                appState.googleAccessToken = savedToken;
+                try {
+                    await syncAllStateFromGoogleDrive();
+                    updateDriveConnectionUI(true);
+                } catch (e) {
+                    appState.googleAccessToken = null;
+                    localStorage.removeItem("lp_google_access_token");
+                    updateDriveConnectionUI(false);
                 }
             }
         }
@@ -1473,38 +1714,22 @@
         };
 
         // ============================================================================
-        // State Management
+        // State & User Sync Binding
         // ============================================================================
-        const appState = {
-            templateFile: null,
-            isDocxTemplate: false,
-            templateMediaPart: null,
-            docxZip: null,
-            documentXmlDoc: null,
-            slots: [],
-            caseFiles: [],
-            selectedModel: "gemini-3-flash-preview",
-            selectedPlanType: "Long Plan",
-            customApiKeys: (localStorage.getItem("lp_gemini_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean),
-            googleClientId: localStorage.getItem("lp_google_client_id") || "",
-            googleAccessToken: null,
-            selectedDriveFolderId: null,
-            filledResults: [],
-            extractedCaseMeta: null,
-            finalDocxBlob: null,
-            matchedAnswersBlob: null,
-            isProcessing: false,
-            chatHistory: [],
-            chatAttachments: [],
-            currentUser: JSON.parse(localStorage.getItem("lp_current_user") || "null"),
-            caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]"),
-            authMode: "login"
-        };
-
-        // Sync inputs with saved localStorage values
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
             document.getElementById("customApiKeyInput").value = savedKeysStr;
+        }
+        if (appState.googleClientId) {
+            document.getElementById("googleClientIdInput").value = appState.googleClientId;
+        }
+
+        async function subscribeToUserCases(username) {
+            if (!username) return;
+            if (appState.googleAccessToken) {
+                await syncAllStateFromGoogleDrive();
+            }
+            updateUserUI();
         }
         if (appState.googleClientId) {
             document.getElementById("googleClientIdInput").value = appState.googleClientId;
@@ -1760,307 +1985,198 @@
 
         function saveTycoonState() {
             localStorage.setItem("lp_nurse_tycoon_v2", JSON.stringify(tycoonState));
+            if (appState.googleAccessToken) {
+                pushAllStateToGoogleDrive();
+            }
         }
 
         window.openNurseTycoonModal = function() {
             ensureTycoonBeds();
-            renderNurseTycoon();
+            renderTycoonUI();
             document.getElementById("tycoonModal").classList.remove("hidden");
             if (!tycoonTimer) {
-                tycoonTimer = setInterval(() => {
-                    if (document.getElementById("tycoonModal").classList.contains("hidden")) return;
-                    let changed = false;
-                    tycoonState.beds.forEach((bed, idx) => {
-                        if (!bed) return;
-                        bed.patience = Math.max(0, bed.patience - bed.drainRate);
-                        if (bed.patience <= 0) {
-                            tycoonState.missed = (tycoonState.missed || 0) + 1;
-                            tycoonState.money = Math.max(0, tycoonState.money - 80);
-                            const speech = document.getElementById("tycoonMascotSpeech");
-                            if (speech) speech.textContent = `งื้ออ เตียง ${idx + 1} รอนานเกินไป (-฿80)!`;
-                            tycoonState.beds[idx] = spawnRandomPatient();
-                            changed = true;
-                            return;
-                        }
-                        if (tycoonState.catNurses > 0) {
-                            const autoHeal = tycoonState.catNurses * (10 + tycoonState.medLevel * 3);
-                            advanceBedHealing(idx, autoHeal, false);
-                            changed = true;
-                        }
-                        changed = true;
-                    });
-                    if (changed) {
-                        saveTycoonState();
-                        renderNurseTycoon();
-                    }
-                }, 1000);
+                tycoonTimer = setInterval(tickTycoonLoop, 1000);
             }
         };
 
         window.closeNurseTycoonModal = function() {
             document.getElementById("tycoonModal").classList.add("hidden");
-            saveTycoonState();
+            if (tycoonTimer) {
+                clearInterval(tycoonTimer);
+                tycoonTimer = null;
+            }
         };
 
-        function advanceBedHealing(idx, amount, shouldRender = true) {
-            const bed = tycoonState.beds[idx];
-            if (!bed) return;
-            bed.hp += amount;
-            bed.patience = Math.min(100, bed.patience + 4);
-            if (bed.hp >= bed.maxHp) {
-                const speedBonus = bed.patience > 60 ? 1.25 : 1.0;
-                const reward = Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5) * speedBonus);
-                tycoonState.money += reward;
-                tycoonState.cured += 1;
-                const speech = document.getElementById("tycoonMascotSpeech");
-                if (speech) speech.textContent = `เยี่ยมมาก! รักษาหายรับ +฿${reward} เมี๊ยว~`;
-                tycoonState.beds[idx] = spawnRandomPatient();
+        function tickTycoonLoop() {
+            ensureTycoonBeds();
+            let stateChanged = false;
+            const autoHeal = tycoonState.catNurses * (12 + tycoonState.medLevel * 4);
+
+            tycoonState.beds.forEach((bed, idx) => {
+                if (autoHeal > 0) {
+                    bed.hp += autoHeal;
+                    stateChanged = true;
+                }
+                bed.patience = Math.max(0, (bed.patience ?? 100) - (bed.drainRate || 6));
+                stateChanged = true;
+
+                if (bed.hp >= bed.maxHp) {
+                    const reward = Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5));
+                    tycoonState.money += reward;
+                    tycoonState.cured += 1;
+                    tycoonState.beds[idx] = spawnRandomPatient();
+                    const speech = document.getElementById("tycoonMascotSpeech");
+                    if (speech) speech.textContent = `เยี่ยมเลย! รับค่ารักษา +฿${reward} เมี๊ยว~`;
+                } else if (bed.patience <= 0) {
+                    tycoonState.money = Math.max(0, tycoonState.money - 80);
+                    tycoonState.missed = (tycoonState.missed || 0) + 1;
+                    tycoonState.beds[idx] = spawnRandomPatient();
+                    const speech = document.getElementById("tycoonMascotSpeech");
+                    if (speech) speech.textContent = `คนไข้รอนานเกินไป โดนหัก -฿80 รีบหน่อยนะคะ!`;
+                }
+            });
+
+            if (stateChanged) {
                 saveTycoonState();
+                renderTycoonUI();
             }
-            if (shouldRender) renderNurseTycoon();
         }
 
         window.treatTycoonBed = function(idx) {
-            const healPower = 22 + (tycoonState.medLevel - 1) * 14;
-            advanceBedHealing(idx, healPower, true);
+            const bed = tycoonState.beds[idx];
+            if (!bed) return;
+            const healPower = 35 + (tycoonState.medLevel - 1) * 22;
+            bed.hp += healPower;
+            bed.patience = Math.min(100, (bed.patience || 50) + 10);
+
+            if (bed.hp >= bed.maxHp) {
+                const reward = Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5));
+                tycoonState.money += reward;
+                tycoonState.cured += 1;
+                tycoonState.beds[idx] = spawnRandomPatient();
+                const speech = document.getElementById("tycoonMascotSpeech");
+                if (speech) speech.textContent = `รักษาหายแล้ว! ได้รับ +฿${reward} ค่า~ 🎉`;
+            }
+            saveTycoonState();
+            renderTycoonUI();
         };
 
         window.buyTycoonUpgrade = function(type) {
             if (type === "bed") {
-                if (tycoonState.bedsCount >= 6) return;
-                const cost = tycoonState.bedsCount * 200;
-                if (tycoonState.money < cost) return;
+                const cost = 400 + (tycoonState.bedsCount - 2) * 350;
+                if (tycoonState.bedsCount >= 6 || tycoonState.money < cost) return;
                 tycoonState.money -= cost;
                 tycoonState.bedsCount += 1;
                 ensureTycoonBeds();
             } else if (type === "med") {
-                const cost = tycoonState.medLevel * 350;
+                const cost = 350 * tycoonState.medLevel;
                 if (tycoonState.money < cost) return;
                 tycoonState.money -= cost;
                 tycoonState.medLevel += 1;
             } else if (type === "cat") {
-                const cost = (tycoonState.catNurses + 1) * 700;
+                const cost = 700 + tycoonState.catNurses * 550;
                 if (tycoonState.money < cost) return;
                 tycoonState.money -= cost;
                 tycoonState.catNurses += 1;
             } else if (type === "vip") {
-                const cost = tycoonState.vipLevel * 900;
+                const cost = 900 * tycoonState.vipLevel;
                 if (tycoonState.money < cost) return;
                 tycoonState.money -= cost;
                 tycoonState.vipLevel += 1;
             }
             saveTycoonState();
-            renderNurseTycoon();
+            renderTycoonUI();
         };
 
-        function renderNurseTycoon() {
+        function renderTycoonUI() {
             document.getElementById("tycoonMoneyText").textContent = `฿${tycoonState.money.toLocaleString()}`;
             document.getElementById("tycoonCuredText").textContent = `${tycoonState.cured} เคส`;
             document.getElementById("tycoonMissedText").textContent = `${tycoonState.missed || 0} เคส`;
+            const lv = Math.floor(tycoonState.cured / 5) + 1;
+            const rankName = lv >= 8 ? "รพ.ศูนย์เหมียว" : lv >= 4 ? "วอร์ดดีเด่น" : "คลินิกเหมียว";
+            document.getElementById("tycoonRepText").textContent = `Lv.${lv} ${rankName}`;
+            document.getElementById("tycoonAutoRateText").textContent = `ผู้ช่วยเหมียว ${tycoonState.catNurses} ตัว • พลังดูแล +${35 + (tycoonState.medLevel - 1) * 22}/คลิก`;
 
-            let rankTitle = "Lv.1 คลินิกเหมียว";
-            if (tycoonState.cured >= 40) rankTitle = "Lv.4 ศูนย์แพทย์ชั้นนำ";
-            else if (tycoonState.cured >= 20) rankTitle = "Lv.3 รพ.เฉพาะทาง";
-            else if (tycoonState.cured >= 8) rankTitle = "Lv.2 วอร์ดมาตรฐาน";
-            document.getElementById("tycoonRepText").textContent = rankTitle;
+            const bedCost = 400 + (tycoonState.bedsCount - 2) * 350;
+            document.getElementById("upgBedDesc").textContent = `ปัจจุบันมี ${tycoonState.bedsCount} / 6 เตียง`;
+            document.getElementById("upgBedCost").textContent = tycoonState.bedsCount >= 6 ? "เต็ม" : `฿${bedCost}`;
 
-            const autoRate = tycoonState.catNurses > 0 ? `ผู้ช่วยเหมียว ${tycoonState.catNurses} ตัว ดูแลออโต้` : "จ้างเหมียวช่วยดูแลหลายเตียง";
-            document.getElementById("tycoonAutoRateText").textContent = autoRate;
+            const medCost = 350 * tycoonState.medLevel;
+            document.getElementById("upgMedDesc").textContent = `Lv.${tycoonState.medLevel} • คลิกดูแลแรงขึ้น`;
+            document.getElementById("upgMedCost").textContent = `฿${medCost}`;
+
+            const catCost = 700 + tycoonState.catNurses * 550;
+            document.getElementById("upgCatDesc").textContent = `${tycoonState.catNurses} ตัว • ช่วยดูแลคนไข้อัตโนมัติ`;
+            document.getElementById("upgCatCost").textContent = `฿${catCost}`;
+
+            const vipCost = 900 * tycoonState.vipLevel;
+            document.getElementById("upgVipDesc").textContent = `Lv.${tycoonState.vipLevel} • เพิ่มรายได้ต่อเคส`;
+            document.getElementById("upgVipCost").textContent = `฿${vipCost}`;
 
             const grid = document.getElementById("tycoonBedsGrid");
             grid.innerHTML = tycoonState.beds.map((bed, idx) => {
-                const pct = Math.min(100, Math.round((bed.hp / bed.maxHp) * 100));
-                const patPct = Math.max(0, Math.min(100, Math.round(bed.patience)));
-                const reward = Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5));
-                const isLowPatience = patPct <= 35;
+                const healPct = Math.min(100, Math.round((bed.hp / bed.maxHp) * 100));
+                const patPct = Math.max(0, Math.round(bed.patience ?? 100));
                 return `
-                    <button type="button" onclick="treatTycoonBed(${idx})" class="p-3 sm:p-3.5 rounded-2xl bg-white hover:bg-[#FFF9F0] active:scale-[0.98] border ${bed.urgent ? 'border-[#FF3B30]/40 bg-[#FFF8F8]' : 'border-black/10'} text-left space-y-2 transition shadow-2xs">
-                        <div class="flex items-center justify-between gap-1">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-2xl shrink-0">${bed.emoji}</span>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1">
-                                        <p class="text-xs font-bold text-[#1D1D1F] truncate">เตียง ${idx + 1}: ${bed.name}</p>
-                                        ${bed.urgent ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#FF3B30] text-white shrink-0">ด่วน!</span>` : ""}
-                                    </div>
-                                    <p class="text-[11px] text-[#86868B] truncate">${bed.symptom}</p>
-                                </div>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D] shrink-0">+฿${reward}</span>
-                        </div>
-                        <div class="space-y-1">
-                            <div class="flex justify-between text-[10px] font-medium">
-                                <span class="text-[#0071E3]">💚 การรักษา: ${pct}%</span>
-                                <span class="${isLowPatience ? 'text-[#D70015] font-bold animate-pulse' : 'text-[#FF9500]'}">⏳ ความอดทน: ${patPct}%</span>
-                            </div>
-                            <div class="w-full h-2 bg-[#E5E5EA] rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-[#34C759] to-[#30B0C7] transition-all duration-200" style="width: ${pct}%"></div>
-                            </div>
-                            <div class="w-full h-1.5 bg-[#E5E5EA] rounded-full overflow-hidden">
-                                <div class="h-full ${isLowPatience ? 'bg-[#FF3B30]' : 'bg-[#FF9500]'} transition-all duration-300" style="width: ${patPct}%"></div>
+                <div class="p-3 rounded-2xl bg-white border ${bed.urgent ? 'border-[#FF3B30]/40 bg-[#FFEBEB]/30' : 'border-black/10'} shadow-2xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xl">${bed.emoji}</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-[#1D1D1F] truncate">เตียง ${idx + 1}: ${escapeHtml(bed.name)}</p>
+                                <p class="text-[10px] text-[#86868B] truncate">${escapeHtml(bed.symptom)}</p>
                             </div>
                         </div>
+                        <span class="text-[11px] font-bold text-[#248A3D] shrink-0">+฿${Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5))}</span>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px]">
+                            <span class="text-[#0071E3] font-semibold">ความคืบหน้ารักษา ${healPct}%</span>
+                            <span class="${patPct < 35 ? 'text-[#FF3B30] font-bold' : 'text-[#FF9500]'}">⏳ เวลาอดทน ${patPct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#E5E5EA] rounded-full overflow-hidden">
+                            <div class="h-full bg-[#34C759] transition-all" style="width:${healPct}%"></div>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#E5E5EA] rounded-full overflow-hidden">
+                            <div class="h-full ${patPct < 35 ? 'bg-[#FF3B30]' : 'bg-[#FF9500]'} transition-all" style="width:${patPct}%"></div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="treatTycoonBed(${idx})" class="w-full py-1.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition active:scale-95">
+                        💉 ตรวจวัด V/S & ให้การพยาบาล
                     </button>
-                `;
+                </div>`;
             }).join("");
-
-            const bedCost = tycoonState.bedsCount * 200;
-            const upgBedBtn = document.getElementById("upgBedBtn");
-            document.getElementById("upgBedDesc").textContent = `ปัจจุบันมี ${tycoonState.bedsCount} / 6 เตียง`;
-            document.getElementById("upgBedCost").textContent = tycoonState.bedsCount >= 6 ? "เต็มแล้ว" : `฿${bedCost}`;
-            upgBedBtn.disabled = tycoonState.bedsCount >= 6 || tycoonState.money < bedCost;
-            upgBedBtn.classList.toggle("opacity-50", upgBedBtn.disabled);
-
-            const medCost = tycoonState.medLevel * 350;
-            const upgMedBtn = document.getElementById("upgMedBtn");
-            document.getElementById("upgMedDesc").textContent = `Lv.${tycoonState.medLevel} • แรงดูแล +${22 + (tycoonState.medLevel - 1) * 14}`;
-            document.getElementById("upgMedCost").textContent = `฿${medCost}`;
-            upgMedBtn.disabled = tycoonState.money < medCost;
-            upgMedBtn.classList.toggle("opacity-50", upgMedBtn.disabled);
-
-            const catCost = (tycoonState.catNurses + 1) * 700;
-            const upgCatBtn = document.getElementById("upgCatBtn");
-            document.getElementById("upgCatDesc").textContent = `${tycoonState.catNurses} ตัว • ช่วยดูแลคนไข้อัตโนมัติ`;
-            document.getElementById("upgCatCost").textContent = `฿${catCost}`;
-            upgCatBtn.disabled = tycoonState.money < catCost;
-            upgCatBtn.classList.toggle("opacity-50", upgCatBtn.disabled);
-
-            const vipCost = tycoonState.vipLevel * 900;
-            const upgVipBtn = document.getElementById("upgVipBtn");
-            document.getElementById("upgVipDesc").textContent = `Lv.${tycoonState.vipLevel} • ค่ารักษา x${(1 + (tycoonState.vipLevel - 1) * 0.5).toFixed(1)}`;
-            document.getElementById("upgVipCost").textContent = `฿${vipCost}`;
-            upgVipBtn.disabled = tycoonState.money < vipCost;
-            upgVipBtn.classList.toggle("opacity-50", upgVipBtn.disabled);
         }
 
-        // ============================================================================
-        // Core UI Helpers, Logs, Settings & Modals
-        // ============================================================================
-        function showMessage(msg, type = "info") {
-            const banner = document.getElementById("messageBanner");
-            const textEl = document.getElementById("messageText");
-            const iconEl = document.getElementById("messageIcon");
-            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "bg-[#E8F8EE]", "text-[#248A3D]", "bg-[#E8F2FF]", "text-[#0071E3]");
-            if (type === "error") {
-                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
-                iconEl.innerHTML = "❌";
-            } else if (type === "success") {
-                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
-                iconEl.innerHTML = "✅";
-            } else {
-                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
-                iconEl.innerHTML = "ℹ️";
-            }
-            textEl.innerHTML = msg;
-        }
-
-        window.hideMessage = function() {
-            document.getElementById("messageBanner").classList.add("hidden");
-        };
-
-        function appendLog(msg) {
-            const logBox = document.getElementById("logContainer");
-            if (!logBox) return;
-            const now = new Date().toTimeString().split(" ")[0];
-            const line = document.createElement("div");
-            line.textContent = `[${now}] ${msg}`;
-            logBox.appendChild(line);
-            logBox.scrollTop = logBox.scrollHeight;
-        }
-
-        function setProgress(percent, statusText) {
-            document.getElementById("progressSection").classList.remove("hidden");
-            document.getElementById("progressBarFill").style.width = `${percent}%`;
-            document.getElementById("progressPercentText").textContent = `${percent}%`;
-            if (statusText) document.getElementById("progressStatusText").textContent = statusText;
-        }
-
-        function getActiveApiKeys() {
-            const raw = (document.getElementById("customApiKeyInput").value || localStorage.getItem("lp_gemini_api_keys") || "").trim();
-            return raw.split(",").map(k => k.trim()).filter(Boolean);
-        }
-
-        document.getElementById("closeSettingsBtn").addEventListener("click", () => {
-            document.getElementById("settingsModal").classList.add("hidden");
-        });
-
-        document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-            const keysVal = document.getElementById("customApiKeyInput").value.trim();
-            const clientVal = document.getElementById("googleClientIdInput").value.trim();
-            localStorage.setItem("lp_gemini_api_keys", keysVal);
-            localStorage.setItem("lp_google_client_id", clientVal);
-            appState.customApiKeys = keysVal.split(",").map(k => k.trim()).filter(Boolean);
-            appState.googleClientId = clientVal;
-            document.getElementById("settingsModal").classList.add("hidden");
-            showMessage("บันทึกการตั้งค่า API Key และ Google Drive Client ID เรียบร้อยแล้วครับ", "success");
-        });
-
-        document.getElementById("closeHistoryModalBtn").addEventListener("click", () => {
-            document.getElementById("historyModal").classList.add("hidden");
-        });
-
-        document.getElementById("logoutUserBtn").addEventListener("click", () => {
-            appState.currentUser = null;
-            localStorage.removeItem("lp_current_user");
-            updateUserUI();
-            document.getElementById("authModal").classList.add("hidden");
-            showMessage("ออกจากระบบเรียบร้อยแล้วครับ", "info");
-        });
-
-        // Plan Type & Model Pills
-        document.querySelectorAll(".plantype-pill").forEach(btn => {
-            btn.addEventListener("click", () => {
-                appState.selectedPlanType = btn.dataset.plantype;
-                document.querySelectorAll(".plantype-pill").forEach(b => {
-                    b.className = b === btn
-                        ? "plantype-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition"
-                        : "plantype-pill px-3 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
-                });
-            });
-        });
-
-        document.querySelectorAll(".model-pill").forEach(btn => {
-            btn.addEventListener("click", () => {
-                appState.selectedModel = btn.dataset.model;
-                document.querySelectorAll(".model-pill").forEach(b => {
-                    b.className = b === btn
-                        ? "model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition"
-                        : "model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
-                });
-            });
-        });
-
-        // Nurse Calculator Modal Helpers
-        window.openNurseCalcModal = function() {
-            document.getElementById("nurseCalcModal").classList.remove("hidden");
-        };
+        // Nurse Calculator Modal Controls
         window.closeNurseCalcModal = function() {
             document.getElementById("nurseCalcModal").classList.add("hidden");
         };
+
         window.calculateNurseTools = function() {
             const w = parseFloat(document.getElementById("calcWeight").value);
-            const dose = parseFloat(document.getElementById("calcDosePerKg").value);
-            const freq = parseFloat(document.getElementById("calcFreq").value) || 1;
-            const doseRes = document.getElementById("calcDoseResult");
-            if (w > 0 && dose > 0) {
-                const totalDay = (w * dose).toFixed(2);
-                const perDose = (totalDay / freq).toFixed(2);
-                doseRes.innerHTML = `รวมทั้งวัน: <span class="text-[#0071E3]">${totalDay} mg/day</span> • แบ่งให้ครั้งละ <span class="text-[#248A3D]">${perDose} mg/dose</span>`;
+            const d = parseFloat(document.getElementById("calcDosePerKg").value);
+            const f = parseFloat(document.getElementById("calcFreq").value) || 1;
+            const doseOut = document.getElementById("calcDoseResult");
+            if (w > 0 && d > 0) {
+                const totalDay = (w * d).toFixed(2);
+                const perDose = (totalDay / f).toFixed(2);
+                doseOut.innerHTML = `ขนาดยารวมต่อวัน: <span class="text-[#0071E3]">${totalDay} mg/day</span> • แบ่งให้ครั้งละ <span class="text-[#248A3D]">${perDose} mg/dose</span>`;
             }
 
             const vol = parseFloat(document.getElementById("calcIvVol").value);
             const hrs = parseFloat(document.getElementById("calcIvHours").value);
-            const drop = parseFloat(document.getElementById("calcDropFactor").value) || 20;
-            const ivRes = document.getElementById("calcIvResult");
+            const df = parseFloat(document.getElementById("calcDropFactor").value) || 20;
+            const ivOut = document.getElementById("calcIvResult");
             if (vol > 0 && hrs > 0) {
-                const rateMlHr = (vol / hrs).toFixed(1);
-                const gttMin = Math.round((vol * drop) / (hrs * 60));
-                ivRes.innerHTML = `อัตราไหล: <span class="text-[#0071E3]">${rateMlHr} mL/hr</span> • หยด <span class="text-[#248A3D]">${gttMin} หยด/นาที (gtt/min)</span>`;
+                const mlHr = (vol / hrs).toFixed(1);
+                const gttMin = Math.round((vol * df) / (hrs * 60));
+                ivOut.innerHTML = `อัตราไหล: <span class="text-[#0071E3]">${mlHr} mL/hr</span> • หยดสารน้ำ: <span class="text-[#248A3D]">${gttMin} gtt/min</span>`;
             }
         };
 
         // ============================================================================
-        // Step 1: Upload Template File (DOCX / PDF / Image / Any)
+        // Step 1: Upload Template File (.docx, .pdf, Image, etc.)
         // ============================================================================
         const docxInput = document.getElementById("docxInput");
         const docxDropzone = document.getElementById("docxDropzone");
@@ -2081,18 +2197,20 @@
             if (e.dataTransfer?.files?.length) handleTemplateFile(e.dataTransfer.files[0]);
         });
         docxInput.addEventListener("change", e => {
-            if (e.target.files?.length) handleTemplateFile(e.target.files[0]);
+            if (e.target.files?.length) {
+                handleTemplateFile(e.target.files[0]);
+                docxInput.value = "";
+            }
         });
 
         document.getElementById("removeDocxBtn").addEventListener("click", e => {
             e.stopPropagation();
             appState.templateFile = null;
             appState.isDocxTemplate = false;
+            appState.templateMediaPart = null;
             appState.docxZip = null;
             appState.documentXmlDoc = null;
             appState.slots = [];
-            appState.templateMediaPart = null;
-            docxInput.value = "";
             document.getElementById("docxEmptyState").classList.remove("hidden");
             document.getElementById("docxLoadedState").classList.add("hidden");
             document.getElementById("docxBadge").classList.add("hidden");
@@ -2109,35 +2227,29 @@
                 document.getElementById("docxBadge").classList.remove("hidden");
 
                 if (file.name.toLowerCase().endsWith(".docx")) {
+                    appState.isDocxTemplate = true;
+                    appState.templateMediaPart = null;
                     const arrayBuf = await file.arrayBuffer();
                     const zip = await JSZip.loadAsync(arrayBuf);
-                    const docXmlFile = zip.file("word/document.xml");
-                    if (!docXmlFile) throw new Error("ไม่พบโครงสร้าง word/document.xml ในไฟล์ .docx นี้");
-                    const xmlStr = await docXmlFile.async("string");
+                    const xmlText = await zip.file("word/document.xml").async("string");
                     const parser = new DOMParser();
-                    const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
-
-                    appState.isDocxTemplate = true;
+                    const xmlDoc = parser.parseFromString(xmlText, "application/xml");
                     appState.docxZip = zip;
                     appState.documentXmlDoc = xmlDoc;
                     appState.slots = extractDocxSlots(xmlDoc);
-                    document.getElementById("docxStats").textContent = `ตรวจพบโครงสร้าง .docx ต้นฉบับ • พบจุดกรอกข้อมูล ${appState.slots.length} จุด`;
+                    document.getElementById("docxStats").textContent = `วิเคราะห์โครงสร้าง Word สำเร็จ • พบช่องกรอกข้อมูล ${appState.slots.length} จุด`;
                 } else {
                     appState.isDocxTemplate = false;
                     appState.docxZip = null;
                     appState.documentXmlDoc = null;
                     appState.slots = [];
-                    const base64Data = await fileToBase64(file);
-                    appState.templateMediaPart = {
-                        inlineData: {
-                            mimeType: file.type || guessMimeType(file.name),
-                            data: base64Data
-                        }
-                    };
-                    document.getElementById("docxStats").textContent = `ไฟล์ต้นฉบับรูปแบบ ${ext} • ระบบจะอ่านแบบฟอร์มและสร้างเป็นไฟล์ .docx ให้อัตโนมัติ`;
+                    const mime = file.type || guessMimeType(file.name);
+                    const b64 = await fileToBase64(file);
+                    appState.templateMediaPart = { inlineData: { mimeType: mime, data: b64 } };
+                    document.getElementById("docxStats").textContent = `ไฟล์แบบฟอร์ม ${ext} พร้อมให้ AI แยกหัวข้อและแปลงเป็น .docx`;
                 }
             } catch (err) {
-                showMessage(`ไม่สามารถโหลดไฟล์แบบฟอร์มได้: ${err.message}`, "error");
+                showMessage(`ไม่สามารถอ่านไฟล์แบบฟอร์ม "${file.name}" ได้: ${err.message}`, "error");
             }
         }
 
@@ -2542,8 +2654,30 @@ ${refPromptText}
                 await rebuildDocxOutputs();
                 await saveCurrentCaseToHistory();
 
+                // Automatically upload both generated .docx files to Google Drive Cloud if connected
+                if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck")?.checked) {
+                    setProgress(92, "☁️ กำลังอัปโหลดไฟล์ Word ทั้ง 2 แบบขึ้น Google Drive...");
+                    appendLog("☁️ กำลังบันทึกไฟล์ผลลัพธ์ลงโฟลเดอร์ Google Drive...");
+                    const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
+                    const patientSafe = (appState.extractedCaseMeta?.patientName || "Patient").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+                    const targetFolder = appState.selectedDriveFolderId || driveDbFolderId;
+
+                    const [uploadedForm, uploadedMatched] = await Promise.all([
+                        uploadBinaryFileToDrive(appState.finalDocxBlob, `${baseName}_กรอกเสร็จแล้ว.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", targetFolder),
+                        uploadBinaryFileToDrive(appState.matchedAnswersBlob, `สรุปคำตอบแมทช์ฟอร์ม_${patientSafe}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", targetFolder)
+                    ]);
+
+                    if (uploadedForm?.webViewLink) {
+                        const banner = document.getElementById("driveSavedBanner");
+                        const link = document.getElementById("openDriveFileLink");
+                        banner.classList.remove("hidden");
+                        link.href = uploadedForm.webViewLink;
+                        appendLog(`☁️ บันทึกไฟล์ลง Google Drive สำเร็จ! (${DRIVE_DB_FOLDER_NAME})`);
+                    }
+                }
+
                 setProgress(100, "✅ ประมวลผลเสร็จสมบูรณ์ 100%!");
-                appendLog("🎉 สำเร็จ! พร้อมดาวน์โหลดทั้ง 2 รูปแบบแล้ว");
+                appendLog("🎉 สำเร็จ! พร้อมดาวน์โหลดและซิงค์บน Google Drive แล้ว");
                 renderResultsSection();
             } catch (err) {
                 appendLog(`❌ Error: ${err.message}`);
@@ -2829,10 +2963,6 @@ ${refPromptText}
             if (appState.currentUser?.username) {
                 const safeUserKey = normalizeUserKey(appState.currentUser.username);
                 await cloudSaveUserCases(safeUserKey, appState.caseLogs);
-                if (cloudReady && db && auth?.currentUser && firestoreFns) {
-                    const docRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", `cases_${safeUserKey}`, entry.id);
-                    await firestoreFns.setDoc(docRef, entry).catch(() => {});
-                }
             }
         }
 
