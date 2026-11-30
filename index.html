@@ -174,7 +174,6 @@
         details.citation-box > summary { list-style: none; }
         details.citation-box > summary::-webkit-details-marker { display: none; }
 
-        /* Slide-over Side Drawer Animation */
         .side-drawer-panel {
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
@@ -187,7 +186,7 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
-    <!-- Top Apple Glass Navigation Bar (Clean Header + 3-Line Hamburger Menu) -->
+    <!-- Top Apple Glass Navigation Bar -->
     <header class="apple-nav sticky top-0 z-40">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 shrink-0">
@@ -200,12 +199,10 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <!-- Quick Status Pill -->
                 <button type="button" id="userAuthBtn" onclick="openAuthModalWithMode('login')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition max-w-[160px] sm:max-w-[220px]">
                     <span id="userAuthLabel" class="truncate">🔑 เข้าสู่ระบบ</span>
                 </button>
 
-                <!-- 3-Line Hamburger Menu Button -->
                 <button type="button" id="openSideDrawerBtn" onclick="toggleSideDrawer(true)" class="p-2 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition border border-black/5 flex items-center gap-1.5" title="เปิดเมนูด้านข้าง">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -216,7 +213,7 @@
         </div>
     </header>
 
-    <!-- Slide-over Side Drawer Menu (โผล่ออกมาจากด้านข้าง) -->
+    <!-- Slide-over Side Drawer Menu -->
     <div id="sideDrawerBackdrop" onclick="toggleSideDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs transition-opacity"></div>
     <aside id="sideDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white shadow-2xl border-l border-black/10 flex flex-col side-drawer-panel side-drawer-closed">
         <div class="px-5 h-14 border-b border-black/5 flex items-center justify-between shrink-0">
@@ -232,7 +229,6 @@
         </div>
 
         <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
-            <!-- Account / Profile Card inside Drawer -->
             <button type="button" onclick="toggleSideDrawer(false); openAuthModalWithMode('login')" class="w-full p-3.5 rounded-2xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/15 text-left flex items-center justify-between transition">
                 <div class="min-w-0">
                     <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน & ซิงค์ข้ามเครื่อง</p>
@@ -245,6 +241,10 @@
                 <button type="button" onclick="toggleSideDrawer(false); openCaseHistoryModal()" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
                     <span class="flex items-center gap-2.5"><span>🗂️</span><span>สมุดบันทึกเคสผู้ป่วย</span></span>
                     <span id="savedCasesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0071E3] text-white">0</span>
+                </button>
+
+                <button type="button" onclick="toggleSideDrawer(false); openNurseCalcModal()" class="w-full px-4 py-3 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
+                    <span>🧮</span><span>คำนวณยาเด็ก & IV Drop</span>
                 </button>
 
                 <button type="button" onclick="toggleSideDrawer(false); toggleNurseChat(true)" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
@@ -374,7 +374,7 @@
                     <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">1</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">แบบฟอร์มรายงานต้นฉบับ</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">รองรับทุกนามสกุลไฟล์ (.docx, .doc, .pdf, รูปภาพ, .txt ฯลฯ)</p>
+                        <p class="text-xs sm:text-sm text-[#86868B]">รองรับทุกนามสกุลไฟล์ (.docx, .pdf, รูปภาพ, .txt ฯลฯ)</p>
                     </div>
                 </div>
                 <span id="docxBadge" class="hidden px-3 py-1 rounded-full text-xs font-medium bg-[#E8F8EE] text-[#248A3D]">พร้อมใช้งาน</span>
@@ -545,7 +545,7 @@
                             ✓ เสร็จสมบูรณ์ 100% และบันทึกลงคลังเคสแล้ว
                         </div>
                         <h2 class="text-xl sm:text-2xl font-bold text-[#1D1D1F]">ดาวน์โหลดไฟล์ผลลัพธ์ (แยก 2 รูปแบบ)</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">คลิกแก้ไขข้อความตรงจุดสีแดงในตารางด้านล่างได้ทันที ระบบจะอัปเดตลงไฟล์ Word ให้อัตโนมัติ</p>
+                        <p class="text-xs sm:text-sm text-[#86868B]">คลิกแก้ไขข้อความตรงจุดสีแดงในตารางด้านล่างได้ทันที ระบบจะอัปเดตลงไฟล์ Word และสมุดเคสให้อัตโนมัติ</p>
                     </div>
                 </div>
 
@@ -779,7 +779,7 @@
         </button>
     </div>
 
-    <!-- Nurse Calculator Modal (คำนวณขนาดยาเด็ก & IV Drop Rate) -->
+    <!-- Nurse Calculator Modal -->
     <div id="nurseCalcModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/10">
             <div class="flex items-center justify-between">
@@ -792,7 +792,6 @@
                 </button>
             </div>
 
-            <!-- 1. Pediatric Dose Calculator -->
             <div class="p-3.5 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 space-y-2.5">
                 <p class="text-xs font-bold text-[#0071E3]">💊 1. คำนวณขนาดยาตามน้ำหนักตัว (mg/kg/day)</p>
                 <div class="grid grid-cols-3 gap-2">
@@ -814,7 +813,6 @@
                 </div>
             </div>
 
-            <!-- 2. IV Drip Rate Calculator -->
             <div class="p-3.5 rounded-2xl bg-[#E8F8EE]/60 border border-[#34C759]/20 space-y-2.5">
                 <p class="text-xs font-bold text-[#248A3D]">💧 2. คำนวณอัตราหยดสารน้ำ IV (gtt/min)</p>
                 <div class="grid grid-cols-3 gap-2">
@@ -858,7 +856,6 @@
                 </button>
             </div>
 
-            <!-- Live Animated Hospital Ward Visual Banner -->
             <div class="relative bg-gradient-to-b from-[#E8F4FD] to-[#F7FBFF] border-b border-black/5 px-4 py-2.5 overflow-hidden shrink-0">
                 <svg viewBox="0 0 600 95" class="w-full h-20 sm:h-24">
                     <rect x="18" y="10" width="90" height="52" rx="8" fill="#FFFFFF" stroke="#B3D7F5" stroke-width="2"/>
@@ -974,7 +971,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔑 Gemini API Key (จำเป็นเมื่อเปิดใช้งานบน GitHub / เว็บภายนอก)</label>
-                    <p class="text-[11px] text-[#86868B] mb-1.5">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#0071E3] underline font-medium">aistudio.google.com/apikey</a> (คั่นหลายอันด้วย <code>,</code> ได้)</p>
+                    <p class="text-[11px] text-[#86868B] mb-1.5">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#0071E3] underline font-medium">aistudio.google.com/apikey</a> (คั่นหลายอันด้วย <code>,</code> เพื่อสลับคีย์อัตโนมัติได้)</p>
                     <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div class="pt-2 border-t border-black/5">
@@ -995,7 +992,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h3 id="authModalTitle" class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบัญชีผู้ใช้งาน</h3>
-                    <p class="text-[11px] text-[#86868B]">ใช้ชื่อผู้ใช้งานและรหัสผ่านที่ได้รับจากแอดมินเพื่อเข้าใช้งาน</p>
+                    <p class="text-[11px] text-[#86868B]">ใช้ชื่อผู้ใช้งานและรหัสผ่าน (หรือรหัสพกพา) ที่ได้รับจากแอดมิน</p>
                 </div>
                 <button type="button" id="closeAuthModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -1030,7 +1027,7 @@
 
                 <!-- Admin Panel (Visible only when logged in as admin) -->
                 <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-2.5">
-                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: ออกชื่อผู้ใช้งาน & รหัสผ่านให้สมาชิก</p>
+                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: ออกชื่อผู้ใช้งาน & รหัสพกพาให้สมาชิก</p>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewUsername" placeholder="Username (เช่น nurse02)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewPassword" placeholder="รหัสผ่านใหม่" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
@@ -1040,8 +1037,13 @@
                         <input type="text" id="adminNewWard" placeholder="วอร์ด (เช่น กุมารฯ 2)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
                     <button type="button" id="adminCreateAccountBtn" class="w-full py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition">
-                        ➕ สร้างบัญชีและซิงค์ขึ้น Google Drive
+                        ➕ สร้างบัญชีและออกรหัสเข้าสู่ระบบข้ามเครื่อง
                     </button>
+                    <div id="adminGeneratedTokenBox" class="hidden p-3 rounded-xl bg-[#E8F8EE] border border-[#34C759]/30 space-y-1.5 text-xs">
+                        <p class="font-bold text-[#1B6B32]">✅ สร้างบัญชีสำเร็จ! ส่งข้อความด้านล่างนี้ให้ผู้ใช้งาน:</p>
+                        <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
+                        <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกข้อความส่งให้เพื่อน</button>
+                    </div>
                 </div>
 
                 <div class="pt-2 flex justify-end">
@@ -1072,7 +1074,7 @@
                     <input type="text" id="authUsernameInput" autocomplete="username" autocapitalize="none" placeholder="กรอก Username จากแอดมิน" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน (Password)</label>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน (Password หรือ รหัสพกพา MP-...)</label>
                     <div class="relative flex items-center">
                         <input type="password" id="authPasswordInput" autocomplete="current-password" placeholder="กรอกรหัสผ่านที่ได้รับจากแอดมิน" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                         <button type="button" id="togglePasswordVisBtn" onclick="toggleAuthPasswordVisibility()" class="absolute right-2.5 p-1.5 rounded-lg text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/5 transition" title="แสดง/ซ่อนรหัสผ่าน">
@@ -1121,6 +1123,7 @@
         const defaultApiKey = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
+        const SHARED_AUTH_BUCKET = "medplan_studio_pak1n_v1";
         let driveDbFolderId = null;
         let driveDbFileId = null;
         let googleTokenClient = null;
@@ -1129,6 +1132,7 @@
             templateFile: null,
             isDocxTemplate: false,
             templateMediaPart: null,
+            templateTextPart: null,
             docxZip: null,
             documentXmlDoc: null,
             slots: [],
@@ -1138,6 +1142,7 @@
             isProcessing: false,
             filledResults: [],
             extractedCaseMeta: null,
+            currentCaseId: null,
             finalDocxBlob: null,
             matchedAnswersBlob: null,
             googleClientId: localStorage.getItem("lp_google_client_id") || "",
@@ -1150,26 +1155,46 @@
             chatAttachments: []
         };
 
-        // Helper: Normalize username key
         function normalizeUserKey(username) {
             return String(username || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
         }
 
-        // Helper: SHA-256 Password Hashing
         async function hashPassword(pw) {
             const enc = new TextEncoder().encode("medplan_salt_" + String(pw));
             const buf = await crypto.subtle.digest("SHA-256", enc);
             return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        // Helper: Active Gemini API Keys
+        // Portable Cross-Device Access Token (Works 100% offline/online across mobile & desktop)
+        function encodePortableAccessCode(payloadObj) {
+            const json = JSON.stringify(payloadObj);
+            const bytes = new TextEncoder().encode(json);
+            let bin = "";
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return "MP-" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        }
+
+        function decodePortableAccessCode(tokenStr) {
+            try {
+                const raw = String(tokenStr || "").trim();
+                if (!raw.startsWith("MP-")) return null;
+                const b64 = raw.slice(3).replace(/-/g, "+").replace(/_/g, "/");
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const json = new TextDecoder().decode(bytes);
+                return JSON.parse(json);
+            } catch (e) {
+                return null;
+            }
+        }
+
         function getActiveApiKeys() {
             const custom = (localStorage.getItem("lp_gemini_api_keys") || "").trim();
             const raw = custom || defaultApiKey;
             return raw.split(",").map(k => k.trim()).filter(Boolean);
         }
 
-        // Helper: Status Message Banner
         function showMessage(htmlText, type = "info") {
             const banner = document.getElementById("messageBanner");
             const iconEl = document.getElementById("messageIcon");
@@ -1196,7 +1221,6 @@
             document.getElementById("messageBanner")?.classList.add("hidden");
         };
 
-        // Helper: Progress Bar & Log Console
         function setProgress(percent, statusText) {
             const sec = document.getElementById("progressSection");
             const bar = document.getElementById("progressBarFill");
@@ -1218,7 +1242,6 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        // Slide-over Side Drawer & Day/Night Theme Controls
         window.toggleSideDrawer = function(forceOpen) {
             const panel = document.getElementById("sideDrawerPanel");
             const backdrop = document.getElementById("sideDrawerBackdrop");
@@ -1254,7 +1277,6 @@
         }
         updateThemeToggleUI();
 
-        // Password Visibility Toggle
         window.toggleAuthPasswordVisibility = function() {
             const inp = document.getElementById("authPasswordInput");
             const openIc = document.getElementById("eyeOpenIcon");
@@ -1266,7 +1288,6 @@
             closedIc?.classList.toggle("hidden", !show);
         };
 
-        // Plan Type & Model Selector Pills
         document.querySelectorAll(".plantype-pill").forEach(btn => {
             btn.addEventListener("click", () => {
                 appState.selectedPlanType = btn.dataset.plantype;
@@ -1289,7 +1310,6 @@
             });
         });
 
-        // Settings & History Modal Controls
         document.getElementById("closeSettingsBtn")?.addEventListener("click", () => {
             document.getElementById("settingsModal").classList.add("hidden");
         });
@@ -1317,8 +1337,42 @@
         });
 
         // ============================================================================
-        // Google Drive Cloud Storage & Cross-Device Account Registry
+        // Cross-Device Shared Cloud Registry + Google Drive Cloud Storage
         // ============================================================================
+        async function fetchSharedKvRecord(keyName) {
+            const urls = [
+                `https://kvdb.io/A2x9LpMedPlan2026/${encodeURIComponent(keyName)}`,
+                `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${SHARED_AUTH_BUCKET}/${encodeURIComponent(keyName)}`
+            ];
+            for (const u of urls) {
+                try {
+                    const res = await fetch(u);
+                    if (res.ok) {
+                        const txt = await res.text();
+                        const cleaned = txt.replace(/^"|"$/g, "").replace(/\\"/g, '"');
+                        if (cleaned && cleaned !== "null") {
+                            return JSON.parse(cleaned);
+                        }
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        async function saveSharedKvRecord(keyName, dataObj) {
+            const jsonStr = JSON.stringify(dataObj);
+            const tasks = [
+                fetch(`https://kvdb.io/A2x9LpMedPlan2026/${encodeURIComponent(keyName)}`, {
+                    method: "POST",
+                    body: jsonStr
+                }).catch(() => null),
+                fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${SHARED_AUTH_BUCKET}/${encodeURIComponent(keyName)}/${encodeURIComponent(jsonStr)}`, {
+                    method: "POST"
+                }).catch(() => null)
+            ];
+            await Promise.allSettled(tasks);
+        }
+
         async function driveApiRequest(url, options = {}) {
             if (!appState.googleAccessToken) throw new Error("ยังไม่ได้เชื่อมต่อ Google Drive");
             const headers = {
@@ -1472,6 +1526,12 @@
                     }
                 } catch (e) {}
             }
+            const sharedUser = await fetchSharedKvRecord(`user_${safeUserKey}`);
+            if (sharedUser && sharedUser.pwHash) {
+                localUsers[safeUserKey] = sharedUser;
+                localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+                return sharedUser;
+            }
             return localUsers[safeUserKey] || null;
         }
 
@@ -1479,12 +1539,14 @@
             const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
             localUsers[safeUserKey] = userRecord;
             localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+            await saveSharedKvRecord(`user_${safeUserKey}`, userRecord);
             if (appState.googleAccessToken) {
                 await pushAllStateToGoogleDrive();
             }
         }
 
         async function cloudSaveUserCases(safeUserKey, casesList) {
+            await saveSharedKvRecord(`cases_${safeUserKey}`, casesList.slice(0, 30));
             if (appState.googleAccessToken) {
                 await pushAllStateToGoogleDrive();
             }
@@ -1546,6 +1608,10 @@
         }
 
         document.getElementById("connectGoogleDriveBtn")?.addEventListener("click", () => {
+            if (window.location.protocol === "file:") {
+                showMessage("ไม่สามารถล็อกอิน Google Drive จากไฟล์ในเครื่อง (file://) ได้ กรุณาเปิดผ่านลิงก์ HTTPS เช่น GitHub Pages ครับ", "error");
+                return;
+            }
             if (!appState.googleClientId) {
                 document.getElementById("settingsModal").classList.remove("hidden");
                 showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าตั้งค่าก่อนกดล็อกอิน Google Drive ครับ", "error");
@@ -1558,6 +1624,9 @@
             googleTokenClient = google.accounts.oauth2.initTokenClient({
                 client_id: appState.googleClientId,
                 scope: "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly",
+                error_callback: (err) => {
+                    showMessage(`การเชื่อมต่อ Google OAuth ถูกยกเลิกหรือขัดข้อง (${err?.type || "popup_closed"}) กรุณาลองใหม่และตรวจสอบ Authorized Origins ใน Google Cloud`, "error");
+                },
                 callback: async (resp) => {
                     if (resp.error) {
                         showMessage(`ล็อกอิน Google Drive ไม่สำเร็จ: ${resp.error}`, "error");
@@ -1645,7 +1714,7 @@
         });
 
         // ============================================================================
-        // State & User Sync Binding (Admin-Issued Accounts Only)
+        // State & User Sync Binding (Admin-Issued Accounts + Portable Access Code)
         // ============================================================================
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
@@ -1657,6 +1726,14 @@
 
         async function subscribeToUserCases(username) {
             if (!username) return;
+            const key = normalizeUserKey(username);
+            const sharedCases = await fetchSharedKvRecord(`cases_${key}`);
+            if (Array.isArray(sharedCases) && sharedCases.length > 0) {
+                const map = new Map();
+                [...sharedCases, ...appState.caseLogs].forEach(c => map.set(c.id, c));
+                appState.caseLogs = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            }
             if (appState.googleAccessToken) {
                 await syncAllStateFromGoogleDrive();
             }
@@ -1763,9 +1840,16 @@
             document.getElementById("forgotPasswordAlert").classList.toggle("hidden");
         });
 
+        document.getElementById("authPasswordInput")?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                document.getElementById("submitAuthBtn").click();
+            }
+        });
+
         document.getElementById("submitAuthBtn").addEventListener("click", async () => {
             const username = document.getElementById("authUsernameInput").value.trim();
-            const password = document.getElementById("authPasswordInput").value;
+            const password = document.getElementById("authPasswordInput").value.trim();
             if (!username || !password) {
                 showMessage("กรุณากรอกชื่อผู้ใช้งาน (Username) และรหัสผ่านที่ได้รับจากแอดมินครับ", "error");
                 return;
@@ -1778,9 +1862,8 @@
 
             try {
                 const safeUserKey = normalizeUserKey(username);
-                const pwHash = await hashPassword(password);
 
-                // Built-in Admin Account for issuing credentials
+                // 1. Admin account check
                 if (safeUserKey === "admin" && password === "admin1234") {
                     appState.currentUser = {
                         username: "admin",
@@ -1790,16 +1873,44 @@
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                     await subscribeToUserCases("admin");
                     updateUserUI();
-                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถสร้าง Username & Password ให้ผู้ใช้งานใหม่ได้ในหน้าโปรไฟล์นี้ครับ", "success");
+                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถสร้างบัญชีและรหัสพกพาให้สมาชิกได้ในหน้าโปรไฟล์นี้ครับ", "success");
                     return;
                 }
 
+                // 2. Portable Cross-Device Access Code Check (MP-...)
+                const decodedToken = decodePortableAccessCode(password);
+                if (decodedToken && normalizeUserKey(decodedToken.u) === safeUserKey) {
+                    const userRec = {
+                        username: decodedToken.u,
+                        displayName: decodedToken.d || decodedToken.u,
+                        ward: decodedToken.w || "",
+                        pwHash: decodedToken.h || ""
+                    };
+                    const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+                    localUsers[safeUserKey] = userRec;
+                    localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+
+                    appState.currentUser = {
+                        username: userRec.username,
+                        displayName: userRec.displayName,
+                        ward: userRec.ward
+                    };
+                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    await subscribeToUserCases(userRec.username);
+                    updateUserUI();
+                    authModal.classList.add("hidden");
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName}`, "success");
+                    return;
+                }
+
+                // 3. Cloud / Local Password Check
+                const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
                 if (!existingUser) {
-                    throw new Error("ไม่พบชื่อผู้ใช้งานนี้ในระบบ กรุณาติดต่อแอดมินเพื่อขอรับชื่อผู้ใช้งานและรหัสผ่านครับ");
+                    throw new Error("ไม่พบชื่อผู้ใช้งานนี้บนอุปกรณ์นี้ กรุณากรอกรหัสพกพา (MP-...) ที่ได้รับจากแอดมินในช่องรหัสผ่านครับ");
                 }
                 if (existingUser.pwHash !== pwHash) {
-                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือติดต่อแอดมินเพื่อรีเซ็ตรหัสผ่านครับ");
+                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือติดต่อแอดมินเพื่อขอรหัสใหม่ครับ");
                 }
                 appState.currentUser = {
                     username: existingUser.username,
@@ -1832,10 +1943,17 @@
 
             const btn = document.getElementById("adminCreateAccountBtn");
             btn.disabled = true;
-            btn.textContent = "⏳ กำลังบันทึกบัญชี...";
+            btn.textContent = "⏳ กำลังสร้างบัญชี...";
             try {
                 const safeKey = normalizeUserKey(newUsername);
                 const pwHash = await hashPassword(newPassword);
+                const portableCode = encodePortableAccessCode({
+                    u: newUsername,
+                    d: newDisplayName,
+                    w: newWard,
+                    h: pwHash
+                });
+
                 await cloudSaveUser(safeKey, {
                     username: newUsername,
                     displayName: newDisplayName,
@@ -1843,18 +1961,33 @@
                     pwHash,
                     createdAt: Date.now()
                 });
+
+                const tokenBox = document.getElementById("adminGeneratedTokenBox");
+                const inviteTextEl = document.getElementById("adminGeneratedInviteText");
+                if (tokenBox && inviteTextEl) {
+                    tokenBox.classList.remove("hidden");
+                    inviteTextEl.value = `บัญชีเข้าใช้งาน Med Plan Studio\nUsername: ${newUsername}\nรหัสเข้าใช้งาน (กรอกในช่องรหัสผ่าน): ${portableCode}`;
+                }
+
                 document.getElementById("adminNewUsername").value = "";
                 document.getElementById("adminNewPassword").value = "";
                 document.getElementById("adminNewDisplayName").value = "";
                 document.getElementById("adminNewWard").value = "";
-                showMessage(`ออกบัญชีสำเร็จ! ส่งข้อมูลนี้ให้ผู้ใช้งานได้เลย: Username: <strong>${escapeHtml(newUsername)}</strong> | Password: <strong>${escapeHtml(newPassword)}</strong>`, "success");
+                showMessage(`ออกบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! คัดลอกรหัสส่งให้เพื่อนล็อกอินบนมือถือ/คอมได้เลยครับ`, "success");
             } catch (e) {
                 showMessage(`สร้างบัญชีไม่สำเร็จ: ${e.message}`, "error");
             } finally {
                 btn.disabled = false;
-                btn.textContent = "➕ สร้างบัญชีและซิงค์ขึ้น Google Drive";
+                btn.textContent = "➕ สร้างบัญชีและออกรหัสเข้าสู่ระบบข้ามเครื่อง";
             }
         });
+
+        window.copyAdminInviteText = function() {
+            const ta = document.getElementById("adminGeneratedInviteText");
+            if (!ta) return;
+            navigator.clipboard?.writeText(ta.value);
+            showMessage("คัดลอกข้อมูล Username และรหัสเข้าใช้งานเรียบร้อยแล้ว ส่งให้เพื่อนทางแชทได้เลยครับ!", "success");
+        };
 
         document.getElementById("saveUpdatedWardBtn").addEventListener("click", async () => {
             if (!appState.currentUser) return;
@@ -1869,7 +2002,7 @@
             const existing = await cloudGetUser(safeUserKey) || {};
             await cloudSaveUser(safeUserKey, { ...existing, ward: newWard });
             updateUserUI();
-            showMessage(`อัปเดตข้อมูลเป็น "วอร์ด${newWard}" และซิงค์ข้ามอุปกรณ์เรียบร้อยแล้วครับ`, "success");
+            showMessage(`อัปเดตข้อมูลเป็น "วอร์ด${newWard}" เรียบร้อยแล้วครับ`, "success");
         });
 
         // ============================================================================
@@ -2085,6 +2218,10 @@
         }
 
         // Nurse Calculator Modal Controls
+        window.openNurseCalcModal = function() {
+            document.getElementById("nurseCalcModal").classList.remove("hidden");
+        };
+
         window.closeNurseCalcModal = function() {
             document.getElementById("nurseCalcModal").classList.add("hidden");
         };
@@ -2098,6 +2235,8 @@
                 const totalDay = (w * d).toFixed(2);
                 const perDose = (totalDay / f).toFixed(2);
                 doseOut.innerHTML = `ขนาดยารวมต่อวัน: <span class="text-[#0071E3]">${totalDay} mg/day</span> • แบ่งให้ครั้งละ <span class="text-[#248A3D]">${perDose} mg/dose</span>`;
+            } else {
+                doseOut.textContent = "กรอกน้ำหนักและขนาดยาเพื่อคำนวณอัตโนมัติ";
             }
 
             const vol = parseFloat(document.getElementById("calcIvVol").value);
@@ -2108,11 +2247,13 @@
                 const mlHr = (vol / hrs).toFixed(1);
                 const gttMin = Math.round((vol * df) / (hrs * 60));
                 ivOut.innerHTML = `อัตราไหล: <span class="text-[#0071E3]">${mlHr} mL/hr</span> • หยดสารน้ำ: <span class="text-[#248A3D]">${gttMin} gtt/min</span>`;
+            } else {
+                ivOut.textContent = "กรอกปริมาณสารน้ำและชั่วโมงเพื่อคำนวณหยด/นาที";
             }
         };
 
         // ============================================================================
-        // Step 1: Upload Template File (.docx, .pdf, Image, etc.)
+        // Step 1: Upload Template File (.docx, .pdf, Image, .txt, etc.)
         // ============================================================================
         const docxInput = document.getElementById("docxInput");
         const docxDropzone = document.getElementById("docxDropzone");
@@ -2144,6 +2285,7 @@
             appState.templateFile = null;
             appState.isDocxTemplate = false;
             appState.templateMediaPart = null;
+            appState.templateTextPart = null;
             appState.docxZip = null;
             appState.documentXmlDoc = null;
             appState.slots = [];
@@ -2154,6 +2296,12 @@
 
         async function handleTemplateFile(file) {
             try {
+                const lowerName = file.name.toLowerCase();
+                if (lowerName.endsWith(".doc") && !lowerName.endsWith(".docx")) {
+                    showMessage(`ไฟล์ <strong>"${escapeHtml(file.name)}"</strong> เป็น Word รุ่นเก่า (.doc) กรุณาเปิดใน Word แล้วกด <strong>Save As เป็น .docx หรือ .pdf</strong> ก่อนอัปโหลดครับ`, "error");
+                    return;
+                }
+
                 appState.templateFile = file;
                 const ext = (file.name.split(".").pop() || "FILE").toUpperCase();
                 document.getElementById("templateExtBadge").textContent = ext.slice(0, 5);
@@ -2162,9 +2310,10 @@
                 document.getElementById("docxLoadedState").classList.remove("hidden");
                 document.getElementById("docxBadge").classList.remove("hidden");
 
-                if (file.name.toLowerCase().endsWith(".docx")) {
+                if (lowerName.endsWith(".docx")) {
                     appState.isDocxTemplate = true;
                     appState.templateMediaPart = null;
+                    appState.templateTextPart = null;
                     const arrayBuf = await file.arrayBuffer();
                     const zip = await JSZip.loadAsync(arrayBuf);
                     const xmlText = await zip.file("word/document.xml").async("string");
@@ -2174,11 +2323,21 @@
                     appState.documentXmlDoc = xmlDoc;
                     appState.slots = extractDocxSlots(xmlDoc);
                     document.getElementById("docxStats").textContent = `วิเคราะห์โครงสร้าง Word สำเร็จ • พบช่องกรอกข้อมูล ${appState.slots.length} จุด`;
+                } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
+                    appState.isDocxTemplate = false;
+                    appState.docxZip = null;
+                    appState.documentXmlDoc = null;
+                    appState.slots = [];
+                    appState.templateMediaPart = null;
+                    const rawTxt = await file.text();
+                    appState.templateTextPart = `เนื้อหาแบบฟอร์มต้นฉบับ (${file.name}):\n${rawTxt}`;
+                    document.getElementById("docxStats").textContent = `อ่านข้อความแบบฟอร์ม ${ext} สำเร็จ • พร้อมให้ AI กรอกและสร้างเป็น .docx`;
                 } else {
                     appState.isDocxTemplate = false;
                     appState.docxZip = null;
                     appState.documentXmlDoc = null;
                     appState.slots = [];
+                    appState.templateTextPart = null;
                     const mime = file.type || guessMimeType(file.name);
                     const b64 = await fileToBase64(file);
                     appState.templateMediaPart = { inlineData: { mimeType: mime, data: b64 } };
@@ -2228,7 +2387,7 @@
         }
 
         // ============================================================================
-        // Step 2: Multiple Case Files Upload + Google Drive Link (Multi-Image & Multi-File)
+        // Step 2: Multiple Case Files Upload + Google Drive Link
         // ============================================================================
         const caseFilesInput = document.getElementById("caseFilesInput");
         const caseDropzone = document.getElementById("caseDropzone");
@@ -2258,6 +2417,11 @@
         async function addLocalCaseFiles(fileList) {
             const files = Array.from(fileList);
             for (const file of files) {
+                const lowerName = file.name.toLowerCase();
+                if (lowerName.endsWith(".doc") && !lowerName.endsWith(".docx")) {
+                    showMessage(`ข้ามไฟล์ "${escapeHtml(file.name)}" เนื่องจากเป็น .doc รุ่นเก่า กรุณาแปลงเป็น .docx หรือ .pdf ก่อนครับ`, "error");
+                    continue;
+                }
                 const mime = file.type || guessMimeType(file.name);
                 const isImage = mime.startsWith("image/");
                 const previewUrl = isImage ? URL.createObjectURL(file) : null;
@@ -2307,7 +2471,6 @@
             `).join("");
         }
 
-        // Fetch Multi-Image / Multi-File from Google Drive Public Link (Folder or Single File)
         document.getElementById("fetchDriveBtn").addEventListener("click", async () => {
             const url = document.getElementById("driveLinkInput").value.trim();
             if (!url) {
@@ -2486,7 +2649,7 @@
         }
 
         // ============================================================================
-        // Step 3: Gemini AI Processing, Image Enhancement & DOCX Generation
+        // Step 3: Gemini AI Processing (With Auto Key Rotation & Clean DOCX Fill)
         // ============================================================================
         document.getElementById("startProcessBtn").addEventListener("click", async () => {
             if (appState.isProcessing) return;
@@ -2517,15 +2680,27 @@
                 const enhanceEnabled = document.getElementById("enhanceToggle").checked;
                 const contentParts = [];
 
-                if (!appState.isDocxTemplate && appState.templateMediaPart) {
-                    contentParts.push({ text: "นี่คือไฟล์แบบฟอร์มรายงานต้นฉบับที่ต้องวิเคราะห์หัวข้อและกรอกข้อมูล:" });
-                    contentParts.push(appState.templateMediaPart);
+                if (!appState.isDocxTemplate) {
+                    if (appState.templateTextPart) {
+                        contentParts.push({ text: appState.templateTextPart });
+                    } else if (appState.templateMediaPart) {
+                        contentParts.push({ text: "นี่คือไฟล์แบบฟอร์มรายงานต้นฉบับที่ต้องวิเคราะห์หัวข้อและกรอกข้อมูล:" });
+                        contentParts.push(appState.templateMediaPart);
+                    }
                 }
 
                 for (let i = 0; i < appState.caseFiles.length; i++) {
                     const item = appState.caseFiles[i];
+                    const lowerName = item.name.toLowerCase();
                     appendLog(`📄 เตรียมไฟล์ (${i + 1}/${appState.caseFiles.length}): ${item.name}`);
-                    if (item.mimeType.startsWith("image/") && enhanceEnabled) {
+
+                    if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
+                        const txt = await item.fileObj.text();
+                        contentParts.push({ text: `ข้อมูลเคสจากไฟล์ ${item.name}:\n${txt}` });
+                    } else if (lowerName.endsWith(".docx")) {
+                        const extractedDocxTxt = await extractPlainTextFromDocxFile(item.fileObj);
+                        contentParts.push({ text: `ข้อมูลเคสจากเอกสาร Word (${item.name}):\n${extractedDocxTxt}` });
+                    } else if (item.mimeType.startsWith("image/") && enhanceEnabled) {
                         const enhancedB64 = await enhanceHandwritingImage(item.fileObj);
                         contentParts.push({ inlineData: { mimeType: "image/jpeg", data: enhancedB64 } });
                     } else {
@@ -2559,9 +2734,9 @@ ${refPromptText}
                 contentParts.push({ text: prompt });
 
                 setProgress(50, "🤖 กำลังให้ Gemini AI วิเคราะห์โครงสร้างแบบฟอร์มและแกะลายมือ...");
-                appendLog(`🤖 ส่งข้อมูลไปยังโมเดล ${appState.selectedModel}...`);
+                appendLog(`🤖 ส่งข้อมูลไปยังโมเดล ${appState.selectedModel} (มีคีย์สำรอง ${keys.length} คีย์)...`);
 
-                const aiJson = await callGeminiStructured(keys[0], appState.selectedModel, contentParts);
+                const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel, contentParts);
 
                 setProgress(80, "✍️ กำลังเขียนคำตอบลงในไฟล์ Word (.docx)...");
                 appendLog("✍️ กำลังจัดเรียงคำตอบลงแบบฟอร์มต้นฉบับและสร้างไฟล์สรุป...");
@@ -2617,58 +2792,86 @@ ${refPromptText}
             }
         });
 
-        async function callGeminiStructured(apiKey, modelName, parts) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const payload = {
-                contents: [{ role: "user", parts }],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            caseSummary: {
+        async function extractPlainTextFromDocxFile(file) {
+            const buf = await file.arrayBuffer();
+            const zip = await JSZip.loadAsync(buf);
+            const xml = await zip.file("word/document.xml").async("string");
+            const doc = new DOMParser().parseFromString(xml, "application/xml");
+            const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+            return Array.from(doc.getElementsByTagNameNS(wNs, "p"))
+                .map(p => Array.from(p.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join(""))
+                .filter(Boolean)
+                .join("\n");
+        }
+
+        async function callGeminiStructuredWithRotation(keysList, modelName, parts) {
+            let lastError = null;
+            for (let idx = 0; idx < keysList.length; idx++) {
+                const apiKey = keysList[idx];
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const payload = {
+                        contents: [{ role: "user", parts }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
                                 type: "OBJECT",
                                 properties: {
-                                    patientName: { type: "STRING" },
-                                    symptoms: { type: "STRING" },
-                                    treatment: { type: "STRING" },
-                                    dailyAction: { type: "STRING" }
-                                },
-                                required: ["patientName", "symptoms", "treatment", "dailyAction"]
-                            },
-                            fields: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: {
-                                        id: { type: "STRING" },
-                                        label: { type: "STRING" },
-                                        answer: { type: "STRING" },
-                                        uncertain: { type: "BOOLEAN" },
-                                        citation: { type: "STRING" }
+                                    caseSummary: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            patientName: { type: "STRING" },
+                                            symptoms: { type: "STRING" },
+                                            treatment: { type: "STRING" },
+                                            dailyAction: { type: "STRING" }
+                                        },
+                                        required: ["patientName", "symptoms", "treatment", "dailyAction"]
                                     },
-                                    required: ["id", "label", "answer", "uncertain", "citation"]
-                                }
+                                    fields: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                id: { type: "STRING" },
+                                                label: { type: "STRING" },
+                                                answer: { type: "STRING" },
+                                                uncertain: { type: "BOOLEAN" },
+                                                citation: { type: "STRING" }
+                                            },
+                                            required: ["id", "label", "answer", "uncertain", "citation"]
+                                        }
+                                    }
+                                },
+                                required: ["caseSummary", "fields"]
                             }
-                        },
-                        required: ["caseSummary", "fields"]
+                        }
+                    };
+
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await res.json();
+                    if (!res.ok) {
+                        const errMsg = data.error?.message || `HTTP ${res.status}`;
+                        if ((res.status === 429 || res.status === 403) && idx < keysList.length - 1) {
+                            appendLog(`🔄 คีย์ที่ ${idx + 1} โควต้าเต็ม กำลังสลับไปใช้คีย์สำรองที่ ${idx + 2}...`);
+                            lastError = new Error(errMsg);
+                            continue;
+                        }
+                        throw new Error(errMsg);
                     }
+                    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error("ไม่ได้รับผลลัพธ์จาก Gemini AI");
+                    return JSON.parse(rawText);
+                } catch (err) {
+                    lastError = err;
+                    if (idx === keysList.length - 1) throw lastError;
                 }
-            };
-
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-
-            const data = await res.json();
-            if (!res.ok) {
-                throw new Error(data.error?.message || `HTTP ${res.status}`);
             }
-            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!rawText) throw new Error("ไม่ได้รับผลลัพธ์จาก Gemini AI");
-            return JSON.parse(rawText);
+            throw lastError || new Error("ไม่สามารถเชื่อมต่อ Gemini API ได้");
         }
 
         async function rebuildDocxOutputs() {
@@ -2682,6 +2885,13 @@ ${refPromptText}
                     if (!resItem) return;
                     const p = paragraphs[slot.pIdx];
                     if (!p) return;
+
+                    if (slot.mode === "replace_blank") {
+                        const tNodes = Array.from(p.getElementsByTagNameNS(wNs, "t"));
+                        tNodes.forEach(tn => {
+                            tn.textContent = tn.textContent.replace(/(\.{3,}|_{3,}|…{2,}|\[\s*\]|\(\s*\))/g, "");
+                        });
+                    }
 
                     const run = xmlClone.createElementNS(wNs, "w:r");
                     const rPr = xmlClone.createElementNS(wNs, "w:rPr");
@@ -2825,6 +3035,17 @@ ${refPromptText}
                 updatePreviewTableStats();
                 renderPreviewRows();
                 await rebuildDocxOutputs();
+
+                if (appState.currentCaseId) {
+                    const logEntry = appState.caseLogs.find(c => c.id === appState.currentCaseId);
+                    if (logEntry) {
+                        logEntry.fieldsSnapshot = appState.filledResults.map(r => ({ label: r.label, answer: r.answer }));
+                        localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                        if (appState.currentUser?.username) {
+                            await cloudSaveUserCases(normalizeUserKey(appState.currentUser.username), appState.caseLogs);
+                        }
+                    }
+                }
             }
         };
 
@@ -2871,15 +3092,19 @@ ${refPromptText}
         async function saveCurrentCaseToHistory() {
             const meta = appState.extractedCaseMeta || {};
             const now = new Date();
+            const caseId = `case_${now.getTime()}`;
+            appState.currentCaseId = caseId;
+
             const entry = {
-                id: `case_${Date.now()}`,
+                id: caseId,
                 createdAtMs: now.getTime(),
                 dateStr: now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" }),
                 planType: appState.selectedPlanType,
                 patientName: meta.patientName || "ไม่ระบุชื่อ",
                 symptoms: meta.symptoms || "-",
                 treatment: meta.treatment || "-",
-                dailyAction: meta.dailyAction || "-"
+                dailyAction: meta.dailyAction || "-",
+                fieldsSnapshot: appState.filledResults.map(r => ({ label: r.label, answer: r.answer }))
             };
 
             appState.caseLogs.unshift(entry);
@@ -3006,7 +3231,8 @@ ${refPromptText}
                 : "";
             parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย${contextSummary}\n\nคำถามจากผู้ใช้: ${text}` });
 
-            appState.chatAttachments.forEach(att => {
+            const pendingAttachments = [...appState.chatAttachments];
+            pendingAttachments.forEach(att => {
                 parts.push({ inlineData: { mimeType: att.mimeType, data: att.data } });
             });
 
@@ -3021,24 +3247,35 @@ ${refPromptText}
             box.scrollTop = box.scrollHeight;
 
             try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(keys[0])}`;
-                const res = await fetch(url, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ contents: [{ role: "user", parts }] })
-                });
-                const data = await res.json();
+                let replyText = null;
+                let lastErr = null;
+                for (let idx = 0; idx < keys.length; idx++) {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(keys[idx])}`;
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ contents: [{ role: "user", parts }] })
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        break;
+                    }
+                    lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                }
                 typingEl.remove();
-                if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ขออภัยค่ะ น้องเนิสไม่สามารถประมวลผลคำตอบได้ในขณะนี้";
+                if (!replyText) throw lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
 
                 const botBubble = document.createElement("div");
                 botBubble.className = "flex items-start gap-2";
-                botBubble.innerHTML = `<div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] whitespace-pre-wrap">${escapeHtml(reply)}</div>`;
+                botBubble.innerHTML = `<div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] whitespace-pre-wrap">${escapeHtml(replyText)}</div>`;
                 box.appendChild(botBubble);
                 box.scrollTop = box.scrollHeight;
             } catch (err) {
                 typingEl.remove();
+                // Restore attachments if failed so user doesn't lose them
+                appState.chatAttachments = pendingAttachments;
+                renderChatAttachments();
                 const errBubble = document.createElement("div");
                 errBubble.className = "text-xs text-[#D70015] bg-[#FFEBEB] p-2.5 rounded-xl";
                 errBubble.textContent = `❌ น้องเนิสขัดข้อง: ${err.message}`;
