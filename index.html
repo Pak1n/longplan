@@ -1214,30 +1214,17 @@
                     cloudList.push(docSnap.data());
                 });
                 if (cloudList.length > 0) {
-                    cloudList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                    appState.caseLogs = cloudList;
-                    localStorage.setItem("lp_case_logs", JSON.stringify(cloudList));
-                    updateUserUI();
-                    if (!document.getElementById("historyModal").classList.contains("hidden")) {
-                        renderCaseHistoryModal();
-                    }
-                }
-            }, (err) => {
-                console.warn("Case sync listener notice:", err);
-            });
-        }
-        // Public Drive Folder & Single File Fetcher (CORS-Bypass Proxy + Google Drive API Support)
+        // Public Drive Folder & Single File Fetcher (Drive API v3 + Multi-Proxy Fallback)
         async function fetchWithCorsFallback(targetUrl) {
-            // 1. Try direct fetch first
             try {
                 const directRes = await fetch(targetUrl);
                 if (directRes.ok) return directRes;
             } catch (e) {}
 
-            // 2. Fallback through public CORS proxies so GitHub Pages & Mobile Safari/Chrome never get blocked
             const proxies = [
+                (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
                 (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-                (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+                (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`
             ];
             for (const buildProxyUrl of proxies) {
                 try {
@@ -1245,7 +1232,7 @@
                     if (res.ok) return res;
                 } catch (e) {}
             }
-            throw new Error("ไม่สามารถเชื่อมต่อ Google Drive ได้ กรุณาตรวจสอบว่าตั้งค่าแชร์เป็น 'ทุกคนที่มีลิงก์ (Anyone with the link)' แล้ว");
+            throw new Error("ไม่สามารถเชื่อมต่อ Google Drive ได้ กรุณาตรวจสอบว่าตั้งค่าแชร์โฟลเดอร์เป็น 'ทุกคนที่มีลิงก์ (Anyone with the link)' แล้ว");
         }
 
         function guessMimeFromFilename(filename, fallback = "application/octet-stream") {
@@ -1261,45 +1248,50 @@
             return map[ext] || fallback;
         }
 
-        async function downloadSingleDriveFileById(fileId, fileNameHint = "", mimeHint = "") {
-            // If user is logged in with Google Drive OAuth, use official Drive API directly (fastest & supports private files)
-            if (appState.googleAccessToken) {
-                const headers = { Authorization: `Bearer ${appState.googleAccessToken}` };
-                const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?fields=id,name,mimeType`, { headers });
-                if (metaRes.ok) {
-                    const meta = await metaRes.json();
-                    let dlUrl = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
-                    let finalName = meta.name || fileNameHint || `drive_${fileId}`;
-                    let finalMime = meta.mimeType || mimeHint;
+        function getActiveGoogleApiKey() {
+            return appState.customApiKeys.length > 0 ? appState.customApiKeys[0] : "";
+        }
 
-                    if (meta.mimeType === "application/vnd.google-apps.document") {
-                        dlUrl = `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=application/pdf`;
-                        finalName = finalName.endsWith(".pdf") ? finalName : `${finalName}.pdf`;
-                        finalMime = "application/pdf";
-                    } else if (meta.mimeType === "application/vnd.google-apps.spreadsheet") {
-                        dlUrl = `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=application/pdf`;
-                        finalName = finalName.endsWith(".pdf") ? finalName : `${finalName}.pdf`;
-                        finalMime = "application/pdf";
+        async function downloadSingleDriveFileById(fileId, fileNameHint = "", mimeHint = "") {
+            const apiKey = getActiveGoogleApiKey();
+            const headers = appState.googleAccessToken ? { Authorization: `Bearer ${appState.googleAccessToken}` } : {};
+
+            // 1. Official Google Drive API v3 (No CORS issues! Works with OAuth Token OR Google API Key for shared files)
+            if (appState.googleAccessToken || apiKey) {
+                try {
+                    const keyParam = appState.googleAccessToken ? "" : `?key=${encodeURIComponent(apiKey)}`;
+                    const metaSep = keyParam ? "&" : "?";
+                    const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}${keyParam}${metaSep}fields=id,name,mimeType`, { headers });
+                    if (metaRes.ok) {
+                        const meta = await metaRes.json();
+                        let dlUrl = `https://www.googleapis.com/drive/v3/files/${fileId}${keyParam}${metaSep}alt=media`;
+                        let finalName = meta.name || fileNameHint || `drive_${fileId}`;
+                        let finalMime = meta.mimeType || mimeHint;
+
+                        if (meta.mimeType === "application/vnd.google-apps.document" || meta.mimeType === "application/vnd.google-apps.spreadsheet") {
+                            dlUrl = `https://www.googleapis.com/drive/v3/files/${fileId}/export${keyParam}${metaSep}mimeType=application/pdf`;
+                            finalName = finalName.endsWith(".pdf") ? finalName : `${finalName}.pdf`;
+                            finalMime = "application/pdf";
+                        }
+                        const fRes = await fetch(dlUrl, { headers });
+                        if (fRes.ok) {
+                            const blob = await fRes.blob();
+                            return new File([blob], finalName, { type: guessMimeFromFilename(finalName, finalMime || blob.type) });
+                        }
                     }
-                    const fRes = await fetch(dlUrl, { headers });
-                    if (fRes.ok) {
-                        const blob = await fRes.blob();
-                        return new File([blob], finalName, { type: guessMimeFromFilename(finalName, finalMime || blob.type) });
-                    }
-                }
+                } catch (e) {}
             }
 
-            // Public link download with CORS proxy fallback
+            // 2. Public link download with multi-proxy fallback
             const dlEndpoints = [
-                `https://drive.google.com/uc?export=download&id=${fileId}`,
-                `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`
+                `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t`,
+                `https://drive.google.com/uc?export=download&id=${fileId}`
             ];
 
             for (const ep of dlEndpoints) {
                 try {
                     const res = await fetchWithCorsFallback(ep);
                     const blob = await res.blob();
-                    // Skip HTML virus-scan warning page if returned instead of actual file
                     if (blob.type && blob.type.includes("text/html") && blob.size < 15000) {
                         const txt = await blob.text();
                         if (txt.includes("Google Drive") && txt.includes("Virus scan")) continue;
@@ -1308,7 +1300,7 @@
                     if (!finalName) {
                         const cd = res.headers.get("content-disposition") || "";
                         const m = cd.match(/filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i);
-                        finalName = m ? decodeURIComponent(m[1]) : `drive_file_${fileId}.pdf`;
+                        finalName = m ? decodeURIComponent(m[1]) : `drive_file_${fileId}.jpg`;
                     }
                     const finalMime = guessMimeFromFilename(finalName, mimeHint || blob.type);
                     return new File([blob], finalName, { type: finalMime });
@@ -1325,12 +1317,11 @@
                 throw new Error("รูปแบบลิงก์ Google Drive ไม่ถูกต้อง (รองรับลิงก์ /folders/... หรือ /file/d/...)");
             }
 
-            if (!silent) showMessage("กำลังดึงไฟล์จากลิงก์ Google Drive (ผ่านระบบทะลุ CORS)...", "info");
+            if (!silent) showMessage("กำลังเชื่อมต่อ Google Drive เพื่อดึงไฟล์ทั้งหมด...", "info");
 
-            // Case 1: Single File Link (/file/d/...)
+            // Case 1: Single File Link
             if (!folderMatch && fileMatch) {
-                const fileId = fileMatch[1];
-                const singleFile = await downloadSingleDriveFileById(fileId);
+                const singleFile = await downloadSingleDriveFileById(fileMatch[1]);
                 if (!singleFile) {
                     throw new Error("ไม่สามารถดาวน์โหลดไฟล์นี้ได้ กรุณาตรวจสอบว่าเปิดแชร์แบบ 'ทุกคนที่มีลิงก์' แล้ว");
                 }
@@ -1338,29 +1329,36 @@
                 return 1;
             }
 
-            // Case 2: Folder Link (/folders/...)
+            // Case 2: Folder Link with Multiple Images/Files
             const folderId = folderMatch[1];
+            const apiKey = getActiveGoogleApiKey();
+            const headers = appState.googleAccessToken ? { Authorization: `Bearer ${appState.googleAccessToken}` } : {};
 
-            // If user connected Google Drive OAuth, query official Drive API v3 for 100% reliability
-            if (appState.googleAccessToken) {
-                const headers = { Authorization: `Bearer ${appState.googleAccessToken}` };
-                const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderId}' in parents and trashed=false&fields=files(id,name,mimeType)&pageSize=100`, { headers });
-                if (listRes.ok) {
-                    const listData = await listRes.json();
-                    const items = (listData.files || []).filter(f => f.mimeType !== "application/vnd.google-apps.folder");
-                    const downloaded = [];
-                    for (const item of items) {
-                        const f = await downloadSingleDriveFileById(item.id, item.name, item.mimeType);
-                        if (f) downloaded.push(f);
+            // Strategy A: Official Google Drive API v3 (Fast, supports unlimited images in folder without CORS error!)
+            if (appState.googleAccessToken || apiKey) {
+                try {
+                    const keyParam = appState.googleAccessToken ? "" : `&key=${encodeURIComponent(apiKey)}`;
+                    const listUrl = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+trashed=false&fields=files(id,name,mimeType)&pageSize=100${keyParam}`;
+                    const listRes = await fetch(listUrl, { headers });
+                    if (listRes.ok) {
+                        const listData = await listRes.json();
+                        const items = (listData.files || []).filter(f => f.mimeType !== "application/vnd.google-apps.folder");
+                        const downloaded = [];
+                        for (let i = 0; i < items.length; i++) {
+                            const item = items[i];
+                            if (!silent) showMessage(`กำลังโหลดรูป/ไฟล์จาก Drive (${i + 1}/${items.length}): ${item.name}`, "info");
+                            const f = await downloadSingleDriveFileById(item.id, item.name, item.mimeType);
+                            if (f) downloaded.push(f);
+                        }
+                        if (downloaded.length > 0) {
+                            handleCaseFilesAdded(downloaded);
+                            return downloaded.length;
+                        }
                     }
-                    if (downloaded.length > 0) {
-                        handleCaseFilesAdded(downloaded);
-                        return downloaded.length;
-                    }
-                }
+                } catch (e) {}
             }
 
-            // Public Folder via embeddedfolderview + CORS Proxy
+            // Strategy B: Embedded Folder View + Multi-CORS Proxy Fallback
             const embedUrl = `https://drive.google.com/embeddedfolderview?id=${folderId}#list`;
             const res = await fetchWithCorsFallback(embedUrl);
             const html = await res.text();
@@ -1372,17 +1370,19 @@
             }
 
             const fetchedFiles = [];
-            for (const entry of entries) {
+            for (let i = 0; i < entries.length; i++) {
+                const entry = entries[i];
                 const fid = entry.id.replace("entry-", "");
                 const title = entry.querySelector(".flip-entry-title")?.textContent?.trim();
                 if (fid && title) {
+                    if (!silent) showMessage(`กำลังโหลดรูป/ไฟล์จาก Drive (${i + 1}/${entries.length}): ${title}`, "info");
                     const fileObj = await downloadSingleDriveFileById(fid, title);
                     if (fileObj) fetchedFiles.push(fileObj);
                 }
             }
 
             if (fetchedFiles.length === 0) {
-                throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากโฟลเดอร์นี้ได้ กรุณาตรวจสอบสิทธิ์การแชร์ของไฟล์ข้างใน");
+                throw new Error("ไม่สามารถดาวน์โหลดรูปภาพจากโฟลเดอร์นี้ได้ กรุณาตรวจสอบสิทธิ์การแชร์ของโฟลเดอร์");
             }
             handleCaseFilesAdded(fetchedFiles);
             return fetchedFiles.length;
@@ -1964,54 +1964,6 @@
                 </div>
             `).join("");
         }
-
-        // Public Drive Folder Fetcher (Reusable helper)
-        async function fetchFilesFromPublicDriveUrl(url, silent = false) {
-            const match = url.match(/folders\/([a-zA-Z0-9_-]+)/);
-            if (!match) {
-                throw new Error("รูปแบบลิงก์โฟลเดอร์ Google Drive ไม่ถูกต้อง (ต้องมีคำว่า /folders/)");
-            }
-            if (!silent) showMessage("กำลังดึงไฟล์จากลิงก์ Google Drive สาธารณะ...", "info");
-
-            const embedUrl = `https://drive.google.com/embeddedfolderview?id=${match[1]}#list`;
-            const res = await fetch(embedUrl);
-            if (!res.ok) throw new Error("เบราว์เซอร์ติดสิทธิ์การเข้าถึง (CORS) ของลิงก์สาธารณะ กรุณากดปุ่ม '🔗 ล็อกอิน Google Drive' ด้านบนสุดเพื่อเชื่อมต่อโดยตรง");
-
-            const html = await res.text();
-            const doc = new DOMParser().parseFromString(html, "text/html");
-            const entries = doc.querySelectorAll(".flip-entry");
-            if (entries.length === 0) throw new Error("ไม่พบไฟล์ในโฟลเดอร์ หรือโฟลเดอร์ยังไม่ได้เปิดแชร์แบบ 'ทุกคนที่มีลิงก์'");
-
-            const fetchedFiles = [];
-            for (const entry of entries) {
-                const fid = entry.id.replace("entry-", "");
-                const title = entry.querySelector(".flip-entry-title")?.textContent?.trim();
-                if (fid && title) {
-                    const fileRes = await fetch(`https://drive.google.com/uc?export=download&id=${fid}`);
-                    if (fileRes.ok) {
-                        const blob = await fileRes.blob();
-                        fetchedFiles.push(new File([blob], title, { type: blob.type }));
-                    }
-                }
-            }
-            if (fetchedFiles.length === 0) throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากลิงก์นี้ได้");
-            handleCaseFilesAdded(fetchedFiles);
-            return fetchedFiles.length;
-        }
-
-        document.getElementById("fetchDriveBtn").addEventListener("click", async () => {
-            const url = document.getElementById("driveLinkInput").value.trim();
-            if (!url) {
-                showMessage("กรุณาวางลิงก์โฟลเดอร์ Google Drive ก่อนครับ", "error");
-                return;
-            }
-            try {
-                const count = await fetchFilesFromPublicDriveUrl(url, false);
-                showMessage(`ดึงไฟล์จาก Google Drive สำเร็จ ${count} ไฟล์!`, "success");
-            } catch (err) {
-                showMessage(err.message, "error");
-            }
-        });
 
         async function enhanceHandwritingCanvas(file) {
             return new Promise((resolve) => {
