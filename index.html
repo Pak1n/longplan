@@ -175,8 +175,8 @@
                 <span class="font-semibold text-[17px] tracking-tight text-[#1D1D1F]">Long Plan Studio</span>
             </div>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="scrollToAskAI()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-2xs">
-                    <span>💬 ถาม AI เพิ่มเติม</span>
+                <button type="button" onclick="toggleNurseChat(true)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-2xs">
+                    <span>🐱 ถามน้องเนิส</span>
                 </button>
                 <span id="cloudStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3]">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#0071E3]"></span>
@@ -326,24 +326,41 @@
                 <div class="flex items-center gap-3">
                     <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">2</span>
                     <div>
-                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ข้อมูลเคสผู้ป่วย (รองรับไฟล์ทุกรูปแบบ)</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">อัปโหลดรูปถ่ายลายมือ, PDF, Word, Excel, ข้อความ หรือไฟล์ใดก็ได้ (เลือกหลายไฟล์พร้อมกันได้)</p>
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ข้อมูลเคสผู้ป่วย (เลือกอัปโหลดไฟล์ หรือวางลิงก์ Drive ก็ได้)</h2>
+                        <p class="text-xs sm:text-sm text-[#86868B]">เลือกอย่างใดอย่างหนึ่ง หรือใช้ร่วมกันทั้ง 2 ช่องทางได้เลย</p>
                     </div>
                 </div>
                 <span id="filesCountBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#86868B]">0 ไฟล์</span>
             </div>
 
-            <!-- Multi-File Dropzone (No accept restriction = all files allowed) -->
-            <div id="caseDropzone" class="apple-dropzone p-6 sm:p-8 text-center cursor-pointer relative">
-                <input type="file" id="caseFilesInput" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                <div class="space-y-2.5 pointer-events-none">
-                    <div class="w-12 h-12 rounded-2xl bg-white shadow-xs border border-black/5 mx-auto flex items-center justify-center text-[#0071E3]">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
+            <!-- Option A: Google Drive Folder Link (No need to upload local files if using link) -->
+            <div class="p-4 rounded-2xl bg-[#E8F2FF]/50 border border-[#0071E3]/15 space-y-2.5">
+                <label class="block text-xs sm:text-sm font-semibold text-[#1D1D1F]">🔗 ทางเลือกที่ 1: วางลิงก์โฟลเดอร์ Google Drive (เปิดแชร์สาธารณะ):</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-black/10 focus:border-[#0071E3] focus:outline-none text-sm transition">
+                    <button type="button" id="fetchDriveBtn" class="px-4 py-2.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-xs font-semibold text-white transition shrink-0 shadow-2xs">
+                        ดึงไฟล์จากลิงก์นี้
+                    </button>
+                </div>
+                <p class="text-[11px] text-[#86868B] leading-relaxed">
+                    ✨ สามารถวางลิงก์ทิ้งไว้แล้วกดปุ่ม <strong>"เริ่มวิเคราะห์และกรอกข้อมูล"</strong> ด้านล่างได้ทันที โดยไม่ต้องอัปโหลดไฟล์จากเครื่อง
+                </p>
+            </div>
+
+            <!-- Option B: Multi-File Dropzone from Device -->
+            <div class="space-y-2">
+                <label class="block text-xs sm:text-sm font-semibold text-[#1D1D1F]">📎 ทางเลือกที่ 2: หรืออัปโหลดไฟล์จากเครื่อง / ถ่ายรูป (รองรับทุกรูปแบบ):</label>
+                <div id="caseDropzone" class="apple-dropzone p-6 sm:p-7 text-center cursor-pointer relative">
+                    <input type="file" id="caseFilesInput" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <div class="space-y-2 pointer-events-none">
+                        <div class="w-11 h-11 rounded-2xl bg-white shadow-xs border border-black/5 mx-auto flex items-center justify-center text-[#0071E3]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-medium text-[#1D1D1F]">แตะเพื่อเลือกไฟล์จากเครื่อง หรือถ่ายรูปจาก iPad/iPhone</p>
+                        <p class="text-xs text-[#86868B]">รองรับ JPG, PNG, HEIC, PDF, DOCX, TXT และไฟล์อื่นๆ • ประมวลผลใน RAM 100%</p>
                     </div>
-                    <p class="text-sm sm:text-base font-medium text-[#1D1D1F]">แตะเพื่อเลือกไฟล์ข้อมูลเคสทุกรูปแบบ หรือถ่ายรูปจาก iPad/iPhone</p>
-                    <p class="text-xs text-[#86868B]">รองรับ JPG, PNG, HEIC, PDF, DOCX, TXT, CSV, XLSX และไฟล์อื่นๆ • ประมวลผลใน RAM 100%</p>
                 </div>
             </div>
 
@@ -363,20 +380,6 @@
                     <input type="checkbox" id="enhanceToggle" checked>
                     <span class="ios-slider"></span>
                 </label>
-            </div>
-
-            <!-- Optional Google Drive Folder Link -->
-            <div class="pt-2 border-t border-black/5 space-y-2.5">
-                <label class="block text-xs font-semibold text-[#1D1D1F]">🔗 หรือวางลิงก์โฟลเดอร์ Google Drive (เปิดแชร์สาธารณะ):</label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm transition">
-                    <button type="button" id="fetchDriveBtn" class="px-4 py-2.5 rounded-xl bg-white border border-black/10 hover:bg-[#F5F5F7] text-xs font-semibold text-[#1D1D1F] transition shrink-0">
-                        ดึงไฟล์จาก Drive
-                    </button>
-                </div>
-                <p class="text-[11px] text-[#86868B] leading-relaxed">
-                    💡 หมายเหตุ: หากเบราว์เซอร์ติดนโยบายความปลอดภัย (CORS) ของ Google Drive แนะนำให้กดเลือกไฟล์จากแอป <strong>Files (ไฟล์)</strong> บน iPhone/iPad ซึ่งสามารถกดเลือกโฟลเดอร์ใน Google Drive ได้โดยตรงและเสถียร 100% ครับ
-                </p>
             </div>
         </section>
 
@@ -495,73 +498,142 @@
             </div>
         </section>
 
-        <!-- Step 5: Interactive AI Q&A Assistant (ถาม AI เพิ่มเติมเกี่ยวกับเคสหรือคำตอบ) -->
-        <section id="askAiSection" class="apple-card p-6 sm:p-8 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/5 pb-4">
+    </main>
+
+    <!-- Floating Side Chat Widget: น้องเนิส (Nong Nurse - Cat Nurse Avatar) -->
+    <div id="nurseChatWidget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+        <!-- Expanded Side Chat Window -->
+        <div id="nurseChatWindow" class="hidden mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[78vh] bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-black/10 flex flex-col overflow-hidden transition-all duration-300">
+            <!-- Chat Header -->
+            <div class="px-4 py-3.5 bg-gradient-to-r from-[#0071E3] to-[#30B0C7] text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#1D1D1F] to-[#434348] text-white flex items-center justify-center shadow-xs shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                    <!-- Cute Cat Nurse SVG Avatar -->
+                    <div class="w-10 h-10 rounded-full bg-white p-1 shadow-xs flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 64 64" class="w-full h-full">
+                            <!-- Nurse Cap -->
+                            <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Cat Ears -->
+                            <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+                            <!-- Cat Face -->
+                            <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
+                            <!-- Eyes -->
+                            <circle cx="25" cy="36" r="2.8" fill="#1D1D1F"/>
+                            <circle cx="39" cy="36" r="2.8" fill="#1D1D1F"/>
+                            <circle cx="26" cy="35" r="1" fill="#FFFFFF"/>
+                            <circle cx="40" cy="35" r="1" fill="#FFFFFF"/>
+                            <!-- Blush -->
+                            <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
+                            <ellipse cx="44" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
+                            <!-- Nose & Cute Mouth -->
+                            <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
+                            <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ถาม AI เพิ่มเติม (ผู้ช่วยวิเคราะห์เคส & คำตอบ)</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">ถามได้ทุกเรื่อง เช่น ตรงนี้คืออะไร, ทำไมไฮไลท์สีแดง, แปลผล Lab หรือวิธีเขียนแผนการพยาบาล</p>
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="font-bold text-sm sm:text-base leading-tight">น้องเนิส (Nong Nurse)</h3>
+                            <span class="w-2 h-2 rounded-full bg-[#34C759] ring-2 ring-white"></span>
+                        </div>
+                        <p class="text-[11px] text-white/90">ผู้ช่วยพยาบาลเหมียว • ถามได้ทุกเรื่องเมี๊ยว~</p>
                     </div>
                 </div>
-                <button type="button" id="clearChatBtn" class="self-start sm:self-auto px-3 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#86868B] hover:text-[#1D1D1F] transition">
-                    ล้างแชท
-                </button>
+                <div class="flex items-center gap-1">
+                    <button type="button" id="clearChatBtn" class="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition" title="ล้างประวัติแชท">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                    <button type="button" onclick="toggleNurseChat(false)" class="p-1.5 rounded-full hover:bg-white/20 text-white transition" title="ย่อหน้าต่างแชท">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <!-- Quick Suggestion Chips -->
-            <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="sendQuickPrompt('อธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละจุดคืออะไร ไม่ชัดเจนตรงไหน และควรตรวจสอบอย่างไร?')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
-                    🔴 อธิบายจุดที่ไฮไลท์สีแดง
+            <div class="px-3 py-2 bg-[#F5F5F7] border-b border-black/5 flex gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" onclick="sendQuickPrompt('อธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละจุดคืออะไร ไม่ชัดเจนตรงไหน และควรตรวจสอบอย่างไร?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] whitespace-nowrap transition shrink-0">
+                    🔴 อธิบายจุดสีแดง
                 </button>
-                <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อมูลสำคัญของเคสนี้ (อาการสำคัญ, การวินิจฉัย, ยาที่ได้รับ และผล Lab ที่ผิดปกติ) แบบเข้าใจง่าย')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
-                    🩺 สรุปอาการสำคัญและผล Lab
+                <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อมูลสำคัญของเคสนี้ (อาการสำคัญ, การวินิจฉัย, ยาที่ได้รับ และผล Lab ที่ผิดปกติ) แบบเข้าใจง่าย')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] whitespace-nowrap transition shrink-0">
+                    🩺 สรุปเคส & Lab
                 </button>
-                <button type="button" onclick="sendQuickPrompt('จากข้อมูลเคสผู้ป่วยเด็กคนนี้ ควรตั้งข้อวินิจฉัยการพยาบาล (Nursing Diagnosis) อะไรบ้าง เรียงตามลำดับความสำคัญ พร้อมเหตุผล')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
-                    📋 ช่วยคิดข้อวินิจฉัยการพยาบาล
-                </button>
-                <button type="button" onclick="sendQuickPrompt('แนะนำวิธีการเขียนข้อมูลสนับสนุน (S/O) และกิจกรรมการพยาบาลให้สมบูรณ์สำหรับรายงาน Long Plan ฉบับนี้')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
-                    ✍️ วิธีเขียนแผนการพยาบาลตรงนี้
+                <button type="button" onclick="sendQuickPrompt('จากข้อมูลเคสผู้ป่วยเด็กคนนี้ ควรตั้งข้อวินิจฉัยการพยาบาล (Nursing Diagnosis) อะไรบ้าง เรียงตามลำดับความสำคัญ')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-[#1D1D1F] hover:bg-black/5 whitespace-nowrap transition shrink-0 border border-black/5">
+                    📋 ข้อวินิจฉัยการพยาบาล
                 </button>
             </div>
 
             <!-- Chat Messages History -->
-            <div id="chatMessagesBox" class="space-y-4 max-h-[420px] overflow-y-auto p-4 rounded-2xl bg-[#F5F5F7]/70 border border-black/5">
-                <div class="flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
-                    <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%]">
-                        สวัสดีครับ! ผมพร้อมช่วยตอบคำถามเกี่ยวกับข้อมูลในรูปภาพลายมือ ไฟล์ PDF หรือคำตอบที่กรอกลงในรายงาน Long Plan คุณสามารถพิมพ์ถามหรือแนบไฟล์เพิ่มเติมตรงช่องด้านล่างได้เลยครับ
+            <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 bg-[#F5F5F7]/50">
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-white border border-black/10 p-0.5 shrink-0 mt-0.5 shadow-2xs">
+                        <svg viewBox="0 0 64 64" class="w-full h-full">
+                            <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="3"/>
+                            <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="3"/>
+                            <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
+                            <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
+                            <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
+                            <circle cx="25" cy="36" r="3" fill="#1D1D1F"/>
+                            <circle cx="39" cy="36" r="3" fill="#1D1D1F"/>
+                            <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
+                            <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%]">
+                        สวัสดีค่า! <strong>น้องเนิส</strong> พร้อมช่วยดูแลเคสและตอบคำถามแล้วเมี๊ยว~ 🐱✨ สงสัยตรงไหนในรูปลายมือ ผล Lab หรือจุดที่ไฮไลท์สีแดง พิมพ์ถามหรือแนบรูปมาให้น้องเนิสช่วยดูได้เลยนะคะ!
                     </div>
                 </div>
             </div>
 
             <!-- Attached Files Preview in Chat -->
-            <div id="chatAttachedList" class="hidden flex flex-wrap gap-2"></div>
+            <div id="chatAttachedList" class="hidden px-3 py-1.5 bg-white border-t border-black/5 flex flex-wrap gap-1.5 shrink-0"></div>
 
-            <!-- Chat Input Area (Supports attaching any file type) -->
-            <div class="flex items-end gap-2 bg-[#F5F5F7] p-2 rounded-2xl border border-black/5 focus-within:border-[#0071E3] focus-within:bg-white transition">
-                <label class="p-2.5 rounded-xl hover:bg-black/5 text-[#86868B] hover:text-[#0071E3] cursor-pointer transition shrink-0" title="แนบไฟล์ทุกรูปแบบเพื่อถาม AI">
-                    <input type="file" id="chatFileInput" multiple class="hidden">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
-                    </svg>
-                </label>
-                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถาม เช่น 'ตรงนี้คืออะไร?', 'ยาตัวนี้ขนาดเท่าไหร่?', 'ทำไมตรงนี้ถึงไฮไลท์สีแดง?'..." class="flex-1 bg-transparent border-none focus:outline-none text-sm text-[#1D1D1F] py-2 px-1 resize-none max-h-32"></textarea>
-                <button type="button" id="sendChatBtn" class="apple-btn-primary px-4 py-2.5 text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
-                    <span>ส่งคำถาม</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"></path>
-                    </svg>
-                </button>
+            <!-- Chat Input Area -->
+            <div class="p-2.5 bg-white border-t border-black/5 shrink-0">
+                <div class="flex items-end gap-1.5 bg-[#F5F5F7] p-1.5 rounded-2xl border border-black/5 focus-within:border-[#0071E3] focus-within:bg-white transition">
+                    <label class="p-2 rounded-xl hover:bg-black/5 text-[#86868B] hover:text-[#0071E3] cursor-pointer transition shrink-0" title="แนบไฟล์ทุกรูปแบบให้น้องเนิส">
+                        <input type="file" id="chatFileInput" multiple class="hidden">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                        </svg>
+                    </label>
+                    <textarea id="chatInput" rows="1" placeholder="ถามน้องเนิส เช่น 'ตรงนี้คืออะไร?'..." class="flex-1 bg-transparent border-none focus:outline-none text-xs sm:text-sm text-[#1D1D1F] py-1.5 px-1 resize-none max-h-24"></textarea>
+                    <button type="button" id="sendChatBtn" class="apple-btn-primary px-3.5 py-2 text-xs font-semibold shrink-0">
+                        ส่ง
+                    </button>
+                </div>
             </div>
-        </section>
+        </div>
 
-    </main>
+        <!-- Minimized Floating Cat Nurse Button -->
+        <button type="button" id="nurseFloatingBtn" onclick="toggleNurseChat()" class="group flex items-center gap-2.5 bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] pl-2 pr-4 py-2 rounded-full shadow-xl border border-black/10 transition-all duration-300 hover:scale-105">
+            <div class="relative w-11 h-11 rounded-full bg-gradient-to-br from-[#0071E3] to-[#30B0C7] p-1 flex items-center justify-center shadow-sm">
+                <svg viewBox="0 0 64 64" class="w-full h-full">
+                    <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+                    <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
+                    <circle cx="25" cy="36" r="2.8" fill="#1D1D1F"/>
+                    <circle cx="39" cy="36" r="2.8" fill="#1D1D1F"/>
+                    <circle cx="26" cy="35" r="1" fill="#FFFFFF"/>
+                    <circle cx="40" cy="35" r="1" fill="#FFFFFF"/>
+                    <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
+                    <ellipse cx="44" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
+                    <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
+                    <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#34C759] border-2 border-white"></span>
+            </div>
+            <div class="text-left">
+                <p class="text-xs font-bold text-[#1D1D1F] leading-tight">น้องเนิส</p>
+                <p class="text-[10px] text-[#0071E3] font-medium">คลิกเพื่อถามเมี๊ยว~</p>
+            </div>
+        </button>
+    </div>
 
     <!-- Footer -->
     <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-[#86868B] border-t border-black/5">
@@ -579,8 +651,8 @@
             </div>
             <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔑 Gemini API Key (ทางเลือก)</label>
-                    <p class="text-[11px] text-[#86868B] mb-1.5">เว้นว่างไว้เพื่อใช้ระบบอัตโนมัติ หรือใส่ Key ส่วนตัว (คั่นหลายอันด้วย <code>,</code>)</p>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔑 Gemini API Key (จำเป็นเมื่อเปิดใช้งานบน GitHub / เว็บภายนอก)</label>
+                    <p class="text-[11px] text-[#86868B] mb-1.5">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#0071E3] underline font-medium">aistudio.google.com/apikey</a> (คั่นหลายอันด้วย <code>,</code> ได้)</p>
                     <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div class="pt-2 border-t border-black/5">
@@ -628,9 +700,16 @@
             document.getElementById("googleClientIdInput").value = appState.googleClientId;
         }
 
-        function scrollToAskAI() {
-            document.getElementById("askAiSection").scrollIntoView({ behavior: "smooth", block: "start" });
-            setTimeout(() => document.getElementById("chatInput").focus(), 400);
+        function toggleNurseChat(forceState) {
+            const win = document.getElementById("nurseChatWindow");
+            const isHidden = win.classList.contains("hidden");
+            const shouldOpen = typeof forceState === "boolean" ? forceState : isHidden;
+            if (shouldOpen) {
+                win.classList.remove("hidden");
+                setTimeout(() => document.getElementById("chatInput").focus(), 200);
+            } else {
+                win.classList.add("hidden");
+            }
         }
 
         // ============================================================================
@@ -1014,51 +1093,51 @@
                     }
                     <p class="text-[11px] font-medium text-[#1D1D1F] truncate w-full px-1">${item.name}</p>
                 </div>
-            `).join("");
+        // Public Drive Folder Fetcher (Reusable helper)
+        async function fetchFilesFromPublicDriveUrl(url, silent = false) {
+            const match = url.match(/folders\/([a-zA-Z0-9_-]+)/);
+            if (!match) {
+                throw new Error("รูปแบบลิงก์โฟลเดอร์ Google Drive ไม่ถูกต้อง (ต้องมีคำว่า /folders/)");
+            }
+            if (!silent) showMessage("กำลังดึงไฟล์จากลิงก์ Google Drive สาธารณะ...", "info");
+
+            const embedUrl = `https://drive.google.com/embeddedfolderview?id=${match[1]}#list`;
+            const res = await fetch(embedUrl);
+            if (!res.ok) throw new Error("เบราว์เซอร์ติดสิทธิ์การเข้าถึง (CORS) ของลิงก์สาธารณะ กรุณากดปุ่ม '🔗 ล็อกอิน Google Drive' ด้านบนสุดเพื่อเชื่อมต่อโดยตรง");
+
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const entries = doc.querySelectorAll(".flip-entry");
+            if (entries.length === 0) throw new Error("ไม่พบไฟล์ในโฟลเดอร์ หรือโฟลเดอร์ยังไม่ได้เปิดแชร์แบบ 'ทุกคนที่มีลิงก์'");
+
+            const fetchedFiles = [];
+            for (const entry of entries) {
+                const fid = entry.id.replace("entry-", "");
+                const title = entry.querySelector(".flip-entry-title")?.textContent?.trim();
+                if (fid && title) {
+                    const fileRes = await fetch(`https://drive.google.com/uc?export=download&id=${fid}`);
+                    if (fileRes.ok) {
+                        const blob = await fileRes.blob();
+                        fetchedFiles.push(new File([blob], title, { type: blob.type }));
+                    }
+                }
+            }
+            if (fetchedFiles.length === 0) throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากลิงก์นี้ได้");
+            handleCaseFilesAdded(fetchedFiles);
+            return fetchedFiles.length;
         }
 
-        // Public Drive Folder Fetcher (Fallback)
         document.getElementById("fetchDriveBtn").addEventListener("click", async () => {
             const url = document.getElementById("driveLinkInput").value.trim();
             if (!url) {
                 showMessage("กรุณาวางลิงก์โฟลเดอร์ Google Drive ก่อนครับ", "error");
                 return;
             }
-            const match = url.match(/folders\/([a-zA-Z0-9_-]+)/);
-            if (!match) {
-                showMessage("รูปแบบลิงก์โฟลเดอร์ Google Drive ไม่ถูกต้อง", "error");
-                return;
-            }
-            showMessage("กำลังพยายามดึงไฟล์จากลิงก์ Google Drive สาธารณะ...", "info");
             try {
-                const embedUrl = `https://drive.google.com/embeddedfolderview?id=${match[1]}#list`;
-                const res = await fetch(embedUrl);
-                if (!res.ok) throw new Error("CORS Blocked");
-                const html = await res.text();
-                const doc = new DOMParser().parseFromString(html, "text/html");
-                const entries = doc.querySelectorAll(".flip-entry");
-                if (entries.length === 0) throw new Error("ไม่พบไฟล์หรือติดสิทธิ์การเข้าถึง");
-
-                const fetchedFiles = [];
-                for (const entry of entries) {
-                    const fid = entry.id.replace("entry-", "");
-                    const title = entry.querySelector(".flip-entry-title")?.textContent?.trim();
-                    if (fid && title) {
-                        const fileRes = await fetch(`https://drive.google.com/uc?export=download&id=${fid}`);
-                        if (fileRes.ok) {
-                            const blob = await fileRes.blob();
-                            fetchedFiles.push(new File([blob], title, { type: blob.type }));
-                        }
-                    }
-                }
-                if (fetchedFiles.length > 0) {
-                    handleCaseFilesAdded(fetchedFiles);
-                    showMessage(`ดึงไฟล์จาก Google Drive สำเร็จ ${fetchedFiles.length} ไฟล์!`, "success");
-                } else {
-                    throw new Error("ไม่สามารถโหลดไฟล์ได้");
-                }
+                const count = await fetchFilesFromPublicDriveUrl(url, false);
+                showMessage(`ดึงไฟล์จาก Google Drive สำเร็จ ${count} ไฟล์!`, "success");
             } catch (err) {
-                showMessage("เบราว์เซอร์ติดนโยบายความปลอดภัย (CORS) ของลิงก์สาธารณะ แนะนำให้กดปุ่ม '🔗 ล็อกอิน Google Drive' ด้านบนสุดเพื่อเชื่อมต่อโดยตรงครับ", "info");
+                showMessage(err.message, "error");
             }
         });
 
@@ -1126,13 +1205,19 @@
         // ============================================================================
         async function callGeminiAPI(parts, systemInstruction = "", expectJson = true) {
             const defaultApiKey = "";
-            const keys = appState.customApiKeys.length > 0 ? appState.customApiKeys : [defaultApiKey];
+            const keys = appState.customApiKeys.length > 0 ? appState.customApiKeys : (defaultApiKey ? [defaultApiKey] : []);
+            
+            if (keys.length === 0) {
+                document.getElementById("settingsModal").classList.remove("hidden");
+                throw new Error("กรุณากดรูปฟันเฟือง ⚙️ มุมขวาบนเพื่อใส่ Gemini API Key ก่อนใช้งาน (ขอฟรีได้ที่ aistudio.google.com/apikey)");
+            }
+
             const fallbackModels = [
                 appState.selectedModel,
-                "gemini-3-flash-preview",
                 "gemini-2.5-flash",
                 "gemini-2.5-pro",
-                "gemini-2.5-flash-lite"
+                "gemini-2.5-flash-lite",
+                "gemini-2.0-flash"
             ].filter((v, i, a) => a.indexOf(v) === i);
 
             const payload = {
@@ -1191,8 +1276,10 @@
                 showMessage("กรุณาอัปโหลดไฟล์แบบฟอร์มรายงานต้นฉบับในขั้นตอนที่ 1 ก่อนครับ", "error");
                 return;
             }
-            if (appState.caseFiles.length === 0) {
-                showMessage("กรุณาอัปโหลดรูปภาพลายมือหรือไฟล์ข้อมูลเคสในขั้นตอนที่ 2 อย่างน้อย 1 ไฟล์ครับ", "error");
+
+            const driveLinkVal = document.getElementById("driveLinkInput").value.trim();
+            if (appState.caseFiles.length === 0 && !driveLinkVal) {
+                showMessage("กรุณาอัปโหลดไฟล์ข้อมูลเคส หรือวางลิงก์โฟลเดอร์ Google Drive อย่างน้อย 1 ช่องทางครับ", "error");
                 return;
             }
 
@@ -1203,6 +1290,13 @@
             document.getElementById("logContainer").innerHTML = "";
 
             try {
+                // If user pasted a Google Drive link without clicking fetch first, fetch it automatically now!
+                if (appState.caseFiles.length === 0 && driveLinkVal) {
+                    updateProgress(5, "กำลังดึงไฟล์จากลิงก์ Google Drive อัตโนมัติ...", "🔗 กำลังเชื่อมต่อและดึงไฟล์จากลิงก์ Google Drive...");
+                    const count = await fetchFilesFromPublicDriveUrl(driveLinkVal, true);
+                    updateProgress(10, `ดึงไฟล์จากลิงก์สำเร็จ ${count} ไฟล์`, `✅ ดึงไฟล์จาก Google Drive สำเร็จ ${count} ไฟล์`);
+                }
+
                 updateProgress(10, "กำลังเตรียมไฟล์ข้อมูลในหน่วยความจำ...", "🚀 เริ่มต้นประมวลผลแบบ Zero-Disk (ใช้ RAM & Google Cloud)");
                 const enhance = document.getElementById("enhanceToggle").checked;
                 const mediaParts = [];
@@ -1404,68 +1498,24 @@ ${JSON.stringify(batch)}`;
         }
 
         // ============================================================================
-        // Step 4: Results Preview Table & Download
+        // Step 5: Interactive AI Q&A Assistant (น้องเนิส - Cat Nurse)
         // ============================================================================
-        function renderPreviewTable(filterMode = "all") {
-            const tbody = document.getElementById("previewTableBody");
-            const items = filterMode === "red"
-                ? appState.filledResults.filter(i => i.confident === false)
-                : appState.filledResults;
+        const CAT_NURSE_AVATAR_SVG = `
+            <div class="w-7 h-7 rounded-full bg-white border border-black/10 p-0.5 shrink-0 mt-0.5 shadow-2xs">
+                <svg viewBox="0 0 64 64" class="w-full h-full">
+                    <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="3"/>
+                    <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="3"/>
+                    <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
+                    <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
+                    <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
+                    <circle cx="25" cy="36" r="3" fill="#1D1D1F"/>
+                    <circle cx="39" cy="36" r="3" fill="#1D1D1F"/>
+                    <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
+                    <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="2"/>
+                </svg>
+            </div>
+        `;
 
-            if (items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-[#86868B]">ไม่พบรายการในหมวดหมู่นี้</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = items.map(item => {
-                const slot = appState.slots.find(s => s.id === item.id);
-                const label = item.label || slot?.context || slot?.originalText || `ช่องที่ #${item.id + 1}`;
-                const isRed = item.confident === false;
-                return `
-                    <tr class="${isRed ? 'bg-[#FFEBEB]/40' : ''}">
-                        <td class="py-2.5 px-4 font-medium text-[#1D1D1F] align-top">${label}</td>
-                        <td class="py-2.5 px-4 text-[#1D1D1F] align-top">
-                            <span class="${isRed ? 'bg-[#FF3B30] text-white px-1.5 py-0.5 rounded-sm' : ''}">${item.filled_text}</span>
-                        </td>
-                        <td class="py-2.5 px-4 text-center align-top">
-                            ${isRed
-                                ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBEB] text-[#D70015]">ควรตรวจสอบ</span>`
-                                : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">ชัดเจน</span>`
-                            }
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        document.getElementById("filterAllBtn").addEventListener("click", () => {
-            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white";
-            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F]";
-            renderPreviewTable("all");
-        });
-
-        document.getElementById("filterRedBtn").addEventListener("click", () => {
-            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#D70015] text-white";
-            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F]";
-            renderPreviewTable("red");
-        });
-
-        document.getElementById("downloadDocxBtn").addEventListener("click", () => {
-            if (!appState.finalDocxBlob) return;
-            const outFileName = `กรอกแล้ว_${appState.templateFile ? appState.templateFile.name.replace(/\.[^/.]+$/, "") : "Long_Plan"}.docx`;
-            const url = URL.createObjectURL(appState.finalDocxBlob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = outFileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        });
-
-        // ============================================================================
-        // Step 5: Interactive AI Q&A Assistant
-        // ============================================================================
         const chatFileInput = document.getElementById("chatFileInput");
         chatFileInput.addEventListener("change", (e) => {
             if (e.target.files.length > 0) {
@@ -1484,7 +1534,7 @@ ${JSON.stringify(batch)}`;
             }
             box.classList.remove("hidden");
             box.innerHTML = appState.chatAttachments.map((f, idx) => `
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F2FF] text-[#0071E3] text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F2FF] text-[#0071E3] text-[11px] font-medium">
                     <span>📎 ${f.name}</span>
                     <button type="button" onclick="removeChatAttachment(${idx})" class="hover:text-[#D70015] font-bold">✕</button>
                 </span>
@@ -1497,6 +1547,7 @@ ${JSON.stringify(batch)}`;
         }
 
         function sendQuickPrompt(text) {
+            toggleNurseChat(true);
             document.getElementById("chatInput").value = text;
             handleSendChat();
         }
@@ -1512,10 +1563,10 @@ ${JSON.stringify(batch)}`;
         document.getElementById("clearChatBtn").addEventListener("click", () => {
             appState.chatHistory = [];
             document.getElementById("chatMessagesBox").innerHTML = `
-                <div class="flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
-                    <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%]">
-                        ล้างประวัติการสนทนาเรียบร้อยแล้วครับ พิมพ์ถามคำถามใหม่ได้เลย!
+                <div class="flex items-start gap-2.5">
+                    ${CAT_NURSE_AVATAR_SVG}
+                    <div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%]">
+                        ล้างประวัติแชทเรียบร้อยแล้วค่า~ มีอะไรให้น้องเนิสช่วยดูอีก พิมพ์ถามได้เลยนะคะ เมี๊ยว! 🐱
                     </div>
                 </div>
             `;
@@ -1531,9 +1582,9 @@ ${JSON.stringify(batch)}`;
 
             // Render User Bubble
             const userHtml = `
-                <div class="flex items-start justify-end gap-2.5">
-                    <div class="bg-[#0071E3] text-white rounded-2xl rounded-tr-sm px-4 py-3 text-xs sm:text-sm shadow-2xs leading-relaxed max-w-[85%] whitespace-pre-wrap">
-                        ${attachedNames.length ? `<div class="text-[11px] opacity-85 mb-1">📎 แนบไฟล์: ${attachedNames.join(", ")}</div>` : ""}
+                <div class="flex items-start justify-end gap-2">
+                    <div class="bg-[#0071E3] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-[13px] shadow-2xs leading-relaxed max-w-[85%] whitespace-pre-wrap">
+                        ${attachedNames.length ? `<div class="text-[10px] opacity-85 mb-1">📎 แนบไฟล์: ${attachedNames.join(", ")}</div>` : ""}
                         ${question.replace(/</g, "&lt;")}
                     </div>
                 </div>
@@ -1544,10 +1595,10 @@ ${JSON.stringify(batch)}`;
             // Loading Bubble
             const loadingId = `ai_load_${Date.now()}`;
             chatBox.insertAdjacentHTML("beforeend", `
-                <div id="${loadingId}" class="flex items-start gap-3">
-                    <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
-                    <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#86868B] shadow-2xs border border-black/5 animate-pulse-subtle">
-                        กำลังวิเคราะห์ข้อมูลและพิมพ์คำตอบ...
+                <div id="${loadingId}" class="flex items-start gap-2.5">
+                    ${CAT_NURSE_AVATAR_SVG}
+                    <div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-[#86868B] shadow-2xs border border-black/5 animate-pulse-subtle">
+                        น้องเนิสกำลังตรวจชาร์ตและพิมพ์คำตอบให้อยู่นะคะ เมี๊ยว...
                     </div>
                 </div>
             `);
@@ -1555,11 +1606,9 @@ ${JSON.stringify(batch)}`;
 
             try {
                 const parts = [];
-                // Include case files context
                 for (const item of appState.caseFiles) {
                     parts.push(await fileToGeminiPart(item.file));
                 }
-                // Include newly attached chat files
                 for (const f of appState.chatAttachments) {
                     parts.push(await fileToGeminiPart(f));
                 }
@@ -1572,17 +1621,17 @@ ${JSON.stringify(batch)}`;
                 }
 
                 parts.push({
-                    text: `คำถามจากผู้ใช้: ${question || "ช่วยอธิบายไฟล์ที่แนบมานี้"}${contextSummary}\n\nตอบเป็นภาษาไทยที่ชัดเจน เป็นระเบียบ อ่านง่าย พร้อมคำแนะนำทางการพยาบาลที่นำไปใช้งานต่อได้ทันที`
+                    text: `คำถามจากผู้ใช้: ${question || "ช่วยอธิบายไฟล์ที่แนบมานี้"}${contextSummary}\n\nตอบในฐานะ "น้องเนิส" ผู้ช่วยพยาบาลแมวที่น่ารัก สุภาพ เป็นกันเอง (ลงท้ายด้วย ค่ะ/นะคะ หรือ เมี๊ยว~ อย่างพอดี) แต่อธิบายเนื้อหาทางการแพทย์และการพยาบาลอย่างแม่นยำ ชัดเจน และนำไปเขียนรายงานต่อได้ทันที`
                 });
 
-                const reply = await callGeminiAPI(parts, "คุณคืออาจารย์พยาบาลและผู้ช่วยอัจฉริยะที่เชี่ยวชาญการทำรายงาน Long Plan การอ่านลายมือแพทย์/พยาบาล และการวางแผนการพยาบาล", false);
+                const reply = await callGeminiAPI(parts, "คุณคือ 'น้องเนิส' (Nong Nurse) ผู้ช่วยพยาบาลแมวแสนน่ารักและฉลาดหลักแหลม เชี่ยวชาญการทำรายงาน Long Plan การอ่านลายมือแพทย์/พยาบาล และการวางแผนการพยาบาล", false);
 
                 const loadEl = document.getElementById(loadingId);
                 if (loadEl) {
                     const formattedReply = reply.replace(/</g, "&lt;").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
                     loadEl.innerHTML = `
-                        <div class="w-7 h-7 rounded-full bg-[#0071E3] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">AI</div>
-                        <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] space-y-2">
+                        ${CAT_NURSE_AVATAR_SVG}
+                        <div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%] space-y-2">
                             <div class="whitespace-pre-wrap">${formattedReply}</div>
                             <div class="pt-1 border-t border-black/5 flex justify-end">
                                 <button type="button" onclick="copyTextToClipboard(this)" data-copy="${reply.replace(/"/g, '&quot;')}" class="text-[11px] font-medium text-[#0071E3] hover:underline">
@@ -1596,9 +1645,9 @@ ${JSON.stringify(batch)}`;
                 const loadEl = document.getElementById(loadingId);
                 if (loadEl) {
                     loadEl.innerHTML = `
-                        <div class="w-7 h-7 rounded-full bg-[#FF3B30] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">!</div>
-                        <div class="bg-[#FFEBEB] text-[#D70015] rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm max-w-[88%]">
-                            เกิดข้อผิดพลาด: ${err.message}
+                        ${CAT_NURSE_AVATAR_SVG}
+                        <div class="bg-[#FFEBEB] text-[#D70015] rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs max-w-[85%]">
+                            งื้ออ เกิดข้อผิดพลาดค่ะ: ${err.message}
                         </div>
                     `;
                 }
