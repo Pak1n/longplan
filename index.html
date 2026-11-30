@@ -1214,6 +1214,161 @@
                     cloudList.push(docSnap.data());
                 });
                 if (cloudList.length > 0) {
+                    cloudList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                    appState.caseLogs = cloudList;
+                    localStorage.setItem("lp_case_logs", JSON.stringify(cloudList));
+                    updateUserUI();
+                    if (!document.getElementById("historyModal").classList.contains("hidden")) {
+                        renderCaseHistoryModal();
+                    }
+                }
+            });
+        }
+
+        function updateUserUI() {
+            const label = document.getElementById("userAuthLabel");
+            const badge = document.getElementById("savedCasesCountBadge");
+            const profileView = document.getElementById("loggedInProfileView");
+            const authForm = document.getElementById("authFormContainer");
+            const authTabs = document.getElementById("authModeTabs");
+            const refSelect = document.getElementById("referenceCaseSelect");
+
+            if (badge) badge.textContent = appState.caseLogs.length;
+
+            if (appState.currentUser) {
+                const u = appState.currentUser;
+                label.textContent = `👩‍⚕️ ${u.displayName || u.username}`;
+                profileView.classList.remove("hidden");
+                authForm.classList.add("hidden");
+                authTabs.classList.add("hidden");
+                document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username} (@${u.username})`;
+                document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
+                document.getElementById("updateWardInput").value = u.ward || "";
+                document.getElementById("historyUserSubtitle").textContent = `คลังเคสของ ${u.displayName || u.username} (ซิงค์ข้ามอุปกรณ์อัตโนมัติ)`;
+            } else {
+                label.textContent = "👤 เข้าสู่ระบบ";
+                profileView.classList.add("hidden");
+                authForm.classList.remove("hidden");
+                authTabs.classList.remove("hidden");
+                document.getElementById("historyUserSubtitle").textContent = "กรุณาเข้าสู่ระบบเพื่อซิงค์ข้อมูลเคสข้ามอุปกรณ์ (iPad / iPhone / คอมพิวเตอร์)";
+            }
+
+            if (refSelect) {
+                const prevVal = refSelect.value;
+                refSelect.innerHTML = `<option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>` +
+                    appState.caseLogs.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (${c.dateStr})</option>`).join("");
+                if (prevVal) refSelect.value = prevVal;
+            }
+        }
+
+        window.switchAuthMode = function(mode) {
+            appState.authMode = mode;
+            const loginTab = document.getElementById("tabLoginBtn");
+            const regTab = document.getElementById("tabRegisterBtn");
+            const extraFields = document.getElementById("registerExtraFields");
+            const submitBtn = document.getElementById("submitAuthBtn");
+            document.getElementById("forgotPasswordAlert").classList.add("hidden");
+
+            if (mode === "register") {
+                regTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
+                loginTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                extraFields.classList.remove("hidden");
+                submitBtn.textContent = "✨ สร้างบัญชีและเข้าสู่ระบบ";
+            } else {
+                loginTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
+                regTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                extraFields.classList.add("hidden");
+                submitBtn.textContent = "🔑 เข้าสู่ระบบ";
+            }
+        };
+
+        const authModal = document.getElementById("authModal");
+        document.getElementById("userAuthBtn").addEventListener("click", () => {
+            updateUserUI();
+            authModal.classList.remove("hidden");
+        });
+        document.getElementById("closeAuthModalBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+        document.getElementById("forgotPasswordBtn").addEventListener("click", () => {
+            document.getElementById("forgotPasswordAlert").classList.toggle("hidden");
+        });
+
+        document.getElementById("submitAuthBtn").addEventListener("click", async () => {
+            const username = document.getElementById("authUsernameInput").value.trim();
+            const password = document.getElementById("authPasswordInput").value;
+            if (!username || !password) {
+                showMessage("กรุณากรอกชื่อผู้ใช้งาน (Username) และรหัสผ่านให้ครบถ้วนครับ", "error");
+                return;
+            }
+
+            const btn = document.getElementById("submitAuthBtn");
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "⏳ กำลังตรวจสอบข้อมูล...";
+
+            try {
+                const safeUserKey = username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+                const pwHash = await hashPassword(password);
+                const existingUser = await cloudGetUser(safeUserKey);
+
+                if (appState.authMode === "register") {
+                    const displayName = document.getElementById("authDisplayNameInput").value.trim() || username;
+                    const ward = document.getElementById("authWardInput").value.trim();
+                    if (!ward) {
+                        throw new Error("กรุณาระบุวอร์ดที่ขึ้นฝึก / ปฏิบัติงานด้วยครับ");
+                    }
+                    if (existingUser) {
+                        throw new Error("ชื่อผู้ใช้งานนี้มีในระบบแล้ว กรุณาใช้ชื่ออื่นหรือสลับไปแท็บ 'เข้าสู่ระบบ'");
+                    }
+                    const profile = { username, displayName, ward, pwHash, createdAt: Date.now() };
+                    await cloudSaveUser(safeUserKey, profile);
+                    appState.currentUser = { username, displayName, ward };
+                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    await subscribeToUserCases(username);
+                    updateUserUI();
+                    authModal.classList.add("hidden");
+                    showMessage(`สร้างบัญชีสำเร็จ! ยินดีต้อนรับคุณ ${displayName} (วอร์ด${ward})`, "success");
+                } else {
+                    if (!existingUser) {
+                        throw new Error("ไม่พบบัญชีผู้ใช้งานนี้ในระบบ กรุณากดแท็บ '✨ สร้างบัญชีใหม่' ก่อนครับ");
+                    }
+                    if (existingUser.pwHash !== pwHash) {
+                        throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือกด 'ลืมรหัสผ่านใช่ไหม?' เพื่อติดต่อแอดมิน");
+                    }
+                    appState.currentUser = {
+                        username: existingUser.username,
+                        displayName: existingUser.displayName || existingUser.username,
+                        ward: existingUser.ward || ""
+                    };
+                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    await subscribeToUserCases(existingUser.username);
+                    updateUserUI();
+                    authModal.classList.add("hidden");
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับกลับค่ะคุณ ${appState.currentUser.displayName}`, "success");
+                }
+            } catch (err) {
+                showMessage(err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
+        document.getElementById("saveUpdatedWardBtn").addEventListener("click", async () => {
+            if (!appState.currentUser) return;
+            const newWard = document.getElementById("updateWardInput").value.trim();
+            if (!newWard) {
+                showMessage("กรุณากรอกชื่อวอร์ดที่ต้องการอัปเดตครับ", "error");
+                return;
+            }
+            appState.currentUser.ward = newWard;
+            localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+            const safeUserKey = appState.currentUser.username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+            const existing = await cloudGetUser(safeUserKey) || {};
+            await cloudSaveUser(safeUserKey, { ...existing, ward: newWard });
+            updateUserUI();
+            showMessage(`อัปเดตข้อมูลเป็น "วอร์ด${newWard}" และซิงค์ข้ามอุปกรณ์เรียบร้อยแล้วครับ`, "success");
+        });
+
         // Public Drive Folder & Single File Fetcher (Drive API v3 + Multi-Proxy Fallback)
         async function fetchWithCorsFallback(targetUrl) {
             try {
