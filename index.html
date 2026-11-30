@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Long Plan Studio — ระบบกรอกรายงานการพยาบาลอัตโนมัติ</title>
+    <title>Med Plan Studio — น้องเนิสพร้อมช่วย</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- JSZip สำหรับอ่านและแก้ไขโครงสร้าง XML ของไฟล์ .docx -->
@@ -180,9 +180,12 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                 </div>
-                <span class="font-semibold text-[17px] tracking-tight text-[#1D1D1F]">Long Plan Studio</span>
+                <span class="font-semibold text-[17px] tracking-tight text-[#1D1D1F]">Med Plan Studio</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="openNurseTycoonModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] transition border border-[#FF9500]/20">
+                    <span>🎮 เกมพยาบาลไทคูน</span>
+                </button>
                 <button type="button" id="openHistoryBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition border border-black/5">
                     <span>🗂️ บันทึกเคส (<span id="savedCasesCountBadge">0</span>)</span>
                 </button>
@@ -208,10 +211,10 @@
         <!-- Hero Section -->
         <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/5 shadow-xs text-xs font-medium text-[#86868B]">
-                <span>☁️ เชื่อมต่อ Google Drive Server • ไม่กินพื้นที่ & ไม่หน่วงเครื่อง</span>
+                <span>🐱 Med Plan Studio • เชื่อมต่อ Google Drive Server & ไม่หน่วงเครื่อง</span>
             </div>
             <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F] leading-[1.15]">
-                กรอกรายงาน Long Plan<br>
+                น้องเนิสพร้อมช่วย<br>
                 <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ในคลิกเดียว</span>
             </h1>
             <p class="text-[15px] sm:text-[17px] text-[#86868B] font-normal leading-relaxed">
@@ -718,8 +721,93 @@
 
     <!-- Footer -->
     <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-[#86868B] border-t border-black/5">
-        <p>Long Plan Studio • รองรับการทำงานบน Google Drive Server และประมวลผลแบบไม่เปลืองพื้นที่เครื่อง</p>
+        <p>Med Plan Studio • น้องเนิสพร้อมช่วย • รองรับการทำงานบน Google Drive Server และประมวลผลแบบไม่เปลืองพื้นที่เครื่อง</p>
     </footer>
+
+    <!-- Mini-Game Modal: เกมพยาบาลไทคูน (Nurse Tycoon) -->
+    <div id="tycoonModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
+            <!-- Game Header -->
+            <div class="px-5 py-4 bg-gradient-to-r from-[#FF9500] to-[#FF5E3A] text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🏥</span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight">เกมพยาบาลไทคูน (Nurse Tycoon)</h3>
+                        <p class="text-[11px] text-white/90">บริหารวอร์ดเหมียว ดูแลคนไข้ อัปเกรดโรงพยาบาลแก้เบื่อระหว่างรอ AI เมี๊ยว~</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNurseTycoonModal()" class="p-1.5 rounded-full hover:bg-white/20 text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Game Stats Bar -->
+            <div class="grid grid-cols-3 gap-2 p-3.5 bg-[#FFF9F0] border-b border-black/5 text-center shrink-0">
+                <div class="p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
+                    <span class="text-[10px] text-[#86868B] block">💰 เงินทุนวอร์ด</span>
+                    <strong id="tycoonMoneyText" class="text-sm sm:text-base font-bold text-[#248A3D] tabular-nums">฿500</strong>
+                </div>
+                <div class="p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
+                    <span class="text-[10px] text-[#86868B] block">❤️ รักษาหายแล้ว</span>
+                    <strong id="tycoonCuredText" class="text-sm sm:text-base font-bold text-[#0071E3] tabular-nums">0 เคส</strong>
+                </div>
+                <div class="p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
+                    <span class="text-[10px] text-[#86868B] block">⭐ ชื่อเสียงวอร์ด</span>
+                    <strong id="tycoonRepText" class="text-sm sm:text-base font-bold text-[#FF9500] tabular-nums">Lv.1 คลินิกเหมียว</strong>
+                </div>
+            </div>
+
+            <!-- Game Play Area -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#F5F5F7]/40">
+                <!-- Ward Beds Grid -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F]">🛏️ เตียงผู้ป่วยในวอร์ด (แตะที่คนไข้เพื่อดูแล & จ่ายยา!)</h4>
+                        <span id="tycoonAutoRateText" class="text-[11px] font-medium text-[#248A3D]">+฿0 / วินาที</span>
+                    </div>
+                    <div id="tycoonBedsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Upgrades Shop -->
+                <div class="pt-2 border-t border-black/5">
+                    <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F] mb-2.5">🛠️ ร้านอัปเกรดอุปกรณ์ & ทีมพยาบาลเหมียว</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" id="upgBedBtn" onclick="buyTycoonUpgrade('bed')" class="p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
+                            <div>
+                                <p class="text-xs font-bold text-[#1D1D1F]">🛏️ ขยายเตียงผู้ป่วย (+1 เตียง)</p>
+                                <p id="upgBedDesc" class="text-[10px] text-[#86868B]">ปัจจุบันมี 2 / 6 เตียง</p>
+                            </div>
+                            <span id="upgBedCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3]">฿400</span>
+                        </button>
+
+                        <button type="button" id="upgMedBtn" onclick="buyTycoonUpgrade('med')" class="p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
+                            <div>
+                                <p class="text-xs font-bold text-[#1D1D1F]">💉 อัปเกรดชุดตรวจ & ยา (รักษาไวขึ้น)</p>
+                                <p id="upgMedDesc" class="text-[10px] text-[#86868B]">Lv.1 • คลิกดูแลแรงขึ้น</p>
+                            </div>
+                            <span id="upgMedCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3]">฿300</span>
+                        </button>
+
+                        <button type="button" id="upgCatBtn" onclick="buyTycoonUpgrade('cat')" class="p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
+                            <div>
+                                <p class="text-xs font-bold text-[#1D1D1F]">🐱 จ้างผู้ช่วยพยาบาลเหมียว (ดูแลออโต้)</p>
+                                <p id="upgCatDesc" class="text-[10px] text-[#86868B]">0 ตัว • ช่วยดูแลคนไข้อัตโนมัติ</p>
+                            </div>
+                            <span id="upgCatCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3]">฿600</span>
+                        </button>
+
+                        <button type="button" id="upgVipBtn" onclick="buyTycoonUpgrade('vip')" class="p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
+                            <div>
+                                <p class="text-xs font-bold text-[#1D1D1F]">✨ ปรับปรุงห้องพิเศษ VIP (ค่ารักษา x1.5)</p>
+                                <p id="upgVipDesc" class="text-[10px] text-[#86868B]">Lv.1 • เพิ่มรายได้ต่อเคส</p>
+                            </div>
+                            <span id="upgVipCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3]">฿800</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Custom API Key & Google Drive Client ID Modal -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1313,205 +1401,6 @@
             document.getElementById("messageBanner").classList.add("hidden");
         };
 
-        // Sync inputs with saved localStorage values
-        const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
-        if (savedKeysStr) {
-            document.getElementById("customApiKeyInput").value = savedKeysStr;
-        }
-        if (appState.googleClientId) {
-            document.getElementById("googleClientIdInput").value = appState.googleClientId;
-        }
-
-        // ============================================================================
-        // User Authentication & Patient Case Log System
-        // ============================================================================
-        function updateUserUI() {
-            const label = document.getElementById("userAuthLabel");
-            const subtitle = document.getElementById("historyUserSubtitle");
-            if (appState.currentUser && appState.currentUser.name) {
-                label.textContent = `👤 ${appState.currentUser.name}`;
-                subtitle.textContent = `ผู้บันทึก: ${appState.currentUser.name}${appState.currentUser.ward ? ` (${appState.currentUser.ward})` : ""}`;
-                document.getElementById("logoutUserBtn").classList.remove("hidden");
-            } else {
-                label.textContent = "👤 เข้าสู่ระบบ";
-                subtitle.textContent = "บันทึกประวัติในเครื่อง (เข้าสู่ระบบเพื่อระบุชื่อผู้บันทึก)";
-                document.getElementById("logoutUserBtn").classList.add("hidden");
-            }
-            document.getElementById("savedCasesCountBadge").textContent = appState.caseLogs.length;
-            refreshReferenceCaseDropdown();
-        }
-
-        function refreshReferenceCaseDropdown() {
-            const sel = document.getElementById("referenceCaseSelect");
-            sel.innerHTML = `<option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>` +
-                appState.caseLogs.map(log => `<option value="${log.id}">[${log.planType}] ${log.patientName} (${log.dateStr})</option>`).join("");
-        }
-
-        const authModal = document.getElementById("authModal");
-        document.getElementById("userAuthBtn").addEventListener("click", () => {
-            if (appState.currentUser) {
-                document.getElementById("authUserNameInput").value = appState.currentUser.name || "";
-                document.getElementById("authWardInput").value = appState.currentUser.ward || "";
-            }
-            authModal.classList.remove("hidden");
-        });
-        document.getElementById("closeAuthModalBtn").addEventListener("click", () => authModal.classList.add("hidden"));
-
-        document.getElementById("saveUserAuthBtn").addEventListener("click", () => {
-            const name = document.getElementById("authUserNameInput").value.trim();
-            const ward = document.getElementById("authWardInput").value.trim();
-            if (!name) {
-                showMessage("กรุณากรอกชื่อผู้ใช้งานก่อนเข้าสู่ระบบครับ", "error");
-                return;
-            }
-            appState.currentUser = { name, ward, loginAt: new Date().toISOString() };
-            localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-            authModal.classList.add("hidden");
-            updateUserUI();
-            showMessage(`ยินดีต้อนรับคุณ ${name}! ระบบพร้อมบันทึกประวัติเคสและฐานข้อมูลแล้ว`, "success");
-        });
-
-        document.getElementById("logoutUserBtn").addEventListener("click", () => {
-            appState.currentUser = null;
-            localStorage.removeItem("lp_current_user");
-            authModal.classList.add("hidden");
-            updateUserUI();
-            showMessage("ออกจากระบบเรียบร้อยแล้ว", "info");
-        });
-
-        const historyModal = document.getElementById("historyModal");
-        document.getElementById("openHistoryBtn").addEventListener("click", () => {
-            renderCaseHistoryModal();
-            historyModal.classList.remove("hidden");
-        });
-        document.getElementById("closeHistoryModalBtn").addEventListener("click", () => historyModal.classList.add("hidden"));
-
-        function saveCaseToHistoryLog(meta, filledList) {
-            const now = new Date();
-            const dateStr = now.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric" });
-            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
-
-            const entry = {
-                id: `case_${Date.now()}`,
-                dateStr,
-                timeStr,
-                author: appState.currentUser?.name || "ผู้ใช้งานทั่วไป",
-                ward: appState.currentUser?.ward || "",
-                planType: appState.selectedPlanType,
-                templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
-                patientName: meta?.patient_name || "ไม่ระบุชื่อผู้ป่วย",
-                symptoms: meta?.symptoms || "ไม่มีข้อมูลอาการระบุชัดเจน",
-                treatment: meta?.treatment || "ไม่มีข้อมูลการรักษาระบุชัดเจน",
-                dailyAction: meta?.daily_action || `จัดทำรายงาน ${appState.selectedPlanType} (${filledList.length} หัวข้อ)`,
-                structuredFacts: meta?.structured_facts || [],
-                filledSummary: filledList.slice(0, 60).map(f => ({ label: f.label, text: f.filled_text, source: f.source }))
-            };
-
-            appState.caseLogs.unshift(entry);
-            if (appState.caseLogs.length > 50) appState.caseLogs.pop();
-            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-            updateUserUI();
-            return entry;
-        }
-
-        function deleteCaseLog(id) {
-            appState.caseLogs = appState.caseLogs.filter(c => c.id !== id);
-            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-            updateUserUI();
-            renderCaseHistoryModal();
-        }
-
-        function useCaseAsReference(id) {
-            document.getElementById("referenceCaseSelect").value = id;
-            historyModal.classList.add("hidden");
-            showMessage("เลือกฐานข้อมูลเคสนี้เรียบร้อยแล้ว! ระบบจะนำข้อมูลอาการและการรักษามาช่วยเติมในรายงานถัดไป", "success");
-        }
-
-        function renderCaseHistoryModal() {
-            const container = document.getElementById("historyListContainer");
-            if (appState.caseLogs.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-sm text-[#86868B]">ยังไม่มีประวัติการทำเคสที่บันทึกไว้ เมื่อประมวลผลเสร็จระบบจะบันทึกให้อัตโนมัติครับ</div>`;
-                return;
-            }
-            container.innerHTML = appState.caseLogs.map(log => `
-                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${log.planType === 'Short Plan' ? 'bg-[#FFF4E5] text-[#B25E00]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${log.planType}</span>
-                                <h4 class="font-bold text-sm sm:text-base text-[#1D1D1F]">👤 ${log.patientName}</h4>
-                            </div>
-                            <p class="text-[11px] text-[#86868B] mt-1">📅 วันที่ ${log.dateStr} เวลา ${log.timeStr} น. • บันทึกโดย: ${log.author}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="useCaseAsReference('${log.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] hover:bg-[#D1F2DD] transition">
-                                🧠 ใช้เป็นฐานข้อมูล
-                            </button>
-                            <button type="button" onclick="deleteCaseLog('${log.id}')" class="p-1.5 rounded-full text-[#86868B] hover:text-[#D70015] hover:bg-[#FFEBEB] transition" title="ลบบันทึกนี้">
-                                🗑️
-                            </button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-[#F5F5F7]/70 p-3 rounded-xl">
-                        <div><span class="text-[#86868B] block">อาการสำคัญ:</span><strong class="text-[#1D1D1F]">${log.symptoms}</strong></div>
-                        <div><span class="text-[#86868B] block">การรักษา/ยา:</span><strong class="text-[#1D1D1F]">${log.treatment}</strong></div>
-                        <div><span class="text-[#86868B] block">สิ่งที่ทำวันนี้:</span><strong class="text-[#1D1D1F]">${log.dailyAction}</strong></div>
-                    </div>
-                    <details class="citation-box text-xs">
-                        <summary class="cursor-pointer text-[#0071E3] font-medium hover:underline inline-flex items-center gap-1">
-                            <span>📂 ดูรายละเอียดหัวข้อที่วิเคราะห์แยกไว้ (${log.structuredFacts?.length || log.filledSummary?.length || 0} รายการ)</span>
-                        </summary>
-                        <div class="mt-2 p-3 rounded-xl bg-[#F5F5F7] space-y-1.5 max-h-40 overflow-y-auto text-[11px]">
-                            ${(log.structuredFacts && log.structuredFacts.length > 0
-                                ? log.structuredFacts.map(f => `<div><strong>• ${f.topic}:</strong> ${f.detail} <span class="text-[#86868B]">(${f.source || 'จากเอกสารเคส'})</span></div>`).join("")
-                                : log.filledSummary.map(f => `<div><strong>• ${f.label}:</strong> ${f.text}</div>`).join("")
-                            )}
-                        </div>
-                    </details>
-                </div>
-            `).join("");
-        }
-
-        updateUserUI();
-
-        function toggleNurseChat(forceState) {
-            const win = document.getElementById("nurseChatWindow");
-            const isHidden = win.classList.contains("hidden");
-            const shouldOpen = typeof forceState === "boolean" ? forceState : isHidden;
-            if (shouldOpen) {
-                win.classList.remove("hidden");
-                setTimeout(() => document.getElementById("chatInput").focus(), 200);
-            } else {
-                win.classList.add("hidden");
-            }
-        }
-
-        // ============================================================================
-        // UI Helpers: Banners, Modals, Model Switcher & Progress
-        // ============================================================================
-        function showMessage(text, type = "info") {
-            const banner = document.getElementById("messageBanner");
-            const icon = document.getElementById("messageIcon");
-            const msgText = document.getElementById("messageText");
-
-            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "bg-[#E8F8EE]", "text-[#248A3D]", "bg-[#E8F2FF]", "text-[#0071E3]");
-            if (type === "error") {
-                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
-                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
-            } else if (type === "success") {
-                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
-                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
-            } else {
-                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
-                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
-            }
-            msgText.textContent = text;
-        }
-
-        function hideMessage() {
-            document.getElementById("messageBanner").classList.add("hidden");
-        }
-
         const settingsModal = document.getElementById("settingsModal");
         document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("hidden"));
         document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
@@ -1584,8 +1473,13 @@
                                 headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
                             }).then(r => r.json()).then(profile => {
                                 if (profile && (profile.name || profile.email)) {
-                                    appState.currentUser = { name: profile.name || profile.email, ward: "Google Account", loginAt: new Date().toISOString() };
+                                    appState.currentUser = {
+                                        username: profile.email || profile.name,
+                                        displayName: profile.name || profile.email,
+                                        ward: "Google Account"
+                                    };
                                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                                    if (cloudReady) subscribeToUserCases(appState.currentUser.username);
                                     updateUserUI();
                                 }
                             }).catch(() => {});
@@ -2527,9 +2421,6 @@ ${JSON.stringify(batch)}`;
         function copyTextToClipboard(btn) {
             const text = btn.getAttribute("data-copy");
             const textarea = document.createElement("textarea");
-        window.copyTextToClipboard = function(btn) {
-            const text = btn.getAttribute("data-copy");
-            const textarea = document.createElement("textarea");
             textarea.value = text;
             document.body.appendChild(textarea);
             textarea.select();
@@ -2538,7 +2429,8 @@ ${JSON.stringify(batch)}`;
             const orig = btn.textContent;
             btn.textContent = "✓ คัดลอกแล้ว";
             setTimeout(() => btn.textContent = orig, 1500);
-        };
+        }
+        window.copyTextToClipboard = copyTextToClipboard;
 
         // ============================================================================
         // Preview Table & Dual Download Handlers
@@ -2616,6 +2508,186 @@ ${JSON.stringify(batch)}`;
             const baseName = (appState.templateFile?.name || "LongPlan").replace(/\.[^/.]+$/, "");
             triggerBlobDownload(appState.matchedAnswersBlob, `สรุปคำตอบที่แมทช์_${baseName}.docx`);
         });
+
+        // ============================================================================
+        // Mini-Game: Nurse Tycoon (เกมพยาบาลไทคูนแก้เบื่อ)
+        // ============================================================================
+        const tycoonState = JSON.parse(localStorage.getItem("lp_nurse_tycoon") || "null") || {
+            money: 500,
+            cured: 0,
+            bedsCount: 2,
+            medLevel: 1,
+            catNurses: 0,
+            vipLevel: 1,
+            beds: []
+        };
+
+        const PATIENT_CASES_POOL = [
+            { emoji: "🤒", name: "น้องต้นกล้า", symptom: "ไข้สูง 39.2°C • เช็ดตัวลดไข้", baseReward: 180 },
+            { emoji: "🤧", name: "คุณยายสมศรี", symptom: "ไอมีเสมหะ • พ่นยาขยายหลอดลม", baseReward: 220 },
+            { emoji: "🤕", name: "พี่บอส", symptom: "ทำแผลเย็บ • ล้างแผลปลอดเชื้อ", baseReward: 250 },
+            { emoji: "🤢", name: "น้องมะลิ", symptom: "ท้องเสียอ่อนเพลีย • ให้สารน้ำ IV", baseReward: 280 },
+            { emoji: "😷", name: "ลุงสมชาย", symptom: "ความดันสูง • วัด V/S & ให้ยาลดความดัน", baseReward: 320 },
+            { emoji: "🧒", name: "น้องข้าวหอม", symptom: "หอบเหนื่อย • ให้ออกซิเจน & ประเมิน SpO2", baseReward: 360 }
+        ];
+
+        let tycoonTimer = null;
+
+        function ensureTycoonBeds() {
+            while (tycoonState.beds.length < tycoonState.bedsCount) {
+                const sample = PATIENT_CASES_POOL[Math.floor(Math.random() * PATIENT_CASES_POOL.length)];
+                tycoonState.beds.push({
+                    ...sample,
+                    hp: 0,
+                    maxHp: 100
+                });
+            }
+        }
+
+        function saveTycoonState() {
+            localStorage.setItem("lp_nurse_tycoon", JSON.stringify(tycoonState));
+        }
+
+        window.openNurseTycoonModal = function() {
+            ensureTycoonBeds();
+            renderNurseTycoon();
+            document.getElementById("tycoonModal").classList.remove("hidden");
+            if (!tycoonTimer) {
+                tycoonTimer = setInterval(() => {
+                    if (document.getElementById("tycoonModal").classList.contains("hidden")) return;
+                    if (tycoonState.catNurses > 0) {
+                        const autoHeal = tycoonState.catNurses * (12 + tycoonState.medLevel * 4);
+                        tycoonState.beds.forEach((bed, idx) => {
+                            if (bed) advanceBedHealing(idx, autoHeal, false);
+                        });
+                        renderNurseTycoon();
+                    }
+                }, 1000);
+            }
+        };
+
+        window.closeNurseTycoonModal = function() {
+            document.getElementById("tycoonModal").classList.add("hidden");
+            saveTycoonState();
+        };
+
+        function advanceBedHealing(idx, amount, shouldRender = true) {
+            const bed = tycoonState.beds[idx];
+            if (!bed) return;
+            bed.hp += amount;
+            if (bed.hp >= bed.maxHp) {
+                const reward = Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5));
+                tycoonState.money += reward;
+                tycoonState.cured += 1;
+                const nextSample = PATIENT_CASES_POOL[Math.floor(Math.random() * PATIENT_CASES_POOL.length)];
+                tycoonState.beds[idx] = { ...nextSample, hp: 0, maxHp: 100 };
+                saveTycoonState();
+            }
+            if (shouldRender) renderNurseTycoon();
+        }
+
+        window.treatTycoonBed = function(idx) {
+            const healPower = 25 + (tycoonState.medLevel - 1) * 15;
+            advanceBedHealing(idx, healPower, true);
+        };
+
+        window.buyTycoonUpgrade = function(type) {
+            if (type === "bed") {
+                if (tycoonState.bedsCount >= 6) return;
+                const cost = tycoonState.bedsCount * 200;
+                if (tycoonState.money < cost) return;
+                tycoonState.money -= cost;
+                tycoonState.bedsCount += 1;
+                ensureTycoonBeds();
+            } else if (type === "med") {
+                const cost = tycoonState.medLevel * 300;
+                if (tycoonState.money < cost) return;
+                tycoonState.money -= cost;
+                tycoonState.medLevel += 1;
+            } else if (type === "cat") {
+                const cost = (tycoonState.catNurses + 1) * 600;
+                if (tycoonState.money < cost) return;
+                tycoonState.money -= cost;
+                tycoonState.catNurses += 1;
+            } else if (type === "vip") {
+                const cost = tycoonState.vipLevel * 800;
+                if (tycoonState.money < cost) return;
+                tycoonState.money -= cost;
+                tycoonState.vipLevel += 1;
+            }
+            saveTycoonState();
+            renderNurseTycoon();
+        };
+
+        function renderNurseTycoon() {
+            document.getElementById("tycoonMoneyText").textContent = `฿${tycoonState.money.toLocaleString()}`;
+            document.getElementById("tycoonCuredText").textContent = `${tycoonState.cured} เคส`;
+
+            let rankTitle = "Lv.1 คลินิกเหมียว";
+            if (tycoonState.cured >= 50) rankTitle = "Lv.4 ศูนย์แพทย์ชั้นนำ";
+            else if (tycoonState.cured >= 25) rankTitle = "Lv.3 รพ.เฉพาะทาง";
+            else if (tycoonState.cured >= 10) rankTitle = "Lv.2 วอร์ดมาตรฐาน";
+            document.getElementById("tycoonRepText").textContent = rankTitle;
+
+            const autoRate = tycoonState.catNurses > 0 ? `ผู้ช่วยเหมียว ${tycoonState.catNurses} ตัว ทำงานออโต้` : "จ้างเหมียวเพื่อดูแลออโต้";
+            document.getElementById("tycoonAutoRateText").textContent = autoRate;
+
+            const grid = document.getElementById("tycoonBedsGrid");
+            grid.innerHTML = tycoonState.beds.map((bed, idx) => {
+                const pct = Math.min(100, Math.round((bed.hp / bed.maxHp) * 100));
+                const reward = Math.round(bed.baseReward * (1 + (tycoonState.vipLevel - 1) * 0.5));
+                return `
+                    <button type="button" onclick="treatTycoonBed(${idx})" class="p-3.5 rounded-2xl bg-white hover:bg-[#FFF9F0] active:scale-[0.98] border border-black/10 text-left space-y-2 transition shadow-2xs">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">${bed.emoji}</span>
+                                <div>
+                                    <p class="text-xs font-bold text-[#1D1D1F]">เตียง ${idx + 1}: ${bed.name}</p>
+                                    <p class="text-[11px] text-[#86868B]">${bed.symptom}</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">+฿${reward}</span>
+                        </div>
+                        <div class="w-full h-2 bg-[#E5E5EA] rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-[#34C759] to-[#30B0C7] transition-all duration-200" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-medium">
+                            <span class="text-[#0071E3]">👆 แตะเพื่อดูแล & จ่ายยา</span>
+                            <span class="text-[#1D1D1F] tabular-nums">${pct}%</span>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            // Update upgrade buttons
+            const bedCost = tycoonState.bedsCount * 200;
+            const upgBedBtn = document.getElementById("upgBedBtn");
+            document.getElementById("upgBedDesc").textContent = `ปัจจุบันมี ${tycoonState.bedsCount} / 6 เตียง`;
+            document.getElementById("upgBedCost").textContent = tycoonState.bedsCount >= 6 ? "เต็มแล้ว" : `฿${bedCost}`;
+            upgBedBtn.disabled = tycoonState.bedsCount >= 6 || tycoonState.money < bedCost;
+            upgBedBtn.classList.toggle("opacity-50", upgBedBtn.disabled);
+
+            const medCost = tycoonState.medLevel * 300;
+            const upgMedBtn = document.getElementById("upgMedBtn");
+            document.getElementById("upgMedDesc").textContent = `Lv.${tycoonState.medLevel} • แรงดูแล +${25 + (tycoonState.medLevel - 1) * 15}%`;
+            document.getElementById("upgMedCost").textContent = `฿${medCost}`;
+            upgMedBtn.disabled = tycoonState.money < medCost;
+            upgMedBtn.classList.toggle("opacity-50", upgMedBtn.disabled);
+
+            const catCost = (tycoonState.catNurses + 1) * 600;
+            const upgCatBtn = document.getElementById("upgCatBtn");
+            document.getElementById("upgCatDesc").textContent = `${tycoonState.catNurses} ตัว • ช่วยดูแลคนไข้อัตโนมัติ`;
+            document.getElementById("upgCatCost").textContent = `฿${catCost}`;
+            upgCatBtn.disabled = tycoonState.money < catCost;
+            upgCatBtn.classList.toggle("opacity-50", upgCatBtn.disabled);
+
+            const vipCost = tycoonState.vipLevel * 800;
+            const upgVipBtn = document.getElementById("upgVipBtn");
+            document.getElementById("upgVipDesc").textContent = `Lv.${tycoonState.vipLevel} • ค่ารักษา x${(1 + (tycoonState.vipLevel - 1) * 0.5).toFixed(1)}`;
+            document.getElementById("upgVipCost").textContent = `฿${vipCost}`;
+            upgVipBtn.disabled = tycoonState.money < vipCost;
+            upgVipBtn.classList.toggle("opacity-50", upgVipBtn.disabled);
+        }
     </script>
 </body>
 </html>
