@@ -160,6 +160,14 @@
         .animate-pulse-subtle {
             animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
+
+        /* Collapsible Citation Details */
+        details.citation-box > summary {
+            list-style: none;
+        }
+        details.citation-box > summary::-webkit-details-marker {
+            display: none;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -175,13 +183,15 @@
                 <span class="font-semibold text-[17px] tracking-tight text-[#1D1D1F]">Long Plan Studio</span>
             </div>
             <div class="flex items-center gap-2">
+                <button type="button" id="openHistoryBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition border border-black/5">
+                    <span>🗂️ บันทึกเคส (<span id="savedCasesCountBadge">0</span>)</span>
+                </button>
                 <button type="button" onclick="toggleNurseChat(true)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-2xs">
                     <span>🐱 ถามน้องเนิส</span>
                 </button>
-                <span id="cloudStatusBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#0071E3]"></span>
-                    Drive Cloud Ready
-                </span>
+                <button type="button" id="userAuthBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
+                    <span id="userAuthLabel">👤 เข้าสู่ระบบ</span>
+                </button>
                 <button id="openSettingsBtn" class="p-2 rounded-full hover:bg-black/5 text-[#1D1D1F] transition" title="ตั้งค่า API Key & Google Drive Client ID">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -367,6 +377,19 @@
             <!-- File Previews Grid -->
             <div id="previewGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1"></div>
 
+            <!-- Use Saved Short Plan Knowledge Base Selector -->
+            <div class="p-4 rounded-2xl bg-[#F5F5F7] border border-black/5 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs sm:text-sm font-semibold text-[#1D1D1F]">🧠 ดึงฐานข้อมูลจากเคสที่เคยบันทึกไว้ (Short Plan / เคสเดิม)</span>
+                        <p class="text-[11px] text-[#86868B]">นำข้อมูลอาการ การรักษา และผลวิเคราะห์จาก Short Plan มาช่วยเติม Long Plan ให้สมบูรณ์ยิ่งขึ้น</p>
+                    </div>
+                    <select id="referenceCaseSelect" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:max-w-[240px]">
+                        <option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>
+                    </select>
+                </div>
+            </div>
+
             <!-- Handwriting Enhancement Toggle -->
             <div class="flex items-center justify-between p-4 rounded-2xl bg-[#F5F5F7]/80 border border-black/5">
                 <div class="pr-4">
@@ -390,60 +413,118 @@
                     <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">3</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ประมวลผลด้วย Gemini AI</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">วิเคราะห์ข้อมูล แกะลายมือ และไฮไลท์จุดตรวจสอบสีแดง</p>
+                        <p class="text-xs sm:text-sm text-[#86868B]">วิเคราะห์ข้อมูล แกะลายมือ พร้อมระบุแหล่งอ้างอิงและไฮไลท์สีแดง</p>
                     </div>
                 </div>
 
-                <!-- Apple Segmented Control for Model -->
-                <div class="inline-flex p-1 rounded-full bg-[#F5F5F7] border border-black/5 self-start sm:self-auto">
-                    <button type="button" data-model="gemini-3-flash-preview" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
-                        ⚡ Flash (รวดเร็ว)
-                    </button>
-                    <button type="button" data-model="gemini-2.5-pro" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                        🧠 Pro (ละเอียดสูง)
-                    </button>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <!-- Plan Type Selector (Short Plan vs Long Plan) -->
+                    <div class="inline-flex p-1 rounded-full bg-[#F5F5F7] border border-black/5">
+                        <button type="button" data-plantype="Short Plan" class="plantype-pill px-3 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
+                            📝 Short Plan
+                        </button>
+                        <button type="button" data-plantype="Long Plan" class="plantype-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
+                            📑 Long Plan
+                        </button>
+                    </div>
+
+                    <!-- Apple Segmented Control for Model -->
+                    <div class="inline-flex p-1 rounded-full bg-[#F5F5F7] border border-black/5">
+                        <button type="button" data-model="gemini-3-flash-preview" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
+                            ⚡ Flash
+                        </button>
+                        <button type="button" data-model="gemini-2.5-pro" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
+                            🧠 Pro
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <!-- Main Action Button -->
-            <div class="pt-1">
-                <button type="button" id="startProcessBtn" class="apple-btn-primary w-full py-4 px-6 text-base sm:text-[17px] flex items-center justify-center gap-2.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                    <span>เริ่มวิเคราะห์และกรอกข้อมูลลงไฟล์ Word</span>
-                </button>
-            </div>
+            <button type="button" id="startProcessBtn" class="apple-btn-primary w-full py-4 px-6 text-base sm:text-lg flex items-center justify-center gap-2.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span>เริ่มวิเคราะห์และกรอกข้อมูลลงแบบฟอร์ม</span>
+            </button>
 
-            <!-- Real-time Progress Container -->
+            <!-- Real-time Progress Bar & Live Log -->
             <div id="progressSection" class="hidden space-y-3 pt-2">
-                <div class="flex items-center justify-between text-xs sm:text-sm">
-                    <span id="progressStatusText" class="font-medium text-[#1D1D1F] animate-pulse-subtle">กำลังเตรียมข้อมูล...</span>
-                    <span id="progressPercentText" class="font-bold text-[#0071E3] tabular-nums">0%</span>
+                <div class="flex items-center justify-between text-xs sm:text-sm font-medium">
+                    <span id="progressStatusText" class="text-[#1D1D1F] animate-pulse-subtle">กำลังเตรียมข้อมูล...</span>
+                    <span id="progressPercentText" class="text-[#0071E3] font-bold tabular-nums">0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-[#E5E5EA] rounded-full overflow-hidden">
                     <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#0071E3] to-[#30B0C7] rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
                 </div>
-                <div id="logContainer" class="p-3.5 rounded-2xl bg-[#F5F5F7] text-xs text-[#86868B] space-y-1.5 max-h-36 overflow-y-auto font-mono"></div>
+                <div id="logContainer" class="p-3.5 rounded-2xl bg-[#1D1D1F] text-[#F5F5F7] font-mono text-[11px] sm:text-xs max-h-36 overflow-y-auto space-y-1"></div>
             </div>
         </section>
 
-        <!-- Step 4: Results & Download Section -->
+        <!-- Step 4: Results & Dual Download Section -->
         <section id="resultSection" class="hidden apple-card p-6 sm:p-8 space-y-6 border-2 border-[#0071E3]/20">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/5 pb-5">
-                <div class="space-y-1">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F8EE] text-[#248A3D] text-xs font-semibold">
-                        ✓ เสร็จสมบูรณ์ 100%
+            <div class="space-y-4 border-b border-black/5 pb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F8EE] text-[#248A3D] text-xs font-semibold">
+                            ✓ เสร็จสมบูรณ์ 100% และบันทึกลงคลังเคสแล้ว
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#1D1D1F]">ดาวน์โหลดไฟล์ผลลัพธ์ (แยก 2 รูปแบบ)</h2>
+                        <p class="text-xs sm:text-sm text-[#86868B]">ตรวจสอบจุดที่ไฮไลท์สีแดงและกดดูแหล่งอ้างอิงแบบย่อได้ในตารางด้านล่าง</p>
                     </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-[#1D1D1F]">รายงาน Long Plan พร้อมดาวน์โหลด</h2>
-                    <p class="text-xs sm:text-sm text-[#86868B]">ตรวจสอบจุดที่ไฮไลท์สีแดงก่อนนำไปใช้งานจริง</p>
                 </div>
-                <button type="button" id="downloadDocxBtn" class="apple-btn-primary px-6 py-3.5 text-sm sm:text-base flex items-center justify-center gap-2 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    <span>ดาวน์โหลดไฟล์ Word (.docx)</span>
-                </button>
+
+                <!-- Two Distinct Download Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                    <button type="button" id="downloadFilledFormBtn" class="p-4 rounded-2xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-left transition shadow-md flex items-start gap-3.5 group">
+                        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm sm:text-base font-bold leading-snug">1. ดาวน์โหลดแบบฟอร์มที่กรอกแล้ว</p>
+                            <p class="text-[11px] text-white/85 mt-0.5 leading-relaxed">นำคำตอบเติมลงในแบบฟอร์มรายงานต้นฉบับโดยตรง (คงรูปแบบเดิม + ไฮไลท์สีแดง)</p>
+                        </div>
+                    </button>
+
+                    <button type="button" id="downloadMatchedAnswersBtn" class="p-4 rounded-2xl bg-[#1D1D1F] hover:bg-black text-white text-left transition shadow-md flex items-start gap-3.5 group">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm sm:text-base font-bold leading-snug">2. ดาวน์โหลดไฟล์สรุปคำตอบที่แมทช์แล้ว</p>
+                            <p class="text-[11px] text-white/80 mt-0.5 leading-relaxed">ตารางจับคู่หัวข้อในฟอร์ม + คำตอบ + แหล่งอ้างอิงที่มาของข้อมูลทุกจุด (.docx)</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Extracted Patient Case Summary Card (Auto-saved to Log) -->
+            <div id="patientSummaryCard" class="p-4 sm:p-5 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0071E3] text-white" id="summaryPlanBadge">Long Plan</span>
+                        <h3 class="text-sm sm:text-base font-bold text-[#1D1D1F]" id="summaryPatientName">ข้อมูลสรุปเคสผู้ป่วย</h3>
+                    </div>
+                    <span class="text-[11px] text-[#86868B]" id="summaryTimestamp">บันทึกเมื่อ: -</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-white border border-black/5">
+                        <p class="text-[#86868B] font-medium mb-1">🩺 อาการสำคัญ / การวินิจฉัย</p>
+                        <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summarySymptoms">-</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-black/5">
+                        <p class="text-[#86868B] font-medium mb-1">💊 การรักษาและยาที่ได้รับ</p>
+                        <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summaryTreatment">-</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-black/5">
+                        <p class="text-[#86868B] font-medium mb-1">📋 สิ่งที่ดำเนินการวันนี้</p>
+                        <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summaryDailyAction">-</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Google Drive Saved Link Banner -->
@@ -482,12 +563,12 @@
                     </div>
                 </div>
                 <div class="border border-black/10 rounded-2xl overflow-hidden bg-white">
-                    <div class="max-h-80 overflow-y-auto">
+                    <div class="max-h-96 overflow-y-auto">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead class="bg-[#F5F5F7] text-[#86868B] sticky top-0 border-b border-black/5">
+                            <thead class="bg-[#F5F5F7] text-[#86868B] sticky top-0 border-b border-black/5 z-10">
                                 <tr>
                                     <th class="py-2.5 px-4 font-medium w-1/3">หัวข้อ / บริบทช่องว่าง</th>
-                                    <th class="py-2.5 px-4 font-medium">ข้อความที่ AI กรอกให้</th>
+                                    <th class="py-2.5 px-4 font-medium">คำตอบ & แหล่งอ้างอิง (คลิกดูที่มาได้)</th>
                                     <th class="py-2.5 px-4 font-medium w-24 text-center">สถานะ</th>
                                 </tr>
                             </thead>
@@ -667,6 +748,51 @@
         </div>
     </div>
 
+    <!-- User Login / Profile Modal -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบันทึกประวัติการทำงาน</h3>
+                <button type="button" id="closeAuthModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-xs text-[#86868B] leading-relaxed">เข้าสู่ระบบเพื่อผูกบันทึกข้อมูลคนไข้ วันที่ทำรายงาน และคลังฐานข้อมูล Short Plan / Long Plan เข้ากับชื่อบัญชีของคุณ</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👩‍⚕️ ชื่อผู้ใช้งาน / นักศึกษาพยาบาล / อีเมล</label>
+                    <input type="text" id="authUserNameInput" placeholder="เช่น นศ.พย. สุวรา หรือ email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🏥 วอร์ด / หอผู้ป่วย (ไม่บังคับ)</label>
+                    <input type="text" id="authWardInput" placeholder="เช่น กุมารเวชกรรม 2" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                </div>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" id="logoutUserBtn" class="hidden px-4 py-2 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">ออกจากระบบ</button>
+                <button type="button" id="saveUserAuthBtn" class="apple-btn-primary px-5 py-2.5 text-sm ml-auto">เข้าสู่ระบบ & บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Case History & Knowledge Base Modal -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
+            <div class="px-6 py-4 border-b border-black/5 flex items-center justify-between bg-[#F5F5F7]/60">
+                <div>
+                    <h3 class="text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย & ฐานข้อมูล Short/Long Plan</h3>
+                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">บันทึกประวัติแยกตามวันที่ ชื่อคนไข้ อาการ และการรักษาอัตโนมัติ</p>
+                </div>
+                <button type="button" id="closeHistoryModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="historyListContainer" class="flex-1 overflow-y-auto p-6 space-y-4 bg-[#F5F5F7]/30">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================================================
         // State Management
@@ -680,15 +806,20 @@
             slots: [],
             caseFiles: [],
             selectedModel: "gemini-3-flash-preview",
+            selectedPlanType: "Long Plan",
             customApiKeys: (localStorage.getItem("lp_gemini_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean),
             googleClientId: localStorage.getItem("lp_google_client_id") || "",
             googleAccessToken: null,
             selectedDriveFolderId: null,
             filledResults: [],
+            extractedCaseMeta: null,
             finalDocxBlob: null,
+            matchedAnswersBlob: null,
             isProcessing: false,
             chatHistory: [],
-            chatAttachments: []
+            chatAttachments: [],
+            currentUser: JSON.parse(localStorage.getItem("lp_current_user") || "null"),
+            caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]")
         };
 
         // Sync inputs with saved localStorage values
@@ -699,6 +830,158 @@
         if (appState.googleClientId) {
             document.getElementById("googleClientIdInput").value = appState.googleClientId;
         }
+
+        // ============================================================================
+        // User Authentication & Patient Case Log System
+        // ============================================================================
+        function updateUserUI() {
+            const label = document.getElementById("userAuthLabel");
+            const subtitle = document.getElementById("historyUserSubtitle");
+            if (appState.currentUser && appState.currentUser.name) {
+                label.textContent = `👤 ${appState.currentUser.name}`;
+                subtitle.textContent = `ผู้บันทึก: ${appState.currentUser.name}${appState.currentUser.ward ? ` (${appState.currentUser.ward})` : ""}`;
+                document.getElementById("logoutUserBtn").classList.remove("hidden");
+            } else {
+                label.textContent = "👤 เข้าสู่ระบบ";
+                subtitle.textContent = "บันทึกประวัติในเครื่อง (เข้าสู่ระบบเพื่อระบุชื่อผู้บันทึก)";
+                document.getElementById("logoutUserBtn").classList.add("hidden");
+            }
+            document.getElementById("savedCasesCountBadge").textContent = appState.caseLogs.length;
+            refreshReferenceCaseDropdown();
+        }
+
+        function refreshReferenceCaseDropdown() {
+            const sel = document.getElementById("referenceCaseSelect");
+            sel.innerHTML = `<option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>` +
+                appState.caseLogs.map(log => `<option value="${log.id}">[${log.planType}] ${log.patientName} (${log.dateStr})</option>`).join("");
+        }
+
+        const authModal = document.getElementById("authModal");
+        document.getElementById("userAuthBtn").addEventListener("click", () => {
+            if (appState.currentUser) {
+                document.getElementById("authUserNameInput").value = appState.currentUser.name || "";
+                document.getElementById("authWardInput").value = appState.currentUser.ward || "";
+            }
+            authModal.classList.remove("hidden");
+        });
+        document.getElementById("closeAuthModalBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+
+        document.getElementById("saveUserAuthBtn").addEventListener("click", () => {
+            const name = document.getElementById("authUserNameInput").value.trim();
+            const ward = document.getElementById("authWardInput").value.trim();
+            if (!name) {
+                showMessage("กรุณากรอกชื่อผู้ใช้งานก่อนเข้าสู่ระบบครับ", "error");
+                return;
+            }
+            appState.currentUser = { name, ward, loginAt: new Date().toISOString() };
+            localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+            authModal.classList.add("hidden");
+            updateUserUI();
+            showMessage(`ยินดีต้อนรับคุณ ${name}! ระบบพร้อมบันทึกประวัติเคสและฐานข้อมูลแล้ว`, "success");
+        });
+
+        document.getElementById("logoutUserBtn").addEventListener("click", () => {
+            appState.currentUser = null;
+            localStorage.removeItem("lp_current_user");
+            authModal.classList.add("hidden");
+            updateUserUI();
+            showMessage("ออกจากระบบเรียบร้อยแล้ว", "info");
+        });
+
+        const historyModal = document.getElementById("historyModal");
+        document.getElementById("openHistoryBtn").addEventListener("click", () => {
+            renderCaseHistoryModal();
+            historyModal.classList.remove("hidden");
+        });
+        document.getElementById("closeHistoryModalBtn").addEventListener("click", () => historyModal.classList.add("hidden"));
+
+        function saveCaseToHistoryLog(meta, filledList) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric" });
+            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+
+            const entry = {
+                id: `case_${Date.now()}`,
+                dateStr,
+                timeStr,
+                author: appState.currentUser?.name || "ผู้ใช้งานทั่วไป",
+                ward: appState.currentUser?.ward || "",
+                planType: appState.selectedPlanType,
+                templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
+                patientName: meta?.patient_name || "ไม่ระบุชื่อผู้ป่วย",
+                symptoms: meta?.symptoms || "ไม่มีข้อมูลอาการระบุชัดเจน",
+                treatment: meta?.treatment || "ไม่มีข้อมูลการรักษาระบุชัดเจน",
+                dailyAction: meta?.daily_action || `จัดทำรายงาน ${appState.selectedPlanType} (${filledList.length} หัวข้อ)`,
+                structuredFacts: meta?.structured_facts || [],
+                filledSummary: filledList.slice(0, 60).map(f => ({ label: f.label, text: f.filled_text, source: f.source }))
+            };
+
+            appState.caseLogs.unshift(entry);
+            if (appState.caseLogs.length > 50) appState.caseLogs.pop();
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+            return entry;
+        }
+
+        function deleteCaseLog(id) {
+            appState.caseLogs = appState.caseLogs.filter(c => c.id !== id);
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+            renderCaseHistoryModal();
+        }
+
+        function useCaseAsReference(id) {
+            document.getElementById("referenceCaseSelect").value = id;
+            historyModal.classList.add("hidden");
+            showMessage("เลือกฐานข้อมูลเคสนี้เรียบร้อยแล้ว! ระบบจะนำข้อมูลอาการและการรักษามาช่วยเติมในรายงานถัดไป", "success");
+        }
+
+        function renderCaseHistoryModal() {
+            const container = document.getElementById("historyListContainer");
+            if (appState.caseLogs.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-sm text-[#86868B]">ยังไม่มีประวัติการทำเคสที่บันทึกไว้ เมื่อประมวลผลเสร็จระบบจะบันทึกให้อัตโนมัติครับ</div>`;
+                return;
+            }
+            container.innerHTML = appState.caseLogs.map(log => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${log.planType === 'Short Plan' ? 'bg-[#FFF4E5] text-[#B25E00]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${log.planType}</span>
+                                <h4 class="font-bold text-sm sm:text-base text-[#1D1D1F]">👤 ${log.patientName}</h4>
+                            </div>
+                            <p class="text-[11px] text-[#86868B] mt-1">📅 วันที่ ${log.dateStr} เวลา ${log.timeStr} น. • บันทึกโดย: ${log.author}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="useCaseAsReference('${log.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] hover:bg-[#D1F2DD] transition">
+                                🧠 ใช้เป็นฐานข้อมูล
+                            </button>
+                            <button type="button" onclick="deleteCaseLog('${log.id}')" class="p-1.5 rounded-full text-[#86868B] hover:text-[#D70015] hover:bg-[#FFEBEB] transition" title="ลบบันทึกนี้">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-[#F5F5F7]/70 p-3 rounded-xl">
+                        <div><span class="text-[#86868B] block">อาการสำคัญ:</span><strong class="text-[#1D1D1F]">${log.symptoms}</strong></div>
+                        <div><span class="text-[#86868B] block">การรักษา/ยา:</span><strong class="text-[#1D1D1F]">${log.treatment}</strong></div>
+                        <div><span class="text-[#86868B] block">สิ่งที่ทำวันนี้:</span><strong class="text-[#1D1D1F]">${log.dailyAction}</strong></div>
+                    </div>
+                    <details class="citation-box text-xs">
+                        <summary class="cursor-pointer text-[#0071E3] font-medium hover:underline inline-flex items-center gap-1">
+                            <span>📂 ดูรายละเอียดหัวข้อที่วิเคราะห์แยกไว้ (${log.structuredFacts?.length || log.filledSummary?.length || 0} รายการ)</span>
+                        </summary>
+                        <div class="mt-2 p-3 rounded-xl bg-[#F5F5F7] space-y-1.5 max-h-40 overflow-y-auto text-[11px]">
+                            ${(log.structuredFacts && log.structuredFacts.length > 0
+                                ? log.structuredFacts.map(f => `<div><strong>• ${f.topic}:</strong> ${f.detail} <span class="text-[#86868B]">(${f.source || 'จากเอกสารเคส'})</span></div>`).join("")
+                                : log.filledSummary.map(f => `<div><strong>• ${f.label}:</strong> ${f.text}</div>`).join("")
+                            )}
+                        </div>
+                    </details>
+                </div>
+            `).join("");
+        }
+
+        updateUserUI();
 
         function toggleNurseChat(forceState) {
             const win = document.getElementById("nurseChatWindow");
@@ -757,6 +1040,19 @@
             showMessage("บันทึกการตั้งค่าเรียบร้อยแล้วครับ", "success");
         });
 
+        // Plan Type Switcher (Short Plan vs Long Plan)
+        document.querySelectorAll(".plantype-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".plantype-pill").forEach(b => {
+                    b.classList.remove("bg-white", "text-[#1D1D1F]", "font-semibold", "shadow-xs");
+                    b.classList.add("text-[#86868B]", "font-medium");
+                });
+                btn.classList.add("bg-white", "text-[#1D1D1F]", "font-semibold", "shadow-xs");
+                btn.classList.remove("text-[#86868B]", "font-medium");
+                appState.selectedPlanType = btn.getAttribute("data-plantype");
+            });
+        });
+
         // Model Switcher
         document.querySelectorAll(".model-pill").forEach(btn => {
             btn.addEventListener("click", () => {
@@ -791,6 +1087,18 @@
                 callback: async (tokenResponse) => {
                     if (tokenResponse && tokenResponse.access_token) {
                         appState.googleAccessToken = tokenResponse.access_token;
+                        // Fetch Google Profile name automatically if user hasn't logged in yet
+                        if (!appState.currentUser) {
+                            fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                                headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                            }).then(r => r.json()).then(profile => {
+                                if (profile && (profile.name || profile.email)) {
+                                    appState.currentUser = { name: profile.name || profile.email, ward: "Google Account", loginAt: new Date().toISOString() };
+                                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                                    updateUserUI();
+                                }
+                            }).catch(() => {});
+                        }
                         document.getElementById("driveConnTag").textContent = "เชื่อมต่อ Drive แล้ว";
                         document.getElementById("driveConnTag").className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]";
                         document.getElementById("driveConnDesc").textContent = "พร้อมดึงไฟล์และเซฟผลลัพธ์กลับขึ้น Google Drive Server โดยตรง";
@@ -1303,10 +1611,12 @@
                 updateProgress(10, "กำลังเตรียมไฟล์ข้อมูลในหน่วยความจำ...", "🚀 เริ่มต้นประมวลผลแบบ Zero-Disk (ใช้ RAM & Google Cloud)");
                 const enhance = document.getElementById("enhanceToggle").checked;
                 const mediaParts = [];
+                const fileManifestNames = [];
 
                 for (let i = 0; i < appState.caseFiles.length; i++) {
                     const item = appState.caseFiles[i];
-                    const pct = 10 + Math.round(((i + 1) / appState.caseFiles.length) * 20);
+                    fileManifestNames.push(item.name);
+                    const pct = 10 + Math.round(((i + 1) / appState.caseFiles.length) * 18);
                     updateProgress(pct, `กำลังเตรียมไฟล์ (${i + 1}/${appState.caseFiles.length})...`, `📄 เตรียมไฟล์: ${item.name}`);
                     if (enhance && item.type.startsWith("image/")) {
                         mediaParts.push(await enhanceHandwritingCanvas(item.file));
@@ -1315,13 +1625,45 @@
                     }
                 }
 
+                // Check if user selected a saved Short Plan / Case log as reference knowledge base
+                const refCaseId = document.getElementById("referenceCaseSelect").value;
+                const refCaseObj = appState.caseLogs.find(c => c.id === refCaseId);
+                let refKnowledgeText = "";
+                if (refCaseObj) {
+                    refKnowledgeText = `\n\n[ฐานข้อมูลอ้างอิงจากเคสที่บันทึกไว้ก่อนหน้า (${refCaseObj.planType} - วันที่ ${refCaseObj.dateStr})]:
+- ชื่อผู้ป่วย: ${refCaseObj.patientName}
+- อาการสำคัญ/วินิจฉัย: ${refCaseObj.symptoms}
+- การรักษา/ยา: ${refCaseObj.treatment}
+- รายละเอียดที่วิเคราะห์ไว้: ${JSON.stringify(refCaseObj.structuredFacts || refCaseObj.filledSummary)}`;
+                }
+
                 const systemPrompt = `คุณคือพยาบาลวิชาชีพที่มีความเชี่ยวชาญในการอ่านลายมือแพทย์ ลายมือพยาบาล และบันทึกทางการแพทย์ภาษาไทยและอังกฤษ
-หน้าที่ของคุณคือวิเคราะห์ไฟล์ข้อมูลเคสผู้ป่วยเด็กทั้งหมดที่แนบมา แล้วกรอกข้อมูลลงในช่องว่างของรายงาน Long Plan
+หน้าที่ของคุณคือวิเคราะห์ไฟล์ข้อมูลเคสผู้ป่วยทั้งหมดที่แนบมา (${fileManifestNames.join(", ")}) แล้วกรอกข้อมูลลงในช่องว่างของรายงาน ${appState.selectedPlanType}
 กฎสำคัญ:
 1. ตั้งใจอ่านข้อความที่เป็น "ลายมือเขียน" ในทุกภาพอย่างละเอียด ใช้บริบททางการพยาบาล (V/S, ชื่อยา, ขนาดยา, ผล Lab, อาการสำคัญ) ช่วยตีความ
-2. ประเมินความมั่นใจ ("confident": true หรือ false):
+2. ต้องระบุแหล่งอ้างอิง ("source") ในทุกข้อ ว่าข้อมูลนี้ดึงมาจากไฟล์ไหน หน้าไหน หรือส่วนใดของเอกสาร (เช่น "ไฟล์ 670355.pdf หน้า 2 (Doctor's Order)" หรือ "ฐานข้อมูล Short Plan เดิม")
+3. ประเมินความมั่นใจ ("confident": true หรือ false):
    - ใส่ true เฉพาะเมื่อข้อความ/ลายมืออ่านชัดเจนและปรากฏหลักฐานในเอกสารที่แนบมา
    - ใส่ false ทันที หากลายมือหวัดจนไม่มั่นใจ, ตัวเลขไม่ชัด, ไม่มีข้อมูลในเอกสาร, หรือต้องวิเคราะห์/เขียนตามทฤษฎีขึ้นมาเอง`;
+
+                // Step A: Extract structured patient profile & daily log metadata for Knowledge Base
+                updateProgress(30, "กำลังวิเคราะห์ข้อมูลคนไข้ อาการ และการรักษาเพื่อบันทึกลงคลังเคส...", "🧠 กำลังสกัดข้อมูลคนไข้และแยกหัวข้อสำคัญ...");
+                const metaPrompt = `วิเคราะห์ไฟล์ข้อมูลเคสทั้งหมดที่แนบมา${refKnowledgeText}
+สรุปข้อมูลสำคัญเพื่อบันทึกเป็นฐานข้อมูลเคสในรูปแบบ JSON Object ที่มีคีย์ดังนี้:
+- "patient_name": ชื่อ-นามสกุลผู้ป่วย (หรือ HN/เตียง หากไม่พบชื่อเต็ม)
+- "symptoms": อาการสำคัญที่มาโรงพยาบาลและการวินิจฉัยโรค (กระชับ ชัดเจน)
+- "treatment": แนวทางการรักษาและรายการยาสำคัญที่ได้รับ
+- "daily_action": สรุปสั้นๆ ว่าวันนี้วิเคราะห์และทำรายงานเรื่องอะไร
+- "structured_facts": Array ของหัวข้อสำคัญที่แยกออกมาจากไฟล์ (เช่น สัญญาณชีพ, ประวัติเจ็บป่วย, ผล Lab, การพยาบาล) โดยแต่ละรายการมีคีย์ "topic", "detail", "source"`;
+
+                let extractedMeta = null;
+                try {
+                    const metaRaw = await callGeminiAPI([...mediaParts, { text: metaPrompt }], systemPrompt, true);
+                    extractedMeta = JSON.parse(metaRaw);
+                    appState.extractedCaseMeta = extractedMeta;
+                } catch (e) {
+                    extractedMeta = { patient_name: "ผู้ป่วยตามเอกสารแนบ", symptoms: "-", treatment: "-", daily_action: `จัดทำ ${appState.selectedPlanType}`, structured_facts: [] };
+                }
 
                 let filledList = [];
 
@@ -1331,13 +1673,13 @@
 
                     for (let b = 0; b < totalBatches; b++) {
                         const batch = appState.slots.slice(b * batchSize, (b + 1) * batchSize);
-                        const pct = 35 + Math.round((b / totalBatches) * 50);
-                        updateProgress(pct, `AI กำลังแกะลายมือและกรอกข้อมูล (ชุดที่ ${b + 1}/${totalBatches})...`, `🤖 ส่งข้อมูลชุดที่ ${b + 1}/${totalBatches} (${batch.length} ช่อง) ให้ Gemini วิเคราะห์...`);
+                        const pct = 38 + Math.round((b / totalBatches) * 47);
+                        updateProgress(pct, `AI กำลังแกะลายมือและกรอกลงแบบฟอร์มต้นฉบับ (ชุดที่ ${b + 1}/${totalBatches})...`, `🤖 ส่งข้อมูลชุดที่ ${b + 1}/${totalBatches} (${batch.length} ช่อง) ให้ Gemini วิเคราะห์...`);
 
-                        const prompt = `นำข้อมูลจากไฟล์เคสผู้ป่วยทั้งหมดไปเติมลงในช่องว่างตามรายการ JSON ด้านล่าง:
-- สำหรับ type="paragraph": คงหัวข้อเดิมไว้ แต่แทนที่จุดไข่ปลา (.... หรือ ……) ด้วยข้อมูลจริง
+                        const prompt = `นำข้อมูลจากไฟล์เคสผู้ป่วยทั้งหมด${refKnowledgeText} ไปเติมลงในช่องว่างของแบบฟอร์มต้นฉบับตามรายการ JSON ด้านล่าง:
+- สำหรับ type="paragraph": คงหัวข้อเดิมไว้ แต่แทนที่จุดไข่ปลา (.... หรือ ……) ด้วยข้อมูลจริง เพื่อให้เติมลงในแบบฟอร์มต้นฉบับได้อย่างกลมกลืน
 - สำหรับ type="table": ดูจาก context ว่าช่องนั้นถามอะไร แล้วเขียนข้อมูลลงไปแทนที่จุดไข่ปลาหรือช่องว่าง
-- ตอบกลับเป็น JSON Array ที่มีคีย์: "id" (ตัวเลขตรงกับต้นฉบับ), "label" (ชื่อหัวข้อสั้นๆ), "filled_text" (ข้อความที่กรอก), "confident" (boolean)
+- ตอบกลับเป็น JSON Array ที่มีคีย์: "id" (ตัวเลขตรงกับต้นฉบับ), "label" (ชื่อหัวข้อในแบบฟอร์ม), "filled_text" (ข้อความที่กรอกลงแบบฟอร์ม), "source" (ระบุแหล่งอ้างอิงสั้นๆ เช่น ชื่อไฟล์/หน้า/หัวข้อ), "confident" (boolean)
 
 รายการช่องว่าง:
 ${JSON.stringify(batch)}`;
@@ -1349,7 +1691,7 @@ ${JSON.stringify(batch)}`;
                         }
                     }
 
-                    updateProgress(90, "กำลังเขียนข้อมูลลงไฟล์ Word และไฮไลท์สีแดงจุดที่ไม่มั่นใจ...", "✍️ กำลังบันทึกข้อความลงในโครงสร้าง XML ของไฟล์ .docx...");
+                    updateProgress(88, "กำลังเติมคำตอบลงในแบบฟอร์มรายงานต้นฉบับโดยตรง...", "✍️ กำลังเขียนข้อมูลลงในโครงสร้างแบบฟอร์มต้นฉบับ (.docx) และสร้างไฟล์สรุปคำตอบ...");
                     applyResultsToDocxXml(appState.documentXmlDoc, appState.slots, filledList);
 
                     const serializer = new XMLSerializer();
@@ -1360,27 +1702,40 @@ ${JSON.stringify(batch)}`;
                         mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     });
                 } else {
-                    updateProgress(45, "AI กำลังอ่านแบบฟอร์มต้นฉบับและสรุปรายงาน Long Plan...", "🤖 กำลังวิเคราะห์โครงสร้างแบบฟอร์มและแกะลายมือทั้งหมด...");
+                    updateProgress(45, "AI กำลังอ่านแบบฟอร์มต้นฉบับและสรุปรายงาน...", "🤖 กำลังวิเคราะห์โครงสร้างแบบฟอร์มและแกะลายมือทั้งหมด...");
                     const allParts = [...mediaParts];
                     if (appState.templateMediaPart) allParts.push(appState.templateMediaPart);
 
-                    const prompt = `วิเคราะห์แบบฟอร์มต้นฉบับที่แนบมา แล้วดึงข้อมูลจากไฟล์เคสผู้ป่วยทั้งหมดมากรอกให้ครบทุกหัวข้อของรายงาน Long Plan
-ตอบกลับเป็น JSON Array โดยแต่ละรายการมีคีย์: "id" (ลำดับตัวเลข), "label" (ชื่อหัวข้อในแบบฟอร์ม), "filled_text" (เนื้อหาที่กรอก), "confident" (boolean: true หากมีหลักฐานชัดเจน, false หากไม่มั่นใจหรือวิเคราะห์ตามทฤษฎี)`;
+                    const prompt = `วิเคราะห์แบบฟอร์มต้นฉบับที่แนบมา แล้วดึงข้อมูลจากไฟล์เคสผู้ป่วยทั้งหมด${refKnowledgeText} มากรอกให้ครบทุกหัวข้อของรายงาน ${appState.selectedPlanType}
+ตอบกลับเป็น JSON Array โดยแต่ละรายการมีคีย์: "id" (ลำดับตัวเลข), "label" (ชื่อหัวข้อในแบบฟอร์ม), "filled_text" (เนื้อหาที่กรอก), "source" (ระบุแหล่งอ้างอิงที่มาของข้อมูล), "confident" (boolean: true หากมีหลักฐานชัดเจน, false หากไม่มั่นใจหรือวิเคราะห์ตามทฤษฎี)`;
 
                     const rawJson = await callGeminiAPI([...allParts, { text: prompt }], systemPrompt, true);
                     filledList = JSON.parse(rawJson);
 
-                    updateProgress(90, "กำลังสร้างไฟล์ Word (.docx) ฉบับสมบูรณ์...", "✍️ กำลังสร้างไฟล์ .docx พร้อมไฮไลท์สีแดง...");
-                    appState.finalDocxBlob = await generateCleanDocxFromResults(filledList);
+                    updateProgress(88, "กำลังสร้างไฟล์แบบฟอร์มที่กรอกแล้วและไฟล์สรุปคำตอบ...", "✍️ กำลังสร้างไฟล์ .docx ทั้ง 2 รูปแบบ...");
+                    appState.finalDocxBlob = await generateCleanDocxFromResults(filledList, false);
                 }
 
+                // Generate File #2: Matched Answers & Citations Summary Document
+                appState.matchedAnswersBlob = await generateCleanDocxFromResults(filledList, true, extractedMeta);
+
                 appState.filledResults = filledList;
+                const savedEntry = saveCaseToHistoryLog(extractedMeta, filledList);
+
+                // Update Patient Summary Card UI
+                document.getElementById("summaryPlanBadge").textContent = savedEntry.planType;
+                document.getElementById("summaryPatientName").textContent = `👤 ${savedEntry.patientName}`;
+                document.getElementById("summaryTimestamp").textContent = `บันทึกเมื่อ: ${savedEntry.dateStr} ${savedEntry.timeStr} น.`;
+                document.getElementById("summarySymptoms").textContent = savedEntry.symptoms;
+                document.getElementById("summaryTreatment").textContent = savedEntry.treatment;
+                document.getElementById("summaryDailyAction").textContent = savedEntry.dailyAction;
+
                 const confidentCount = filledList.filter(i => i.confident === true).length;
                 const uncertainCount = filledList.filter(i => i.confident === false).length;
 
-                updateProgress(100, "เสร็จสมบูรณ์ 100%!", `✅ สร้างไฟล์รายงานฉบับสมบูรณ์เรียบร้อย (พบจุดไฮไลท์สีแดง ${uncertainCount} จุด)`);
+                updateProgress(100, "เสร็จสมบูรณ์ 100%!", `✅ สร้างไฟล์แบบฟอร์มที่กรอกแล้ว + ไฟล์สรุปคำตอบ และบันทึกเคสเรียบร้อย (จุดสีแดง ${uncertainCount} จุด)`);
 
-                const outFileName = `กรอกแล้ว_${appState.templateFile.name.replace(/\.[^/.]+$/, "")}.docx`;
+                const outFileName = `กรอกลงแบบฟอร์ม_${appState.templateFile.name.replace(/\.[^/.]+$/, "")}.docx`;
                 const driveSavedBanner = document.getElementById("driveSavedBanner");
                 driveSavedBanner.classList.add("hidden");
 
@@ -1463,14 +1818,23 @@ ${JSON.stringify(batch)}`;
             }
 
             newRun.appendChild(rPr);
-            const tNode = xmlDoc.createElementNS(wNs, "w:t");
-            tNode.setAttribute("xml:space", "preserve");
-            tNode.textContent = newText;
-            newRun.appendChild(tNode);
+
+            const lines = String(newText).split(/\r?\n/);
+            lines.forEach((line, idx) => {
+                if (idx > 0) {
+                    const br = xmlDoc.createElementNS(wNs, "w:br");
+                    newRun.appendChild(br);
+                }
+                const tNode = xmlDoc.createElementNS(wNs, "w:t");
+                tNode.setAttribute("xml:space", "preserve");
+                tNode.textContent = line;
+                newRun.appendChild(tNode);
+            });
+
             pNode.appendChild(newRun);
         }
 
-        async function generateCleanDocxFromResults(filledList) {
+        async function generateCleanDocxFromResults(filledList, includeCitations = false, meta = null) {
             const zip = new JSZip();
             zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -1484,14 +1848,23 @@ ${JSON.stringify(batch)}`;
 </Relationships>`);
 
             const escapeXml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            let headerXml = "";
+            if (includeCitations && meta) {
+                headerXml = `<w:p><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t xml:space="preserve">สรุปคำตอบที่แมทช์กับแบบฟอร์ม (${escapeXml(appState.selectedPlanType)}) — ${escapeXml(meta.patient_name || "")}</w:t></w:r></w:p>
+<w:p><w:r><w:t xml:space="preserve">อาการสำคัญ: ${escapeXml(meta.symptoms || "-")} | การรักษา: ${escapeXml(meta.treatment || "-")}</w:t></w:r></w:p><w:p/>`;
+            }
+
             const bodyXml = filledList.map(item => {
                 const hlXml = item.confident ? "" : `<w:highlight w:val="red"/>`;
-                return `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${escapeXml(item.label || "หัวข้อ")}: </w:t></w:r><w:r><w:rPr>${hlXml}</w:rPr><w:t xml:space="preserve">${escapeXml(item.filled_text)}</w:t></w:r></w:p>`;
+                const sourceXml = (includeCitations && item.source)
+                    ? `<w:r><w:rPr><w:i/><w:color w:val="666666"/></w:rPr><w:t xml:space="preserve">  [อ้างอิง: ${escapeXml(item.source)}]</w:t></w:r>`
+                    : "";
+                return `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${escapeXml(item.label || "หัวข้อ")}: </w:t></w:r><w:r><w:rPr>${hlXml}</w:rPr><w:t xml:space="preserve">${escapeXml(item.filled_text)}</w:t></w:r>${sourceXml}</w:p>`;
             }).join("");
 
             zip.folder("word").file("document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-  <w:body>${bodyXml}</w:body>
+  <w:body>${headerXml}${bodyXml}</w:body>
 </w:document>`);
 
             return await zip.generateAsync({
@@ -1674,6 +2047,8 @@ ${JSON.stringify(batch)}`;
         // ============================================================================
         // Preview Table & Download Handler
         // ============================================================================
+        // Preview Table & Dual Download Handlers
+        // ============================================================================
         function renderPreviewTable(filterMode = "all") {
             const tbody = document.getElementById("previewTableBody");
             const items = filterMode === "red"
@@ -1687,10 +2062,22 @@ ${JSON.stringify(batch)}`;
 
             tbody.innerHTML = items.map(item => {
                 const isConf = item.confident === true;
+                const safeSource = (item.source || "วิเคราะห์จากเอกสารเคสและบริบททางการพยาบาล").replace(/</g, "&lt;");
                 return `
                     <tr class="${isConf ? "" : "bg-[#FFEBEB]/40"}">
                         <td class="py-2.5 px-4 font-medium text-[#1D1D1F] align-top">${(item.label || `ช่องที่ ${item.id}`).replace(/</g, "&lt;")}</td>
-                        <td class="py-2.5 px-4 text-[#1D1D1F] align-top whitespace-pre-wrap">${(item.filled_text || "").replace(/</g, "&lt;")}</td>
+                        <td class="py-2.5 px-4 text-[#1D1D1F] align-top space-y-1.5">
+                            <div class="whitespace-pre-wrap">${(item.filled_text || "").replace(/</g, "&lt;")}</div>
+                            <details class="citation-box">
+                                <summary class="inline-flex items-center gap-1 text-[11px] font-medium text-[#86868B] hover:text-[#0071E3] cursor-pointer select-none">
+                                    <span>📎 แหล่งอ้างอิง</span>
+                                    <span class="text-[9px]">▼</span>
+                                </summary>
+                                <div class="mt-1 px-2.5 py-1.5 rounded-lg bg-[#F5F5F7] text-[11px] text-[#1D1D1F] border border-black/5">
+                                    ที่มา: ${safeSource}
+                                </div>
+                            </details>
+                        </td>
                         <td class="py-2.5 px-4 text-center align-top">
                             ${isConf
                                 ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">ชัดเจน</span>`
@@ -1714,17 +2101,26 @@ ${JSON.stringify(batch)}`;
             renderPreviewTable("red");
         });
 
-        document.getElementById("downloadDocxBtn").addEventListener("click", () => {
-            if (!appState.finalDocxBlob) return;
-            const outFileName = `กรอกแล้ว_${(appState.templateFile?.name || "LongPlan").replace(/\.[^/.]+$/, "")}.docx`;
-            const url = URL.createObjectURL(appState.finalDocxBlob);
+        function triggerBlobDownload(blob, fileName) {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = outFileName;
+            a.download = fileName;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        document.getElementById("downloadFilledFormBtn").addEventListener("click", () => {
+            const baseName = (appState.templateFile?.name || "LongPlan").replace(/\.[^/.]+$/, "");
+            triggerBlobDownload(appState.finalDocxBlob, `กรอกลงแบบฟอร์ม_${baseName}.docx`);
+        });
+
+        document.getElementById("downloadMatchedAnswersBtn").addEventListener("click", () => {
+            const baseName = (appState.templateFile?.name || "LongPlan").replace(/\.[^/.]+$/, "");
+            triggerBlobDownload(appState.matchedAnswersBlob, `สรุปคำตอบที่แมทช์_${baseName}.docx`);
         });
     </script>
 </body>
