@@ -59,10 +59,8 @@
         /* Body scroll lock when any popup/modal is open */
         body.modal-locked {
             overflow: hidden !important;
-            position: fixed;
-            width: 100%;
-            left: 0;
-            right: 0;
+            overscroll-behavior: none;
+            height: 100dvh;
         }
 
         .apple-nav {
@@ -430,6 +428,17 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Collapsible Detailed Template Field Map (Shows every detected slot & target location) -->
+            <div id="templateSlotsInspector" class="hidden pt-1">
+                <details class="citation-box rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 p-3.5">
+                    <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#0071E3] select-none">
+                        <span id="templateSlotsSummaryLabel">🔎 รายละเอียดช่องกรอกทั้งหมดที่ตรวจพบในแบบฟอร์ม (0 จุด)</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-[#0071E3]/20 text-[11px]">กดย่อ/ขยาย ▼</span>
+                    </summary>
+                    <div id="templateSlotsList" class="mt-3 space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+                </details>
+            </div>
         </section>
 
         <!-- Step 2: Case Data Sources -->
@@ -600,16 +609,17 @@
                 </div>
             </div>
 
-            <!-- Extracted Patient Case Summary Card -->
-            <div id="patientSummaryCard" class="p-4 sm:p-5 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Collapsible Extracted Patient Case Summary Card -->
+            <details id="patientSummaryDetails" open class="citation-box p-4 sm:p-5 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15">
+                <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
                     <div class="flex items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0071E3] text-white" id="summaryPlanBadge">Long Plan</span>
                         <h3 class="text-sm sm:text-base font-bold text-[#1D1D1F]" id="summaryPatientName">ข้อมูลสรุปเคสผู้ป่วย</h3>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-[#0071E3] font-medium border border-[#0071E3]/20">กดย่อ/ขยายสรุป ▼</span>
                     </div>
-                    <span class="text-[11px] text-[#86868B]" id="summaryTimestamp">บันทึกเมื่อ: -</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <span class="text-[11px] text-[#86868B]" id="summaryTimestamp">อัปเดตล่าสุด: -</span>
+                </summary>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs mt-3.5">
                     <div class="p-3 rounded-xl bg-white border border-black/5">
                         <p class="text-[#86868B] font-medium mb-1">🩺 อาการสำคัญ / การวินิจฉัย</p>
                         <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summarySymptoms">-</p>
@@ -623,7 +633,7 @@
                         <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summaryDailyAction">-</p>
                     </div>
                 </div>
-            </div>
+            </details>
 
             <!-- Google Drive Saved Link Banner -->
             <div id="driveSavedBanner" class="hidden p-4 rounded-2xl bg-[#E8F2FF] border border-[#0071E3]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -651,12 +661,12 @@
                 </div>
             </div>
 
-            <!-- Interactive Preview Table (With Inline Editing!) -->
+            <!-- Interactive Preview Table (With Inline Editing & Target Location Indicator) -->
             <div class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-sm font-semibold text-[#1D1D1F]">ตัวอย่างข้อมูลที่กรอกลงในเอกสาร (พิมพ์แก้ไขสดในช่องได้เลย)</h3>
-                        <p class="text-[11px] text-[#86868B]">หากแก้ข้อความแล้ว ระบบจะล้างไฮไลท์สีแดงออกให้อัตโนมัติ</p>
+                        <p class="text-[11px] text-[#86868B]">แสดงตำแหน่งช่องในแบบฟอร์มที่เติมคำตอบ + หากแก้ข้อความแล้ว ระบบจะล้างไฮไลท์สีแดงออกให้อัตโนมัติ</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" id="filterAllBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white">ทั้งหมด</button>
@@ -668,7 +678,7 @@
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead class="bg-[#F5F5F7] text-[#86868B] sticky top-0 border-b border-black/5 z-10">
                                 <tr>
-                                    <th class="py-2.5 px-4 font-medium w-1/3">หัวข้อ / บริบทช่องว่าง</th>
+                                    <th class="py-2.5 px-4 font-medium w-1/3">หัวข้อ & ตำแหน่งเติมในแบบฟอร์ม</th>
                                     <th class="py-2.5 px-4 font-medium">คำตอบ (คลิกพิมพ์แก้ไขได้) & แหล่งอ้างอิง</th>
                                     <th class="py-2.5 px-4 font-medium w-24 text-center">สถานะ</th>
                                 </tr>
@@ -1137,7 +1147,7 @@
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
                 <div>
                     <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย & ฐานข้อมูล Short/Long Plan</h3>
-                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">บันทึกประวัติแยกตามวันที่ ชื่อคนไข้ อาการ และการรักษาอัตโนมัติ (กดเปิดดูข้อมูลทั้งหมดและแหล่งอ้างอิงได้)</p>
+                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">รวมเคสที่ชื่อเดียวกันไว้ในเล่มเดียว พร้อมเวลาอัปเดตล่าสุด สรุปข้อมูลแบบย่อได้ และแหล่งอ้างอิงครบถ้วน</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="syncHistoryCloudBtn" onclick="manualSyncCaseHistory()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
@@ -1157,17 +1167,16 @@
 
     <script>
         // ============================================================================
-        // Core Application State, Cloud Sync & UI Helpers
+        // Core Application State, Parallel Cloud Sync & UI Helpers
         // ============================================================================
         const defaultApiKey = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
-        // Real working JSONBlob endpoint for reliable cross-device sync (Mobile <-> Desktop)
         const GLOBAL_SYNC_BLOB_URL = "https://jsonblob.com/api/jsonBlob/1348291045672189952";
+        const PUBLIC_KV_NAMESPACE = "medplan_studio_v3_shared";
         let driveDbFolderId = null;
         let driveDbFileId = null;
         let googleTokenClient = null;
-        let lockedScrollY = 0;
 
         const appState = {
             templateFile: null,
@@ -1200,22 +1209,20 @@
         // Body Scroll Lock Manager (Prevent background scroll while any popup is open)
         // ============================================================================
         function updateBodyScrollLock() {
-            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal", "nurseChatWindow"];
+            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal"];
             const anyModalOpen = modalIds.some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains("hidden");
             });
-            const drawerOpen = document.getElementById("sideDrawerPanel")?.classList.contains("side-drawer-open");
-            const shouldLock = anyModalOpen || drawerOpen;
+            const chatWin = document.getElementById("nurseChatWindow");
+            const chatOpen = Boolean(chatWin && !chatWin.classList.contains("hidden"));
+            const drawerOpen = Boolean(document.getElementById("sideDrawerPanel")?.classList.contains("side-drawer-open"));
+            const shouldLock = anyModalOpen || chatOpen || drawerOpen;
 
-            if (shouldLock && !document.body.classList.contains("modal-locked")) {
-                lockedScrollY = window.scrollY || window.pageYOffset || 0;
-                document.body.style.top = `-${lockedScrollY}px`;
+            if (shouldLock) {
                 document.body.classList.add("modal-locked");
-            } else if (!shouldLock && document.body.classList.contains("modal-locked")) {
+            } else {
                 document.body.classList.remove("modal-locked");
-                document.body.style.top = "";
-                window.scrollTo(0, lockedScrollY);
             }
         }
 
@@ -1257,6 +1264,15 @@
 
         function normalizeUserKey(username) {
             return String(username || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+        }
+
+        function normalizePatientKey(name) {
+            return String(name || "")
+                .trim()
+                .toLowerCase()
+                .replace(/^(นาย|นาง|นางสาว|น\.ส\.|ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|คุณ|น้อง|พี่)\s*/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
         }
 
         function isCurrentUserAdmin() {
@@ -1441,67 +1457,207 @@
         });
 
         // ============================================================================
-        // Cross-Device Real Cloud Sync (JSONBlob + Google Drive Cloud Storage)
+        // Fast Parallel Cross-Device Cloud Sync (Shared Blob + KeyValue + Drive)
         // ============================================================================
-        async function getOrCreateCloudStateUrl() {
-            let savedUrl = localStorage.getItem("lp_cloud_sync_endpoint");
-            if (savedUrl && savedUrl.startsWith("https://jsonblob.com/api/jsonBlob/")) {
-                return savedUrl;
+        function getSyncChannelKeys() {
+            const uKey = normalizeUserKey(appState.currentUser?.username || "");
+            const keys = [`${PUBLIC_KV_NAMESPACE}_global`];
+            if (uKey && uKey !== "shared_clinic") {
+                keys.push(`${PUBLIC_KV_NAMESPACE}_${uKey}`);
             }
-            try {
-                const checkRes = await fetch(GLOBAL_SYNC_BLOB_URL, { headers: { Accept: "application/json" } });
-                if (checkRes.ok) {
-                    localStorage.setItem("lp_cloud_sync_endpoint", GLOBAL_SYNC_BLOB_URL);
-                    return GLOBAL_SYNC_BLOB_URL;
-                }
-            } catch (e) {}
+            return keys;
+        }
 
+        function getActiveBlobEndpoint() {
+            const saved = localStorage.getItem("lp_cloud_sync_endpoint");
+            if (saved && saved.startsWith("https://jsonblob.com/api/jsonBlob/")) {
+                return saved;
+            }
+            return GLOBAL_SYNC_BLOB_URL;
+        }
+
+        function safeParseJsonText(txt) {
             try {
-                const createRes = await fetch("https://jsonblob.com/api/jsonBlob", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", Accept: "application/json" },
-                    body: JSON.stringify({ users: {}, cases: [], deletedIds: [], updatedAt: Date.now() })
-                });
-                const loc = createRes.headers.get("Location");
-                if (loc) {
-                    const fullUrl = loc.startsWith("http") ? loc : `https://jsonblob.com${loc}`;
-                    localStorage.setItem("lp_cloud_sync_endpoint", fullUrl);
-                    return fullUrl;
+                if (!txt || typeof txt !== "string") return null;
+                const trimmed = txt.trim();
+                if (!trimmed || trimmed === "null") return null;
+                let parsed = JSON.parse(trimmed);
+                if (typeof parsed === "string") {
+                    parsed = JSON.parse(parsed);
                 }
-            } catch (e) {}
-            return null;
+                return parsed && typeof parsed === "object" ? parsed : null;
+            } catch (e) {
+                return null;
+            }
         }
 
         async function readGlobalCloudState() {
-            const url = await getOrCreateCloudStateUrl();
-            if (!url) return null;
-            try {
-                const res = await fetch(url, { headers: { Accept: "application/json" } });
-                if (res.ok) return await res.json();
-            } catch (e) {}
-            return null;
+            const results = [];
+            const channelKeys = getSyncChannelKeys();
+            const blobUrl = getActiveBlobEndpoint();
+
+            const tasks = [
+                (async () => {
+                    try {
+                        const r = await fetch(blobUrl, { headers: { Accept: "application/json" }, cache: "no-store" });
+                        if (!r.ok) return null;
+                        return safeParseJsonText(await r.text());
+                    } catch (e) {
+                        return null;
+                    }
+                })(),
+                ...channelKeys.map(chKey => (async () => {
+                    try {
+                        const r = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${encodeURIComponent(PUBLIC_KV_NAMESPACE)}/${encodeURIComponent(chKey)}`, { cache: "no-store" });
+                        if (!r.ok) return null;
+                        return safeParseJsonText(await r.text());
+                    } catch (e) {
+                        return null;
+                    }
+                })())
+            ];
+
+            const settled = await Promise.allSettled(tasks);
+            settled.forEach(s => {
+                if (s.status === "fulfilled" && s.value && typeof s.value === "object") {
+                    results.push(s.value);
+                }
+            });
+
+            if (results.length === 0) return null;
+            results.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+            const mergedUsers = {};
+            const mergedCasesMap = new Map();
+            const mergedDeleted = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+
+            results.forEach(doc => {
+                Object.assign(mergedUsers, doc.users || {});
+                (doc.deletedIds || []).forEach(id => mergedDeleted.add(id));
+                (doc.cases || []).forEach(c => {
+                    if (c && c.id && !mergedDeleted.has(c.id)) {
+                        const prev = mergedCasesMap.get(c.id);
+                        if (!prev || (c.updatedAtMs || c.createdAtMs || 0) >= (prev.updatedAtMs || prev.createdAtMs || 0)) {
+                            mergedCasesMap.set(c.id, c);
+                        }
+                    }
+                });
+            });
+
+            return {
+                users: mergedUsers,
+                cases: Array.from(mergedCasesMap.values()),
+                deletedIds: Array.from(mergedDeleted),
+                updatedAt: results[0].updatedAt || Date.now()
+            };
         }
 
         async function writeGlobalCloudState(mutatorFn) {
-            const url = await getOrCreateCloudStateUrl();
-            if (!url) return;
-            try {
-                const current = (await readGlobalCloudState()) || { users: {}, cases: [], deletedIds: [] };
-                const updated = mutatorFn(current);
-                updated.updatedAt = Date.now();
-                await fetch(url, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json", Accept: "application/json" },
-                    body: JSON.stringify(updated)
-                });
-            } catch (e) {
-                console.warn("Cloud write warning:", e);
+            const current = (await readGlobalCloudState()) || { users: {}, cases: [], deletedIds: [], updatedAt: Date.now() };
+            const updated = mutatorFn({
+                users: { ...(current.users || {}) },
+                cases: [...(current.cases || [])],
+                deletedIds: [...(current.deletedIds || [])],
+                updatedAt: Date.now()
+            });
+            updated.updatedAt = Date.now();
+            const serialized = JSON.stringify(updated);
+            const channelKeys = getSyncChannelKeys();
+            const blobUrl = getActiveBlobEndpoint();
+
+            const writes = [
+                (async () => {
+                    try {
+                        const putRes = await fetch(blobUrl, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json", Accept: "application/json" },
+                            body: serialized
+                        });
+                        if (putRes.status === 404) {
+                            const created = await fetch("https://jsonblob.com/api/jsonBlob", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                                body: serialized
+                            });
+                            const loc = created.headers.get("Location");
+                            if (loc) {
+                                const full = loc.startsWith("http") ? loc : `https://jsonblob.com${loc}`;
+                                localStorage.setItem("lp_cloud_sync_endpoint", full);
+                            }
+                        }
+                    } catch (e) {}
+                })(),
+                ...channelKeys.map(chKey => (async () => {
+                    try {
+                        await fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${encodeURIComponent(PUBLIC_KV_NAMESPACE)}/${encodeURIComponent(chKey)}/${encodeURIComponent(serialized)}`, {
+                            method: "POST"
+                        });
+                    } catch (e) {}
+                })())
+            ];
+
+            await Promise.allSettled(writes);
+        }
+
+        function deduplicateCasesByPatient(caseArray, deletedSet) {
+            const sorted = [...(caseArray || [])]
+                .filter(c => c && c.id && !deletedSet.has(c.id))
+                .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
+
+            const byPatient = new Map();
+            for (const c of sorted) {
+                const pKey = normalizePatientKey(c.patientName);
+                const ownerKey = normalizeUserKey(c.ownerUsername || "guest");
+                const groupKey = pKey && pKey !== "ไม่ระบุชื่อผู้ป่วย" && pKey !== "ไม่ระบุชื่อ"
+                    ? `${ownerKey}__${pKey}`
+                    : `id__${c.id}`;
+
+                if (!byPatient.has(groupKey)) {
+                    byPatient.set(groupKey, {
+                        ...c,
+                        historyRevisions: c.historyRevisions && c.historyRevisions.length > 0 ? c.historyRevisions : [{
+                            updatedAtMs: c.updatedAtMs || c.createdAtMs || Date.now(),
+                            dateStr: c.dateStr || "-",
+                            timeStr: c.timeStr || "-",
+                            planType: c.planType || "Long Plan",
+                            templateName: c.templateName || "",
+                            sourceFiles: c.sourceFiles || []
+                        }]
+                    });
+                } else {
+                    const master = byPatient.get(groupKey);
+                    const mergedFieldsMap = new Map();
+                    (master.fieldsSnapshot || []).forEach((f, idx) => mergedFieldsMap.set(f.label || `f_${idx}`, f));
+                    (c.fieldsSnapshot || []).forEach((f, idx) => {
+                        const k = f.label || `f_${idx}`;
+                        if (!mergedFieldsMap.has(k)) mergedFieldsMap.set(k, f);
+                    });
+                    master.fieldsSnapshot = Array.from(mergedFieldsMap.values());
+
+                    const mergedFiles = Array.from(new Set([...(master.sourceFiles || []), ...(c.sourceFiles || [])]));
+                    master.sourceFiles = mergedFiles;
+
+                    if ((!master.symptoms || master.symptoms === "-") && c.symptoms && c.symptoms !== "-") master.symptoms = c.symptoms;
+                    if ((!master.treatment || master.treatment === "-") && c.treatment && c.treatment !== "-") master.treatment = c.treatment;
+                    if ((!master.dailyAction || master.dailyAction === "-") && c.dailyAction && c.dailyAction !== "-") master.dailyAction = c.dailyAction;
+
+                    master.historyRevisions = master.historyRevisions || [];
+                    master.historyRevisions.push({
+                        updatedAtMs: c.updatedAtMs || c.createdAtMs || Date.now(),
+                        dateStr: c.dateStr || "-",
+                        timeStr: c.timeStr || "-",
+                        planType: c.planType || "Long Plan",
+                        templateName: c.templateName || "",
+                        sourceFiles: c.sourceFiles || []
+                    });
+                }
             }
+            return Array.from(byPatient.values()).sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
         }
 
         async function syncCasesAcrossDevices() {
+            const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
             const cloud = await readGlobalCloudState();
-            let deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
 
             if (cloud) {
                 (cloud.deletedIds || []).forEach(id => deletedSet.add(id));
@@ -1512,17 +1668,11 @@
                     localStorage.setItem("lp_local_users_map", JSON.stringify({ ...localUsers, ...cloud.users }));
                 }
 
-                const cloudCases = Array.isArray(cloud.cases) ? cloud.cases : [];
-                const mergedMap = new Map();
-                [...cloudCases, ...appState.caseLogs].forEach(c => {
-                    if (c && c.id && !deletedSet.has(c.id)) {
-                        const existing = mergedMap.get(c.id);
-                        if (!existing || (c.updatedAtMs || c.createdAtMs || 0) >= (existing.updatedAtMs || existing.createdAtMs || 0)) {
-                            mergedMap.set(c.id, c);
-                        }
-                    }
-                });
-                appState.caseLogs = Array.from(mergedMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                const combinedRaw = [...(cloud.cases || []), ...appState.caseLogs];
+                appState.caseLogs = deduplicateCasesByPatient(combinedRaw, deletedSet);
+                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            } else {
+                appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
                 localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             }
 
@@ -1530,19 +1680,10 @@
                 await syncAllStateFromGoogleDrive();
             }
 
-            // Push merged non-deleted cases back so all devices stay identical
             await writeGlobalCloudState(state => {
-                const allMap = new Map();
-                [...(state.cases || []), ...appState.caseLogs].forEach(c => {
-                    if (c && c.id && !deletedSet.has(c.id)) {
-                        const prev = allMap.get(c.id);
-                        if (!prev || (c.updatedAtMs || c.createdAtMs || 0) >= (prev.updatedAtMs || prev.createdAtMs || 0)) {
-                            allMap.set(c.id, c);
-                        }
-                    }
-                });
-                state.cases = Array.from(allMap.values()).slice(0, 60);
-                state.deletedIds = Array.from(deletedSet).slice(-100);
+                const allMerged = deduplicateCasesByPatient([...(state.cases || []), ...appState.caseLogs], deletedSet);
+                state.cases = allMerged.slice(0, 60);
+                state.deletedIds = Array.from(deletedSet).slice(-120);
                 return state;
             });
 
@@ -1555,7 +1696,8 @@
             await syncCasesAcrossDevices();
             renderCaseHistoryModal();
             if (btn) btn.textContent = "🔄 ซิงค์คลังเคส";
-            showMessage("ซิงค์คลังเคสผู้ป่วยข้ามอุปกรณ์เรียบร้อยแล้วครับ!", "success");
+            const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+            showMessage(`ซิงค์คลังเคสผู้ป่วยข้ามอุปกรณ์เรียบร้อยแล้ว (อัปเดตเมื่อ ${nowStr} น.)!`, "success");
         };
 
         async function driveApiRequest(url, options = {}) {
@@ -1621,7 +1763,7 @@
             if (!fileId) return { users: {}, cases: [], tycoon: null };
             const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
             if (!res.ok) return { users: {}, cases: [], tycoon: null };
-            return await res.json();
+            return (await safeParseJsonText(await res.text())) || { users: {}, cases: [], tycoon: null };
         }
 
         async function writeDriveDatabaseJson(dbPayload) {
@@ -1663,11 +1805,7 @@
                 const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
                 const driveCases = Array.isArray(db.cases) ? db.cases : [];
                 if (driveCases.length > 0) {
-                    const map = new Map();
-                    [...driveCases, ...appState.caseLogs].forEach(c => {
-                        if (c && c.id && !deletedSet.has(c.id)) map.set(c.id, c);
-                    });
-                    appState.caseLogs = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                    appState.caseLogs = deduplicateCasesByPatient([...driveCases, ...appState.caseLogs], deletedSet);
                     localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
                 }
 
@@ -1771,7 +1909,7 @@
                     (tplData.files || []).map(f => `<option value="${f.id}" data-mime="${f.mimeType}" data-name="${escapeHtml(f.name)}">${escapeHtml(f.name)}</option>`).join("");
 
                 const fldSel = document.getElementById("driveFolderSelect");
-                fldSel.innerHTML = `<option value="">-- เลือกโฟลเดอร์ข้อมูลเคสผู้ป่วย --</option>` +
+                fldSel.innerHTML = `<option value="">-- เลือกโฟลเดอร์รูปภาพ/PDF ข้อมูลเคส --</option>` +
                     (fldData.files || []).map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join("");
             } catch (e) {
                 console.warn("Load Drive list error:", e);
@@ -1907,7 +2045,6 @@
             if (isCurrentUserAdmin()) return appState.caseLogs;
             if (!appState.currentUser?.username) return appState.caseLogs;
             const myKey = normalizeUserKey(appState.currentUser.username);
-            // Show cases created by this user or shared/legacy cases without owner
             return appState.caseLogs.filter(c => !c.ownerUsername || normalizeUserKey(c.ownerUsername) === myKey);
         }
 
@@ -1944,8 +2081,8 @@
                 document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
                 document.getElementById("updateWardInput").value = u.ward || "";
                 document.getElementById("historyUserSubtitle").textContent = isAdmin
-                    ? `👑 โหมดแอดมิน: แสดงประวัติเคสทั้งหมดในระบบ (${visibleCases.length} เคส) สามารถแก้ไขหรือลบได้ทั้งหมด`
-                    : `คลังเคสของ ${u.displayName || u.username} (ซิงค์ข้ามอุปกรณ์อัตโนมัติ)`;
+                    ? `👑 โหมดแอดมิน: แสดงเคสทั้งหมด ${visibleCases.length} คน (รวมเคสชื่อซ้ำเป็นเล่มเดียว) แก้ไขหรือลบได้ทั้งหมด`
+                    : `คลังเคสของ ${u.displayName || u.username} • รวมเคสชื่อเดียวกันอัตโนมัติ & ซิงค์ข้ามเครื่อง`;
             } else {
                 label.textContent = "🔑 เข้าสู่ระบบ";
                 if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ (รับรหัสจากแอดมิน)";
@@ -1963,13 +2100,13 @@
                     if (contactAdminBox) contactAdminBox.classList.add("hidden");
                     document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบบัญชีผู้ใช้งาน";
                 }
-                document.getElementById("historyUserSubtitle").textContent = "กรุณาเข้าสู่ระบบด้วยบัญชีที่ได้รับจากแอดมินเพื่อซิงค์ข้อมูลเคส";
+                document.getElementById("historyUserSubtitle").textContent = "กรุณาเข้าสู่ระบบด้วยบัญชีที่ได้รับจากแอดมินเพื่อซิงค์ข้อมูลเคสข้ามเครื่อง";
             }
 
             if (refSelect) {
                 const prevVal = refSelect.value;
                 refSelect.innerHTML = `<option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>` +
-                    visibleCases.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (${c.dateStr})</option>`).join("");
+                    visibleCases.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (อัปเดต ${c.dateStr} ${c.timeStr || ""})</option>`).join("");
                 if (prevVal) refSelect.value = prevVal;
             }
         }
@@ -2041,7 +2178,6 @@
             try {
                 const safeUserKey = normalizeUserKey(username);
 
-                // 1. Admin account check
                 if (safeUserKey === "admin" && password === "admin1234") {
                     appState.currentUser = {
                         username: "admin",
@@ -2055,9 +2191,11 @@
                     return;
                 }
 
-                // 2. Portable Cross-Device Access Code Check (MP-...)
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken && normalizeUserKey(decodedToken.u) === safeUserKey) {
+                    if (decodedToken.b && decodedToken.b.startsWith("https://jsonblob.com/api/jsonBlob/")) {
+                        localStorage.setItem("lp_cloud_sync_endpoint", decodedToken.b);
+                    }
                     const userRec = {
                         username: decodedToken.u,
                         displayName: decodedToken.d || decodedToken.u,
@@ -2079,7 +2217,6 @@
                     return;
                 }
 
-                // 3. Cloud / Local Password Check
                 const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
                 if (!existingUser) {
@@ -2123,11 +2260,13 @@
             try {
                 const safeKey = normalizeUserKey(newUsername);
                 const pwHash = await hashPassword(newPassword);
+                const blobEndpoint = getActiveBlobEndpoint();
                 const portableCode = encodePortableAccessCode({
                     u: newUsername,
                     d: newDisplayName,
                     w: newWard,
-                    h: pwHash
+                    h: pwHash,
+                    b: blobEndpoint
                 });
 
                 await cloudSaveUser(safeKey, {
@@ -2429,7 +2568,7 @@
         };
 
         // ============================================================================
-        // Step 1: Upload Template File (.docx, .pdf, Image, .txt, etc.)
+        // Step 1: Upload Template File & Deep Slot Inspection
         // ============================================================================
         const docxInput = document.getElementById("docxInput");
         const docxDropzone = document.getElementById("docxDropzone");
@@ -2468,7 +2607,32 @@
             document.getElementById("docxEmptyState").classList.remove("hidden");
             document.getElementById("docxLoadedState").classList.add("hidden");
             document.getElementById("docxBadge").classList.add("hidden");
+            document.getElementById("templateSlotsInspector").classList.add("hidden");
         });
+
+        function renderTemplateSlotsInspector() {
+            const inspector = document.getElementById("templateSlotsInspector");
+            const summaryLabel = document.getElementById("templateSlotsSummaryLabel");
+            const listEl = document.getElementById("templateSlotsList");
+            if (!inspector || !summaryLabel || !listEl) return;
+
+            if (!appState.isDocxTemplate || appState.slots.length === 0) {
+                inspector.classList.add("hidden");
+                return;
+            }
+
+            inspector.classList.remove("hidden");
+            summaryLabel.textContent = `🔎 ตรวจพบช่องกรอกทั้งหมด ${appState.slots.length} จุดในแบบฟอร์ม (แสดงตำแหน่งเติมคำตอบ)`;
+            listEl.innerHTML = appState.slots.map((s, i) => `
+                <div class="p-2 rounded-xl bg-white border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <div class="min-w-0">
+                        <span class="font-bold text-[#0071E3]">#${i + 1}</span>
+                        <span class="font-semibold text-[#1D1D1F] ml-1">${escapeHtml(s.context)}</span>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F5F5F7] text-[#86868B] shrink-0">${escapeHtml(s.targetLocation)}</span>
+                </div>
+            `).join("");
+        }
 
         async function handleTemplateFile(file) {
             try {
@@ -2497,8 +2661,9 @@
                     const xmlDoc = parser.parseFromString(xmlText, "application/xml");
                     appState.docxZip = zip;
                     appState.documentXmlDoc = xmlDoc;
-                    appState.slots = extractDocxSlots(xmlDoc);
-                    document.getElementById("docxStats").textContent = `วิเคราะห์โครงสร้าง Word สำเร็จ • พบช่องกรอกข้อมูล ${appState.slots.length} จุด`;
+                    appState.slots = extractDocxSlotsDeep(xmlDoc);
+                    document.getElementById("docxStats").textContent = `สแกนทุกช่องใน Word สำเร็จ • พบจุดกรอกข้อมูล ${appState.slots.length} จุด (กดดูตำแหน่งด้านล่างได้)`;
+                    renderTemplateSlotsInspector();
                 } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
                     appState.isDocxTemplate = false;
                     appState.docxZip = null;
@@ -2508,6 +2673,7 @@
                     const rawTxt = await file.text();
                     appState.templateTextPart = `เนื้อหาแบบฟอร์มต้นฉบับ (${file.name}):\n${rawTxt}`;
                     document.getElementById("docxStats").textContent = `อ่านข้อความแบบฟอร์ม ${ext} สำเร็จ • พร้อมให้ AI กรอกและสร้างเป็น .docx`;
+                    renderTemplateSlotsInspector();
                 } else {
                     appState.isDocxTemplate = false;
                     appState.docxZip = null;
@@ -2517,45 +2683,81 @@
                     const mime = file.type || guessMimeType(file.name);
                     const b64 = await fileToBase64(file);
                     appState.templateMediaPart = { inlineData: { mimeType: mime, data: b64 } };
-                    document.getElementById("docxStats").textContent = `ไฟล์แบบฟอร์ม ${ext} พร้อมให้ AI แยกหัวข้อและแปลงเป็น .docx`;
+                    document.getElementById("docxStats").textContent = `ไฟล์แบบฟอร์ม ${ext} พร้อมให้ AI แยกทุกหัวข้อและแปลงเป็น .docx`;
+                    renderTemplateSlotsInspector();
                 }
             } catch (err) {
                 showMessage(`ไม่สามารถอ่านไฟล์แบบฟอร์ม "${file.name}" ได้: ${err.message}`, "error");
             }
         }
 
-        function extractDocxSlots(xmlDoc) {
+        function extractDocxSlotsDeep(xmlDoc) {
             const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
             const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS(wNs, "p"));
             const slots = [];
             let slotIndex = 1;
+            let lastSectionHeading = "ส่วนทั่วไปของแบบฟอร์ม";
 
             paragraphs.forEach((p, pIdx) => {
                 const text = Array.from(p.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("");
                 const trimmed = text.trim();
-                const inTableCell = p.parentNode && p.parentNode.localName === "tc";
+                if (!trimmed && !(p.parentNode && p.parentNode.localName === "tc")) return;
 
-                const hasPlaceholder = /(\.{3,}|_{3,}|…{2,}|\[\s*\]|\(\s*\))/.test(trimmed);
-                const endsWithColon = /[:：]\s*$/.test(trimmed) && trimmed.length < 90;
-                let tableHeaderContext = "";
+                const pPr = p.getElementsByTagNameNS(wNs, "pPr")[0];
+                const isBoldOrHeading = Boolean(p.getElementsByTagNameNS(wNs, "b").length > 0 || (pPr && pPr.getElementsByTagNameNS(wNs, "pStyle").length > 0));
+                if (isBoldOrHeading && trimmed.length > 1 && trimmed.length < 85 && !/[:：]$/.test(trimmed)) {
+                    lastSectionHeading = trimmed;
+                }
+
+                const inTableCell = p.parentNode && p.parentNode.localName === "tc";
+                const hasPlaceholder = /(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\)|☐|□|•\s*$|\-\s*$|={1,}\s*$|\s{4,})/.test(text);
+                const endsWithColonOrPrompt = /[:：=]\s*$/.test(trimmed) || /^(วินิจฉัย|อาการ|ประวัติ|ผลตรวจ|ยา|แผนการพยาบาล|เป้าหมาย|การประเมิน|ข้อวินิจฉัย|เหตุผล|การวางแผน|กิจกรรมการพยาบาล|การประเมินผล|ชื่อ|อายุ|เพศ|HN|AN|ward|วันที่)/i.test(trimmed);
+
+                let tableContext = "";
+                let rowIdx = null;
+                let colIdx = null;
 
                 if (inTableCell) {
                     const tc = p.parentNode;
                     const tr = tc.parentNode;
+                    const tbl = tr?.parentNode;
+                    const rows = tbl ? Array.from(tbl.children).filter(el => el.localName === "tr") : [];
                     const cells = Array.from(tr.children).filter(el => el.localName === "tc");
-                    const cellIdx = cells.indexOf(tc);
-                    if (cellIdx > 0 && trimmed === "") {
-                        const leftText = Array.from(cells[cellIdx - 1].getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("").trim();
-                        if (leftText) tableHeaderContext = leftText;
+                    rowIdx = rows.indexOf(tr) + 1;
+                    colIdx = cells.indexOf(tc) + 1;
+
+                    const leftCellText = colIdx > 1
+                        ? Array.from(cells[colIdx - 2].getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("").trim()
+                        : "";
+                    const topHeaderText = rows.length > 1 && rowIdx > 1
+                        ? (() => {
+                            const topCells = Array.from(rows[0].children).filter(el => el.localName === "tc");
+                            const matchTop = topCells[colIdx - 1];
+                            return matchTop ? Array.from(matchTop.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("").trim() : "";
+                        })()
+                        : "";
+
+                    if (trimmed === "" && (leftCellText || topHeaderText)) {
+                        tableContext = leftCellText && topHeaderText
+                            ? `${leftCellText} (${topHeaderText})`
+                            : (leftCellText || topHeaderText);
+                    } else if (trimmed && (hasPlaceholder || endsWithColonOrPrompt || colIdx > 1)) {
+                        tableContext = leftCellText && leftCellText !== trimmed ? `${leftCellText} — ${trimmed}` : trimmed;
                     }
                 }
 
-                if (hasPlaceholder || endsWithColon || tableHeaderContext) {
+                if (tableContext || hasPlaceholder || endsWithColonOrPrompt) {
+                    const labelText = tableContext || trimmed || `ช่องว่างที่ ${slotIndex}`;
+                    const targetLocation = inTableCell
+                        ? `ตาราง แถวที่ ${rowIdx} ช่องที่ ${colIdx} (${lastSectionHeading})`
+                        : `ย่อหน้าที่ ${pIdx + 1} (${lastSectionHeading})`;
+
                     slots.push({
                         id: `slot_${slotIndex++}`,
                         pIdx,
-                        context: tableHeaderContext ? `ตารางหัวข้อ: ${tableHeaderContext}` : (trimmed || `ย่อหน้าที่ ${pIdx + 1}`),
-                        mode: tableHeaderContext ? "append_cell" : (hasPlaceholder ? "replace_blank" : "append_after")
+                        context: labelText,
+                        targetLocation,
+                        mode: tableContext && trimmed === "" ? "append_cell" : (hasPlaceholder ? "replace_blank" : "append_after")
                     });
                 }
             });
@@ -2848,6 +3050,7 @@
             appState.isProcessing = true;
             const btn = document.getElementById("startProcessBtn");
             btn.disabled = true;
+            document.getElementById("driveSavedBanner")?.classList.add("hidden");
             document.getElementById("logContainer").innerHTML = "";
             setProgress(10, "กำลังเตรียมไฟล์และปรับความคมชัดลายมือใน RAM...");
             appendLog("🚀 เริ่มต้นประมวลผลแบบ Zero-Disk (ใช้ RAM & Gemini AI)");
@@ -2860,7 +3063,7 @@
                     if (appState.templateTextPart) {
                         contentParts.push({ text: appState.templateTextPart });
                     } else if (appState.templateMediaPart) {
-                        contentParts.push({ text: "นี่คือไฟล์แบบฟอร์มรายงานต้นฉบับที่ต้องวิเคราะห์หัวข้อและกรอกข้อมูล:" });
+                        contentParts.push({ text: "นี่คือไฟล์แบบฟอร์มรายงานต้นฉบับที่ต้องวิเคราะห์ทุกหัวข้อและช่องกรอกข้อมูล:" });
                         contentParts.push(appState.templateMediaPart);
                     }
                 }
@@ -2896,38 +3099,44 @@
                     : "";
 
                 const slotsInstruction = appState.isDocxTemplate && appState.slots.length > 0
-                    ? `รายการช่องว่างในไฟล์แบบฟอร์มต้นฉบับที่ต้องกรอก:\n${appState.slots.map(s => `- id: "${s.id}" | บริบท: "${s.context}"`).join("\n")}`
-                    : `จงแยกหัวข้อสำคัญทั้งหมดจากแบบฟอร์มต้นฉบับแล้วสร้างรายการคำตอบให้ครบทุกหัวข้อ (ใช้ id เป็น "slot_1", "slot_2", ...)`;
+                    ? `รายการช่องกรอกทั้งหมดที่สแกนพบในไฟล์แบบฟอร์มต้นฉบับ (ต้องตอบให้ครบทุกจุดและระบุตำแหน่งเติมให้ตรง):\n${appState.slots.map(s => `- id: "${s.id}" | หัวข้อ/บริบท: "${s.context}" | ตำแหน่งในฟอร์ม: "${s.targetLocation}"`).join("\n")}`
+                    : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับอย่างละเอียดถี่ถ้วน แล้วสร้างรายการคำตอบให้ครบทุกช่องโดยไม่ตกหล่น (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
 ${getRealTimeThaiContext()}
-จงวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น:
+จงตรวจดูแบบฟอร์มทุกช่องอย่างละเอียด และวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น:
 ${slotsInstruction}
 ${refPromptText}
 
 กฎการกรอกข้อมูล:
-1. ถ้าข้อมูลชัดเจน ให้ระบุค่าที่ถูกต้องครบถ้วนตามหลักการพยาบาล และตั้งค่า "uncertain": false
-2. ถ้าลายมืออ่านยาก ข้อมูลกำกวม ไม่พบในเอกสาร หรือต้องให้ผู้ใช้งานตรวจสอบซ้ำ ให้ตั้งค่า "uncertain": true (ระบบจะไฮไลท์สีแดงให้ตรวจสอบ)
-3. ระบุ "citation" ว่าข้อมูลแต่ละข้อดึงมาจากไฟล์ชื่ออะไร หน้าไหน หรือส่วนใดของชาร์ต
-4. สรุปข้อมูลภาพรวมของเคสใน "caseSummary" (ชื่อคนไข้, อาการสำคัญ/การวินิจฉัย, การรักษาและยาที่ได้รับ, สิ่งที่ดำเนินการวันนี้)`;
+1. ต้องตรวจดูทุกช่องในแบบฟอร์มอย่างครบถ้วน ห้ามข้ามช่องว่างหรือช่องในตาราง
+2. ระบุ "targetLocation" ให้ชัดเจนว่าคำตอบนี้จะเอาไปเติมลงตรงไหนของแบบฟอร์ม (เช่น ตารางแถวที่ 2 ช่องที่ 3 หรือ ย่อหน้าที่ 12)
+3. ถ้าข้อมูลชัดเจน ให้ระบุค่าที่ถูกต้องครบถ้วนตามหลักการพยาบาล และตั้งค่า "uncertain": false
+4. ถ้าลายมืออ่านยาก ข้อมูลกำกวม ไม่พบในเอกสาร หรือต้องให้ผู้ใช้งานตรวจสอบซ้ำ ให้ตั้งค่า "uncertain": true (ระบบจะไฮไลท์สีแดงให้ตรวจสอบ)
+5. ระบุ "citation" ว่าข้อมูลแต่ละข้อดึงมาจากไฟล์ชื่ออะไร หน้าไหน หรือส่วนใดของชาร์ต
+6. สรุปข้อมูลภาพรวมของเคสใน "caseSummary" (ชื่อคนไข้, อาการสำคัญ/การวินิจฉัย, การรักษาและยาที่ได้รับ, สิ่งที่ดำเนินการวันนี้)`;
 
                 contentParts.push({ text: prompt });
 
-                setProgress(50, "🤖 กำลังให้ Gemini AI วิเคราะห์โครงสร้างแบบฟอร์มและแกะลายมือ...");
-                appendLog(`🤖 ส่งข้อมูลไปยังโมเดล ${appState.selectedModel} (มีคีย์สำรอง ${keys.length} คีย์)...`);
+                setProgress(50, "🤖 กำลังให้ Gemini AI ตรวจทุกช่องในแบบฟอร์มและแกะลายมือ...");
+                appendLog(`🤖 ส่งข้อมูลไปยังโมเดล ${appState.selectedModel} (ตรวจทุกช่องในแบบฟอร์ม)...`);
 
                 const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel, contentParts);
 
                 setProgress(80, "✍️ กำลังเขียนคำตอบลงในไฟล์ Word (.docx)...");
                 appendLog("✍️ กำลังจัดเรียงคำตอบลงแบบฟอร์มต้นฉบับและสร้างไฟล์สรุป...");
 
-                appState.filledResults = (aiJson.fields || []).map((f, i) => ({
-                    id: f.id || `slot_${i + 1}`,
-                    label: f.label || (appState.slots[i]?.context || `หัวข้อที่ ${i + 1}`),
-                    answer: f.answer || "-",
-                    uncertain: Boolean(f.uncertain),
-                    citation: f.citation || "เอกสารข้อมูลเคสที่แนบ"
-                }));
+                appState.filledResults = (aiJson.fields || []).map((f, i) => {
+                    const matchedSlot = appState.slots.find(s => s.id === f.id) || appState.slots[i];
+                    return {
+                        id: f.id || `slot_${i + 1}`,
+                        label: f.label || (matchedSlot?.context || `หัวข้อที่ ${i + 1}`),
+                        targetLocation: f.targetLocation || (matchedSlot?.targetLocation || `จุดที่ ${i + 1} ในแบบฟอร์ม`),
+                        answer: f.answer || "-",
+                        uncertain: Boolean(f.uncertain),
+                        citation: f.citation || "เอกสารข้อมูลเคสที่แนบ"
+                    };
+                });
 
                 appState.extractedCaseMeta = aiJson.caseSummary || {
                     patientName: "ไม่ระบุชื่อผู้ป่วย",
@@ -2946,7 +3155,7 @@ ${refPromptText}
                     const patientSafe = (appState.extractedCaseMeta?.patientName || "Patient").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
                     const targetFolder = appState.selectedDriveFolderId || driveDbFolderId;
 
-                    const [uploadedForm, uploadedMatched] = await Promise.all([
+                    const [uploadedForm] = await Promise.all([
                         uploadBinaryFileToDrive(appState.finalDocxBlob, `${baseName}_กรอกเสร็จแล้ว.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", targetFolder),
                         uploadBinaryFileToDrive(appState.matchedAnswersBlob, `สรุปคำตอบแมทช์ฟอร์ม_${patientSafe}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", targetFolder)
                     ]);
@@ -3014,6 +3223,7 @@ ${refPromptText}
                                             properties: {
                                                 id: { type: "STRING" },
                                                 label: { type: "STRING" },
+                                                targetLocation: { type: "STRING" },
                                                 answer: { type: "STRING" },
                                                 uncertain: { type: "BOOLEAN" },
                                                 citation: { type: "STRING" }
@@ -3069,19 +3279,26 @@ ${refPromptText}
                     if (slot.mode === "replace_blank") {
                         const tNodes = Array.from(p.getElementsByTagNameNS(wNs, "t"));
                         tNodes.forEach(tn => {
-                            tn.textContent = tn.textContent.replace(/(\.{3,}|_{3,}|…{2,}|\[\s*\]|\(\s*\))/g, "");
+                            tn.textContent = tn.textContent.replace(/(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\))/g, "");
                         });
                     }
 
+                    const existingRPr = p.getElementsByTagNameNS(wNs, "rPr")[0];
                     const run = xmlClone.createElementNS(wNs, "w:r");
-                    const rPr = xmlClone.createElementNS(wNs, "w:rPr");
+                    const rPr = existingRPr ? existingRPr.cloneNode(true) : xmlClone.createElementNS(wNs, "w:rPr");
+
                     if (resItem.uncertain) {
-                        const color = xmlClone.createElementNS(wNs, "w:color");
-                        color.setAttributeNS(wNs, "w:val", "FF0000");
-                        rPr.appendChild(color);
+                        let colorEl = rPr.getElementsByTagNameNS(wNs, "color")[0];
+                        if (!colorEl) {
+                            colorEl = xmlClone.createElementNS(wNs, "w:color");
+                            rPr.appendChild(colorEl);
+                        }
+                        colorEl.setAttributeNS(wNs, "w:val", "FF0000");
                     }
-                    const bold = xmlClone.createElementNS(wNs, "w:b");
-                    rPr.appendChild(bold);
+                    if (!rPr.getElementsByTagNameNS(wNs, "b")[0]) {
+                        const bold = xmlClone.createElementNS(wNs, "w:b");
+                        rPr.appendChild(bold);
+                    }
                     run.appendChild(rPr);
 
                     const t = xmlClone.createElementNS(wNs, "w:t");
@@ -3125,11 +3342,12 @@ ${refPromptText}
 
             const bodyRows = items.map((item, i) => {
                 const colorTag = item.uncertain ? `<w:color w:val="FF0000"/>` : `<w:color w:val="0071E3"/>`;
+                const locText = item.targetLocation ? ` [${item.targetLocation}]` : "";
                 const citeXml = includeCitations
                     ? `<w:p><w:r><w:rPr><w:color w:val="666666"/><w:sz w:val="18"/></w:rPr><w:t>แหล่งอ้างอิง: ${escapeXml(item.citation)}</w:t></w:r></w:p>`
                     : "";
                 return `
-                <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${i + 1}. ${escapeXml(item.label)}</w:t></w:r></w:p>
+                <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${i + 1}. ${escapeXml(item.label + locText)}</w:t></w:r></w:p>
                 <w:p><w:r><w:rPr>${colorTag}</w:rPr><w:t>${escapeXml(item.answer)}</w:t></w:r></w:p>
                 ${citeXml}`;
             }).join("");
@@ -3157,7 +3375,7 @@ ${refPromptText}
             const meta = appState.extractedCaseMeta || {};
             document.getElementById("summaryPlanBadge").textContent = appState.selectedPlanType;
             document.getElementById("summaryPatientName").textContent = `ผู้ป่วย: ${meta.patientName || "ไม่ระบุชื่อ"}`;
-            document.getElementById("summaryTimestamp").textContent = `บันทึกเมื่อ: ${new Date().toLocaleString("th-TH")}`;
+            document.getElementById("summaryTimestamp").textContent = `อัปเดตล่าสุด: ${new Date().toLocaleString("th-TH")}`;
             document.getElementById("summarySymptoms").textContent = meta.symptoms || "-";
             document.getElementById("summaryTreatment").textContent = meta.treatment || "-";
             document.getElementById("summaryDailyAction").textContent = meta.dailyAction || "-";
@@ -3183,9 +3401,14 @@ ${refPromptText}
 
             tbody.innerHTML = filtered.map(item => `
                 <tr class="${item.uncertain ? 'bg-[#FFEBEB]/40' : ''}">
-                    <td class="py-3 px-4 align-top font-medium text-[#1D1D1F]">${escapeHtml(item.label)}</td>
+                    <td class="py-3 px-4 align-top space-y-1">
+                        <div class="font-medium text-[#1D1D1F]">${escapeHtml(item.label)}</div>
+                        <div class="inline-block px-2 py-0.5 rounded-md bg-[#F5F9FF] border border-[#0071E3]/15 text-[10px] text-[#0071E3] font-medium">
+                            📍 เติมลง: ${escapeHtml(item.targetLocation || "ช่องที่ระบุในแบบฟอร์ม")}
+                        </div>
+                    </td>
                     <td class="py-3 px-4 align-top space-y-1.5">
-                        <div contenteditable="true" onblur="handleInlineAnswerEdit('${item.id}', this.innerText)" class="p-2 rounded-xl border border-transparent hover:border-black/15 focus:border-[#0071E3] focus:bg-white focus:outline-none ${item.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed">
+                        <div contenteditable="true" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="handleInlineAnswerEdit('${item.id}', this.innerText)" class="p-2 rounded-xl border border-transparent hover:border-black/15 focus:border-[#0071E3] focus:bg-white focus:outline-none ${item.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed">
                             ${escapeHtml(item.answer)}
                         </div>
                         <details class="citation-box text-[11px] text-[#86868B]">
@@ -3220,9 +3443,11 @@ ${refPromptText}
                     const logEntry = appState.caseLogs.find(c => c.id === appState.currentCaseId);
                     if (logEntry) {
                         logEntry.updatedAtMs = Date.now();
+                        logEntry.timeStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
                         logEntry.fieldsSnapshot = appState.filledResults.map(r => ({
                             id: r.id,
                             label: r.label,
+                            targetLocation: r.targetLocation,
                             answer: r.answer,
                             uncertain: r.uncertain,
                             citation: r.citation
@@ -3272,39 +3497,93 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // Case History Log & Knowledge Base Sync (Full Data + Collapsible Citations + Admin Control)
+        // Case History Log (Merge Same Patient + Last Updated Timestamp + Collapsible Summary)
         // ============================================================================
         async function saveCurrentCaseToHistory() {
             const meta = appState.extractedCaseMeta || {};
             const now = new Date();
-            const caseId = `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
-            appState.currentCaseId = caseId;
+            const patientName = meta.patientName || "ไม่ระบุชื่อ";
+            const pKey = normalizePatientKey(patientName);
+            const ownerKey = normalizeUserKey(appState.currentUser?.username || "guest");
 
-            const entry = {
-                id: caseId,
-                createdAtMs: now.getTime(),
-                updatedAtMs: now.getTime(),
-                ownerUsername: appState.currentUser?.username || "",
-                ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
-                dateStr: now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" }),
-                timeStr: now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false }),
-                templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
-                sourceFiles: appState.caseFiles.map(f => f.name),
-                planType: appState.selectedPlanType,
-                patientName: meta.patientName || "ไม่ระบุชื่อ",
-                symptoms: meta.symptoms || "-",
-                treatment: meta.treatment || "-",
-                dailyAction: meta.dailyAction || "-",
-                fieldsSnapshot: appState.filledResults.map(r => ({
-                    id: r.id,
-                    label: r.label,
-                    answer: r.answer,
-                    uncertain: Boolean(r.uncertain),
-                    citation: r.citation || "เอกสารข้อมูลเคสที่แนบ"
-                }))
-            };
+            const existingSamePatient = appState.caseLogs.find(c => {
+                const cOwner = normalizeUserKey(c.ownerUsername || "guest");
+                const cPKey = normalizePatientKey(c.patientName);
+                return cOwner === ownerKey && cPKey && pKey && cPKey === pKey && pKey !== "ไม่ระบุชื่อผู้ป่วย" && pKey !== "ไม่ระบุชื่อ";
+            });
 
-            appState.caseLogs.unshift(entry);
+            const newFields = appState.filledResults.map(r => ({
+                id: r.id,
+                label: r.label,
+                targetLocation: r.targetLocation || "",
+                answer: r.answer,
+                uncertain: Boolean(r.uncertain),
+                citation: r.citation || "เอกสารข้อมูลเคสที่แนบ"
+            }));
+
+            const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+            if (existingSamePatient) {
+                appState.currentCaseId = existingSamePatient.id;
+                existingSamePatient.updatedAtMs = now.getTime();
+                existingSamePatient.dateStr = dateStr;
+                existingSamePatient.timeStr = timeStr;
+                existingSamePatient.planType = appState.selectedPlanType;
+                existingSamePatient.templateName = appState.templateFile?.name || existingSamePatient.templateName || "แบบฟอร์มรายงาน";
+                existingSamePatient.sourceFiles = Array.from(new Set([...(existingSamePatient.sourceFiles || []), ...appState.caseFiles.map(f => f.name)]));
+                if (meta.symptoms && meta.symptoms !== "-") existingSamePatient.symptoms = meta.symptoms;
+                if (meta.treatment && meta.treatment !== "-") existingSamePatient.treatment = meta.treatment;
+                if (meta.dailyAction && meta.dailyAction !== "-") existingSamePatient.dailyAction = meta.dailyAction;
+
+                const fieldMap = new Map();
+                (existingSamePatient.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                newFields.forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                existingSamePatient.fieldsSnapshot = Array.from(fieldMap.values());
+
+                existingSamePatient.historyRevisions = existingSamePatient.historyRevisions || [];
+                existingSamePatient.historyRevisions.unshift({
+                    updatedAtMs: now.getTime(),
+                    dateStr,
+                    timeStr,
+                    planType: appState.selectedPlanType,
+                    templateName: appState.templateFile?.name || "",
+                    sourceFiles: appState.caseFiles.map(f => f.name)
+                });
+            } else {
+                const caseId = `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
+                appState.currentCaseId = caseId;
+
+                const entry = {
+                    id: caseId,
+                    createdAtMs: now.getTime(),
+                    updatedAtMs: now.getTime(),
+                    ownerUsername: appState.currentUser?.username || "",
+                    ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
+                    dateStr,
+                    timeStr,
+                    templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
+                    sourceFiles: appState.caseFiles.map(f => f.name),
+                    planType: appState.selectedPlanType,
+                    patientName,
+                    symptoms: meta.symptoms || "-",
+                    treatment: meta.treatment || "-",
+                    dailyAction: meta.dailyAction || "-",
+                    fieldsSnapshot: newFields,
+                    historyRevisions: [{
+                        updatedAtMs: now.getTime(),
+                        dateStr,
+                        timeStr,
+                        planType: appState.selectedPlanType,
+                        templateName: appState.templateFile?.name || "",
+                        sourceFiles: appState.caseFiles.map(f => f.name)
+                    }]
+                };
+                appState.caseLogs.unshift(entry);
+            }
+
+            const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+            appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             updateUserUI();
             await syncCasesAcrossDevices();
@@ -3325,6 +3604,7 @@ ${refPromptText}
             appState.filledResults = (target.fieldsSnapshot || []).map((f, idx) => ({
                 id: f.id || `slot_${idx + 1}`,
                 label: f.label || `หัวข้อที่ ${idx + 1}`,
+                targetLocation: f.targetLocation || "",
                 answer: f.answer || "-",
                 uncertain: Boolean(f.uncertain),
                 citation: f.citation || "บันทึกจากสมุดเคสผู้ป่วย"
@@ -3385,6 +3665,7 @@ ${refPromptText}
             container.innerHTML = visibleCases.map(c => {
                 const fields = c.fieldsSnapshot || [];
                 const sourceFiles = c.sourceFiles || [];
+                const revs = c.historyRevisions || [];
                 const rowsHtml = fields.length > 0
                     ? fields.map((f, idx) => `
                         <div class="p-2.5 rounded-xl bg-[#F5F5F7]/70 border border-black/5 space-y-1">
@@ -3392,6 +3673,7 @@ ${refPromptText}
                                 <p class="text-[11px] font-bold text-[#1D1D1F]">${idx + 1}. ${escapeHtml(f.label)}</p>
                                 ${f.uncertain ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FFEBEB] text-[#D70015] shrink-0">ควรตรวจสอบ</span>` : ""}
                             </div>
+                            ${f.targetLocation ? `<p class="text-[10px] text-[#0071E3] font-medium">📍 ตำแหน่งในฟอร์ม: ${escapeHtml(f.targetLocation)}</p>` : ""}
                             <p class="text-xs ${f.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed whitespace-pre-wrap">${escapeHtml(f.answer)}</p>
                             <details class="citation-box text-[11px] text-[#86868B] pt-0.5">
                                 <summary class="cursor-pointer inline-flex items-center gap-1 text-[#0071E3] hover:underline select-none font-medium">
@@ -3412,22 +3694,34 @@ ${refPromptText}
                             ${isAdmin && c.ownerDisplayName ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#FFF4E5] text-[#B25E00] shrink-0">👤 ${escapeHtml(c.ownerDisplayName)}</span>` : ""}
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[11px] text-[#86868B]">📅 ${escapeHtml(c.dateStr)} ${c.timeStr ? `• ${escapeHtml(c.timeStr)} น.` : ""}</span>
+                            <span class="text-[11px] font-semibold text-[#0071E3]">🕒 อัปเดตล่าสุด: ${escapeHtml(c.dateStr)} ${c.timeStr ? `${escapeHtml(c.timeStr)} น.` : ""}</span>
                             <button type="button" onclick="deleteCaseFromHistory('${c.id}')" class="p-1 rounded-lg hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] transition" title="ลบเคสนี้">
                                 🗑️
                             </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[#1D1D1F]">
-                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]"><strong>🩺 อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
-                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]"><strong>💊 การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
-                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]"><strong>📋 กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
-                    </div>
+                    <!-- Collapsible Case Summary Box -->
+                    <details open class="citation-box rounded-xl bg-[#F5F9FF] border border-[#0071E3]/15 p-3">
+                        <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#0071E3] select-none">
+                            <span>📌 สรุปข้อมูลเคส (อาการ • การรักษา • กิจกรรมวันนี้)</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#0071E3]/20">กดย่อ/ขยาย ▼</span>
+                        </summary>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[#1D1D1F] mt-2.5">
+                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>🩺 อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
+                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>💊 การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
+                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>📋 กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
+                        </div>
+                        ${revs.length > 1 ? `
+                            <div class="mt-2 pt-2 border-t border-black/5 text-[10px] text-[#86868B]">
+                                ประวัติการอัปเดตเคสนี้ (${revs.length} ครั้ง): ${revs.map(r => `${r.dateStr} ${r.timeStr || ""} (${r.planType})`).join(" • ")}
+                            </div>
+                        ` : ""}
+                    </details>
 
                     ${sourceFiles.length > 0 ? `
                         <details class="citation-box text-[11px] text-[#86868B]">
-                            <summary class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F9FF] text-[#0071E3] font-medium hover:bg-[#E8F2FF] transition select-none">
+                            <summary class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-medium hover:bg-[#E5E5EA] transition select-none">
                                 <span>📂 ไฟล์ต้นทางทั้งหมด (${sourceFiles.length} ไฟล์) • กดดู</span>
                             </summary>
                             <div class="mt-1.5 p-2.5 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] flex flex-wrap gap-1.5">
@@ -3438,7 +3732,7 @@ ${refPromptText}
 
                     <details class="citation-box border-t border-black/5 pt-2.5">
                         <summary class="cursor-pointer flex items-center justify-between text-xs font-semibold text-[#0071E3] hover:underline select-none">
-                            <span>📑 ดูข้อมูลทั้งหมดที่บันทึกไว้ในเคสนี้ (${fields.length} หัวข้อ + แหล่งอ้างอิง)</span>
+                            <span>📑 ดูข้อมูลทั้งหมดที่บันทึกไว้ในเคสนี้ (${fields.length} หัวข้อ + ตำแหน่งเติม + แหล่งอ้างอิง)</span>
                             <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#E8F2FF]">กดเปิด/ย่อ ▼</span>
                         </summary>
                         <div class="mt-2.5 space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -3456,7 +3750,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // Floating Nurse Cat Chat Assistant (น้องเนิส)
+        // Floating Nurse Cat Chat Assistant (น้องเนิส - With Multi-turn Memory)
         // ============================================================================
         window.toggleNurseChat = function(forceOpen) {
             const win = document.getElementById("nurseChatWindow");
@@ -3544,7 +3838,11 @@ ${refPromptText}
             const contextSummary = appState.filledResults.length > 0
                 ? `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"}) [อ้างอิง: ${r.citation}]`).join("\n")}`
                 : "";
-            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย\n${getRealTimeThaiContext()}${contextSummary}\n\nคำถามจากผู้ใช้: ${text}` });
+            const historySnippet = appState.chatHistory.length > 0
+                ? `\n[ประวัติบทสนทนาก่อนหน้า]:\n${appState.chatHistory.slice(-6).map(m => `${m.role === "user" ? "ผู้ใช้งาน" : "น้องเนิส"}: ${m.text}`).join("\n")}`
+                : "";
+
+            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย\n${getRealTimeThaiContext()}${contextSummary}${historySnippet}\n\nคำถามล่าสุดจากผู้ใช้: ${text}` });
 
             const pendingAttachments = [...appState.chatAttachments];
             pendingAttachments.forEach(att => {
@@ -3580,6 +3878,9 @@ ${refPromptText}
                 }
                 typingEl.remove();
                 if (!replyText) throw lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
+
+                appState.chatHistory.push({ role: "user", text: text || "(ส่งไฟล์แนบ)" });
+                appState.chatHistory.push({ role: "model", text: replyText });
 
                 const botBubble = document.createElement("div");
                 botBubble.className = "flex items-start gap-2";
