@@ -1479,6 +1479,7 @@
         }
 
         async function readGlobalCloudState() {
+            return null;
             const results = [];
             const channelKeys = getSyncChannelKeys();
             const blobUrl = getActiveBlobEndpoint();
@@ -1540,6 +1541,7 @@
         }
 
         async function writeGlobalCloudState(mutatorFn) {
+            return;
             const current = (await readGlobalCloudState()) || { users: {}, cases: [], deletedIds: [], updatedAt: Date.now() };
             const updated = mutatorFn({
                 users: { ...(current.users || {}) },
@@ -2165,18 +2167,7 @@
             try {
                 const safeUserKey = normalizeUserKey(username);
 
-                if (safeUserKey === "admin" && password === "admin1234") {
-                    appState.currentUser = {
-                        username: "admin",
-                        displayName: "แอดมินผู้ดูแลระบบ",
-                        ward: "ศูนย์ควบคุม Med Plan"
-                    };
-                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                    await syncCasesAcrossDevices();
-                    updateUserUI();
-                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถสร้างบัญชีและจัดการประวัติเคสทั้งหมดได้ในระบบครับ", "success");
-                    return;
-                }
+             
 
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken && normalizeUserKey(decodedToken.u) === safeUserKey) {
