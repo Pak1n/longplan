@@ -1136,12 +1136,145 @@
         let unsubscribeCases = null;
         const appId = typeof __app_id !== "undefined" ? __app_id : "medplan-studio-shared-v1";
 
-        // Dynamic Cloud Blob Registry (Auto-provisions a real CORS-enabled JSONBlob on first use!)
-        const DEFAULT_FALLBACK_BLOB = "https://jsonblob.com/api/jsonBlob/1345789102938475616";
-        const CLOUD_KV_BASE = "https://kvdb.io/A2k8vP9mX7qL4nR6wT1yZ";
+        // Deterministic Cross-Device Cloud Endpoints (Same URL on every device!)
+        const CLOUD_KV_NS = "https://kvdb.io/M7pQ9xL2vN8kR4wT6yZ1c";
+        const BACKUP_KV_NS = "https://keyvalue.immanuel.co/api/KeyVal";
+        const BACKUP_APP_KEY = "medplan_studio_v2026_global";
 
-        function getActiveBlobUrl() {
-            return localStorage.getItem("lp_shared_blob_url") || DEFAULT_FALLBACK_BLOB;
+        function normalizeUserKey(rawUsername) {
+            return String(rawUsername || "")
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, "")
+                .replace(/[^a-z0-9_.-]/g, "_");
+        }
+
+        function getLocalUsersMap() {
+            try {
+                return JSON.parse(localStorage.getItem("lp_local_users_db") || "{}");
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLocalUsersMap(map) {
+            localStorage.setItem("lp_local_users_db", JSON.stringify(map));
+        }
+
+        async function cloudGetUser(safeUserKey) {
+            // 1. Check Firebase if available
+            if (cloudReady && db && auth?.currentUser && firestoreFns) {
+                try {
+                    const userRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
+                    const snap = await firestoreFns.getDoc(userRef);
+                    if (snap.exists()) return snap.data();
+                } catch (e) {}
+            }
+
+            // 2. Check Primary Cross-Device KV Store (Identical URL on Mobile & Desktop)
+            try {
+                const res = await fetch(`${CLOUD_KV_NS}/u_${safeUserKey}?t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.pwHash) return data;
+                }
+            } catch (e) {}
+
+            // 3. Check Backup Cross-Device KeyValue Store
+            try {
+                const res2 = await fetch(`${BACKUP_KV_NS}/GetValue/${BACKUP_APP_KEY}/u_${safeUserKey}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (res2.ok) {
+                    const rawText = await res2.text();
+                    const parsedOnce = JSON.parse(rawText);
+                    const data = typeof parsedOnce === "string" ? JSON.parse(parsedOnce) : parsedOnce;
+                    if (data && data.pwHash) return data;
+                }
+            } catch (e) {}
+
+            // 4. Local cache fallback (same device)
+            const localMap = getLocalUsersMap();
+            if (localMap[safeUserKey]) return localMap[safeUserKey];
+            return null;
+        }
+
+        async function cloudSaveUser(safeUserKey, profileData) {
+            const localMap = getLocalUsersMap();
+            localMap[safeUserKey] = profileData;
+            saveLocalUsersMap(localMap);
+
+            const tasks = [];
+
+            if (cloudReady && db && auth?.currentUser && firestoreFns) {
+                const userRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
+                tasks.push(firestoreFns.setDoc(userRef, profileData, { merge: true }).catch(() => {}));
+            }
+
+            // Save to Primary Cross-Device KV Store
+            tasks.push(
+                fetch(`${CLOUD_KV_NS}/u_${safeUserKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+                    body: JSON.stringify(profileData)
+                }).catch(() => {})
+            );
+
+            // Save to Backup Cross-Device KeyValue Store
+            tasks.push(
+                fetch(`${BACKUP_KV_NS}/UpdateValue/${BACKUP_APP_KEY}/u_${safeUserKey}/${encodeURIComponent(JSON.stringify(profileData))}`, {
+                    method: "POST"
+                }).catch(() => {})
+            );
+
+            await Promise.all(tasks);
+        }
+
+        async function cloudGetUserCases(safeUserKey) {
+            try {
+                const res = await fetch(`${CLOUD_KV_NS}/c_${safeUserKey}?t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (res.ok) {
+                    const list = await res.json();
+                    if (Array.isArray(list)) return list;
+                }
+            } catch (e) {}
+
+            try {
+                const res2 = await fetch(`${BACKUP_KV_NS}/GetValue/${BACKUP_APP_KEY}/c_${safeUserKey}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (res2.ok) {
+                    const rawText = await res2.text();
+                    const parsedOnce = JSON.parse(rawText);
+                    const list = typeof parsedOnce === "string" ? JSON.parse(parsedOnce) : parsedOnce;
+                    if (Array.isArray(list)) return list;
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        async function cloudSaveUserCases(safeUserKey, casesArray) {
+            const compactCases = casesArray.slice(0, 30);
+            const tasks = [
+                fetch(`${CLOUD_KV_NS}/c_${safeUserKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+                    body: JSON.stringify(compactCases)
+                }).catch(() => {}),
+                fetch(`${BACKUP_KV_NS}/UpdateValue/${BACKUP_APP_KEY}/c_${safeUserKey}/${encodeURIComponent(JSON.stringify(compactCases))}`, {
+                    method: "POST"
+                }).catch(() => {})
+            ];
+            await Promise.all(tasks);
         }
 
         function getLocalUsersMap() {
@@ -1379,7 +1512,7 @@
 
         async function subscribeToUserCases(username) {
             if (!username) return;
-            const safeUserKey = username.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+            const safeUserKey = normalizeUserKey(username);
 
             const kvCases = await cloudGetUserCases(safeUserKey);
             if (kvCases && kvCases.length > 0) {
@@ -1512,10 +1645,10 @@
             const btn = document.getElementById("submitAuthBtn");
             const origText = btn.textContent;
             btn.disabled = true;
-            btn.textContent = "⏳ กำลังตรวจสอบข้อมูล...";
+            btn.textContent = "⏳ กำลังซิงค์ข้อมูลข้ามอุปกรณ์...";
 
             try {
-                const safeUserKey = username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+                const safeUserKey = normalizeUserKey(username);
                 const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
 
@@ -1571,7 +1704,7 @@
             }
             appState.currentUser.ward = newWard;
             localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-            const safeUserKey = appState.currentUser.username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+            const safeUserKey = normalizeUserKey(appState.currentUser.username);
             const existing = await cloudGetUser(safeUserKey) || {};
             await cloudSaveUser(safeUserKey, { ...existing, ward: newWard });
             updateUserUI();
@@ -1799,6 +1932,1136 @@
             upgVipBtn.disabled = tycoonState.money < vipCost;
             upgVipBtn.classList.toggle("opacity-50", upgVipBtn.disabled);
         }
+
+        // ============================================================================
+        // Core UI Helpers, Logs, Settings & Modals
+        // ============================================================================
+        function showMessage(msg, type = "info") {
+            const banner = document.getElementById("messageBanner");
+            const textEl = document.getElementById("messageText");
+            const iconEl = document.getElementById("messageIcon");
+            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "bg-[#E8F8EE]", "text-[#248A3D]", "bg-[#E8F2FF]", "text-[#0071E3]");
+            if (type === "error") {
+                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
+                iconEl.innerHTML = "❌";
+            } else if (type === "success") {
+                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
+                iconEl.innerHTML = "✅";
+            } else {
+                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
+                iconEl.innerHTML = "ℹ️";
+            }
+            textEl.innerHTML = msg;
+        }
+
+        window.hideMessage = function() {
+            document.getElementById("messageBanner").classList.add("hidden");
+        };
+
+        function appendLog(msg) {
+            const logBox = document.getElementById("logContainer");
+            if (!logBox) return;
+            const now = new Date().toTimeString().split(" ")[0];
+            const line = document.createElement("div");
+            line.textContent = `[${now}] ${msg}`;
+            logBox.appendChild(line);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function setProgress(percent, statusText) {
+            document.getElementById("progressSection").classList.remove("hidden");
+            document.getElementById("progressBarFill").style.width = `${percent}%`;
+            document.getElementById("progressPercentText").textContent = `${percent}%`;
+            if (statusText) document.getElementById("progressStatusText").textContent = statusText;
+        }
+
+        function getActiveApiKeys() {
+            const raw = (document.getElementById("customApiKeyInput").value || localStorage.getItem("lp_gemini_api_keys") || "").trim();
+            return raw.split(",").map(k => k.trim()).filter(Boolean);
+        }
+
+        document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+            document.getElementById("settingsModal").classList.add("hidden");
+        });
+
+        document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+            const keysVal = document.getElementById("customApiKeyInput").value.trim();
+            const clientVal = document.getElementById("googleClientIdInput").value.trim();
+            localStorage.setItem("lp_gemini_api_keys", keysVal);
+            localStorage.setItem("lp_google_client_id", clientVal);
+            appState.customApiKeys = keysVal.split(",").map(k => k.trim()).filter(Boolean);
+            appState.googleClientId = clientVal;
+            document.getElementById("settingsModal").classList.add("hidden");
+            showMessage("บันทึกการตั้งค่า API Key และ Google Drive Client ID เรียบร้อยแล้วครับ", "success");
+        });
+
+        document.getElementById("closeHistoryModalBtn").addEventListener("click", () => {
+            document.getElementById("historyModal").classList.add("hidden");
+        });
+
+        document.getElementById("logoutUserBtn").addEventListener("click", () => {
+            appState.currentUser = null;
+            localStorage.removeItem("lp_current_user");
+            updateUserUI();
+            document.getElementById("authModal").classList.add("hidden");
+            showMessage("ออกจากระบบเรียบร้อยแล้วครับ", "info");
+        });
+
+        // Plan Type & Model Pills
+        document.querySelectorAll(".plantype-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                appState.selectedPlanType = btn.dataset.plantype;
+                document.querySelectorAll(".plantype-pill").forEach(b => {
+                    b.className = b === btn
+                        ? "plantype-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition"
+                        : "plantype-pill px-3 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                });
+            });
+        });
+
+        document.querySelectorAll(".model-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                appState.selectedModel = btn.dataset.model;
+                document.querySelectorAll(".model-pill").forEach(b => {
+                    b.className = b === btn
+                        ? "model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition"
+                        : "model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                });
+            });
+        });
+
+        // Nurse Calculator Modal Helpers
+        window.openNurseCalcModal = function() {
+            document.getElementById("nurseCalcModal").classList.remove("hidden");
+        };
+        window.closeNurseCalcModal = function() {
+            document.getElementById("nurseCalcModal").classList.add("hidden");
+        };
+        window.calculateNurseTools = function() {
+            const w = parseFloat(document.getElementById("calcWeight").value);
+            const dose = parseFloat(document.getElementById("calcDosePerKg").value);
+            const freq = parseFloat(document.getElementById("calcFreq").value) || 1;
+            const doseRes = document.getElementById("calcDoseResult");
+            if (w > 0 && dose > 0) {
+                const totalDay = (w * dose).toFixed(2);
+                const perDose = (totalDay / freq).toFixed(2);
+                doseRes.innerHTML = `รวมทั้งวัน: <span class="text-[#0071E3]">${totalDay} mg/day</span> • แบ่งให้ครั้งละ <span class="text-[#248A3D]">${perDose} mg/dose</span>`;
+            }
+
+            const vol = parseFloat(document.getElementById("calcIvVol").value);
+            const hrs = parseFloat(document.getElementById("calcIvHours").value);
+            const drop = parseFloat(document.getElementById("calcDropFactor").value) || 20;
+            const ivRes = document.getElementById("calcIvResult");
+            if (vol > 0 && hrs > 0) {
+                const rateMlHr = (vol / hrs).toFixed(1);
+                const gttMin = Math.round((vol * drop) / (hrs * 60));
+                ivRes.innerHTML = `อัตราไหล: <span class="text-[#0071E3]">${rateMlHr} mL/hr</span> • หยด <span class="text-[#248A3D]">${gttMin} หยด/นาที (gtt/min)</span>`;
+            }
+        };
+
+        // ============================================================================
+        // Step 1: Upload Template File (DOCX / PDF / Image / Any)
+        // ============================================================================
+        const docxInput = document.getElementById("docxInput");
+        const docxDropzone = document.getElementById("docxDropzone");
+
+        ["dragenter", "dragover"].forEach(evt => {
+            docxDropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                docxDropzone.classList.add("dragover");
+            });
+        });
+        ["dragleave", "drop"].forEach(evt => {
+            docxDropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                docxDropzone.classList.remove("dragover");
+            });
+        });
+        docxDropzone.addEventListener("drop", e => {
+            if (e.dataTransfer?.files?.length) handleTemplateFile(e.dataTransfer.files[0]);
+        });
+        docxInput.addEventListener("change", e => {
+            if (e.target.files?.length) handleTemplateFile(e.target.files[0]);
+        });
+
+        document.getElementById("removeDocxBtn").addEventListener("click", e => {
+            e.stopPropagation();
+            appState.templateFile = null;
+            appState.isDocxTemplate = false;
+            appState.docxZip = null;
+            appState.documentXmlDoc = null;
+            appState.slots = [];
+            appState.templateMediaPart = null;
+            docxInput.value = "";
+            document.getElementById("docxEmptyState").classList.remove("hidden");
+            document.getElementById("docxLoadedState").classList.add("hidden");
+            document.getElementById("docxBadge").classList.add("hidden");
+        });
+
+        async function handleTemplateFile(file) {
+            try {
+                appState.templateFile = file;
+                const ext = (file.name.split(".").pop() || "FILE").toUpperCase();
+                document.getElementById("templateExtBadge").textContent = ext.slice(0, 5);
+                document.getElementById("docxFileName").textContent = file.name;
+                document.getElementById("docxEmptyState").classList.add("hidden");
+                document.getElementById("docxLoadedState").classList.remove("hidden");
+                document.getElementById("docxBadge").classList.remove("hidden");
+
+                if (file.name.toLowerCase().endsWith(".docx")) {
+                    const arrayBuf = await file.arrayBuffer();
+                    const zip = await JSZip.loadAsync(arrayBuf);
+                    const docXmlFile = zip.file("word/document.xml");
+                    if (!docXmlFile) throw new Error("ไม่พบโครงสร้าง word/document.xml ในไฟล์ .docx นี้");
+                    const xmlStr = await docXmlFile.async("string");
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
+
+                    appState.isDocxTemplate = true;
+                    appState.docxZip = zip;
+                    appState.documentXmlDoc = xmlDoc;
+                    appState.slots = extractDocxSlots(xmlDoc);
+                    document.getElementById("docxStats").textContent = `ตรวจพบโครงสร้าง .docx ต้นฉบับ • พบจุดกรอกข้อมูล ${appState.slots.length} จุด`;
+                } else {
+                    appState.isDocxTemplate = false;
+                    appState.docxZip = null;
+                    appState.documentXmlDoc = null;
+                    appState.slots = [];
+                    const base64Data = await fileToBase64(file);
+                    appState.templateMediaPart = {
+                        inlineData: {
+                            mimeType: file.type || guessMimeType(file.name),
+                            data: base64Data
+                        }
+                    };
+                    document.getElementById("docxStats").textContent = `ไฟล์ต้นฉบับรูปแบบ ${ext} • ระบบจะอ่านแบบฟอร์มและสร้างเป็นไฟล์ .docx ให้อัตโนมัติ`;
+                }
+            } catch (err) {
+                showMessage(`ไม่สามารถโหลดไฟล์แบบฟอร์มได้: ${err.message}`, "error");
+            }
+        }
+
+        function extractDocxSlots(xmlDoc) {
+            const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+            const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS(wNs, "p"));
+            const slots = [];
+            let slotIndex = 1;
+
+            paragraphs.forEach((p, pIdx) => {
+                const text = Array.from(p.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("");
+                const trimmed = text.trim();
+                const inTableCell = p.parentNode && p.parentNode.localName === "tc";
+
+                // Check for blanks like ..., ___, [ ], หรือช่องตารางว่างที่มีหัวข้ออยู่ช่องซ้ายมือ
+                const hasPlaceholder = /(\.{3,}|_{3,}|…{2,}|\[\s*\]|\(\s*\))/.test(trimmed);
+                const endsWithColon = /[:：]\s*$/.test(trimmed) && trimmed.length < 90;
+                let tableHeaderContext = "";
+
+                if (inTableCell) {
+                    const tc = p.parentNode;
+                    const tr = tc.parentNode;
+                    const cells = Array.from(tr.children).filter(el => el.localName === "tc");
+                    const cellIdx = cells.indexOf(tc);
+                    if (cellIdx > 0 && trimmed === "") {
+                        const leftText = Array.from(cells[cellIdx - 1].getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("").trim();
+                        if (leftText) tableHeaderContext = leftText;
+                    }
+                }
+
+                if (hasPlaceholder || endsWithColon || tableHeaderContext) {
+                    slots.push({
+                        id: `slot_${slotIndex++}`,
+                        pIdx,
+                        context: tableHeaderContext ? `ตารางหัวข้อ: ${tableHeaderContext}` : (trimmed || `ย่อหน้าที่ ${pIdx + 1}`),
+                        mode: tableHeaderContext ? "append_cell" : (hasPlaceholder ? "replace_blank" : "append_after")
+                    });
+                }
+            });
+            return slots;
+        }
+
+        // ============================================================================
+        // Step 2: Multiple Case Files Upload + Google Drive Link (Multi-Image & Multi-File)
+        // ============================================================================
+        const caseFilesInput = document.getElementById("caseFilesInput");
+        const caseDropzone = document.getElementById("caseDropzone");
+
+        ["dragenter", "dragover"].forEach(evt => {
+            caseDropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                caseDropzone.classList.add("dragover");
+            });
+        });
+        ["dragleave", "drop"].forEach(evt => {
+            caseDropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                caseDropzone.classList.remove("dragover");
+            });
+        });
+        caseDropzone.addEventListener("drop", e => {
+            if (e.dataTransfer?.files?.length) addLocalCaseFiles(e.dataTransfer.files);
+        });
+        caseFilesInput.addEventListener("change", e => {
+            if (e.target.files?.length) {
+                addLocalCaseFiles(e.target.files);
+                caseFilesInput.value = "";
+            }
+        });
+
+        async function addLocalCaseFiles(fileList) {
+            const files = Array.from(fileList);
+            for (const file of files) {
+                const mime = file.type || guessMimeType(file.name);
+                const isImage = mime.startsWith("image/");
+                const previewUrl = isImage ? URL.createObjectURL(file) : null;
+                appState.caseFiles.push({
+                    id: `cf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    name: file.name,
+                    mimeType: mime,
+                    fileObj: file,
+                    previewUrl,
+                    source: "local"
+                });
+            }
+            renderCaseFilesGrid();
+        }
+
+        window.removeCaseFile = function(id) {
+            appState.caseFiles = appState.caseFiles.filter(f => f.id !== id);
+            renderCaseFilesGrid();
+        };
+
+        function renderCaseFilesGrid() {
+            const grid = document.getElementById("previewGrid");
+            const badge = document.getElementById("filesCountBadge");
+            badge.textContent = `${appState.caseFiles.length} ไฟล์`;
+
+            if (appState.caseFiles.length === 0) {
+                grid.classList.add("hidden");
+                grid.innerHTML = "";
+                return;
+            }
+
+            grid.classList.remove("hidden");
+            grid.innerHTML = appState.caseFiles.map(item => `
+                <div class="relative group rounded-2xl bg-white border border-black/10 p-2 shadow-2xs flex flex-col justify-between">
+                    <button type="button" onclick="removeCaseFile('${item.id}')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#FF3B30] text-white text-xs font-bold shadow-sm opacity-90 hover:opacity-100 z-10 flex items-center justify-center">✕</button>
+                    <div class="h-24 rounded-xl bg-[#F5F5F7] overflow-hidden flex items-center justify-center">
+                        ${item.previewUrl
+                            ? `<img src="${item.previewUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">`
+                            : `<span class="text-xs font-bold text-[#0071E3] uppercase px-2 text-center">${escapeHtml((item.name.split(".").pop() || "FILE").slice(0, 6))}</span>`
+                        }
+                    </div>
+                    <div class="pt-1.5 px-0.5">
+                        <p class="text-[11px] font-medium text-[#1D1D1F] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
+                        <span class="text-[9px] text-[#86868B]">${item.source === "drive" ? "☁️ Google Drive" : "📎 ในเครื่อง"}</span>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // Fetch Multi-Image / Multi-File from Google Drive Public Link (Folder or Single File)
+        document.getElementById("fetchDriveBtn").addEventListener("click", async () => {
+            const url = document.getElementById("driveLinkInput").value.trim();
+            if (!url) {
+                showMessage("กรุณาวางลิงก์โฟลเดอร์ หรือลิงก์ไฟล์ Google Drive ก่อนครับ", "error");
+                return;
+            }
+
+            const btn = document.getElementById("fetchDriveBtn");
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "⏳ กำลังดึงไฟล์...";
+            document.getElementById("progressSection").classList.remove("hidden");
+            appendLog("🔗 กำลังเชื่อมต่อและตรวจสอบลิงก์ Google Drive...");
+
+            try {
+                const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+                const fileMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+
+                if (folderMatch) {
+                    const folderId = folderMatch[1];
+                    await fetchMultipleFilesFromDriveFolder(folderId);
+                } else if (fileMatch) {
+                    const fileId = fileMatch[1];
+                    await fetchSingleFileFromDrive(fileId, url);
+                } else {
+                    throw new Error("รูปแบบลิงก์ Google Drive ไม่ถูกต้อง กรุณาคัดลอกลิงก์โฟลเดอร์ (/folders/...) หรือลิงก์ไฟล์ (/file/d/...)");
+                }
+                renderCaseFilesGrid();
+            } catch (err) {
+                appendLog(`❌ Error: ${err.message}`);
+                showMessage(`ดึงไฟล์จากลิงก์ไม่สำเร็จ: ${err.message}<br><span class="text-xs">คำแนะนำ: ตรวจสอบว่าเปิดแชร์ไฟล์/โฟลเดอร์เป็น <strong>"ทุกคนที่มีลิงก์ (Anyone with the link)"</strong> และใส่ Gemini API Key ในตั้งค่า ⚙️ แล้ว</span>`, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        });
+
+        async function fetchWithCorsFallback(targetUrl, asBlob = false) {
+            const proxies = [
+                targetUrl,
+                `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+            ];
+            let lastErr = null;
+            for (const proxyUrl of proxies) {
+                try {
+                    const res = await fetch(proxyUrl);
+                    if (res.ok) {
+                        return asBlob ? await res.blob() : await res.text();
+                    }
+                    lastErr = new Error(`HTTP ${res.status}`);
+                } catch (e) {
+                    lastErr = e;
+                }
+            }
+            throw lastErr || new Error("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Google Drive ได้");
+        }
+
+        async function fetchMultipleFilesFromDriveFolder(folderId) {
+            const keys = getActiveApiKeys();
+            let items = [];
+
+            // Method 1: Use Google Drive API v3 with API Key (Supports multi-images & multi-files cleanly!)
+            if (keys.length > 0) {
+                const apiUrl = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+trashed=false&fields=files(id,name,mimeType)&pageSize=50&key=${encodeURIComponent(keys[0])}`;
+                try {
+                    const res = await fetch(apiUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        items = (data.files || []).filter(f => f.mimeType !== "application/vnd.google-apps.folder");
+                    }
+                } catch (e) {}
+            }
+
+            // Method 2: Fallback HTML scraping via CORS proxy if API key didn't list files
+            if (items.length === 0) {
+                const folderPageUrl = `https://drive.google.com/drive/folders/${folderId}`;
+                const html = await fetchWithCorsFallback(folderPageUrl, false);
+                const idMatches = [...html.matchAll(/\["([a-zA-Z0-9_-]{25,45})"/g)].map(m => m[1]);
+                const uniqueIds = [...new Set(idMatches)].filter(id => id !== folderId).slice(0, 25);
+                items = uniqueIds.map((id, idx) => ({
+                    id,
+                    name: `Drive_File_${idx + 1}.jpg`,
+                    mimeType: "image/jpeg"
+                }));
+            }
+
+            if (items.length === 0) {
+                throw new Error("ไม่พบไฟล์ในโฟลเดอร์นี้ หรือโฟลเดอร์ไม่ได้ตั้งค่าแชร์สาธารณะ (Anyone with the link)");
+            }
+
+            appendLog(`📂 พบไฟล์ทั้งหมด ${items.length} รายการในโฟลเดอร์ กำลังดาวน์โหลดทีละไฟล์...`);
+            let loadedCount = 0;
+
+            for (const item of items) {
+                try {
+                    const blob = await downloadDriveItemBlob(item.id, item.mimeType, keys[0]);
+                    if (blob && blob.size > 200) {
+                        const finalMime = blob.type && blob.type !== "application/octet-stream" ? blob.type : (item.mimeType || "image/jpeg");
+                        const isImage = finalMime.startsWith("image/");
+                        const fileObj = new File([blob], item.name, { type: finalMime });
+                        appState.caseFiles.push({
+                            id: `cf_drv_${item.id}_${Date.now()}`,
+                            name: item.name,
+                            mimeType: finalMime,
+                            fileObj,
+                            previewUrl: isImage ? URL.createObjectURL(fileObj) : null,
+                            source: "drive"
+                        });
+                        loadedCount++;
+                        appendLog(`✅ ดึงสำเร็จ (${loadedCount}/${items.length}): ${item.name}`);
+                    }
+                } catch (e) {
+                    appendLog(`⚠️ ข้ามไฟล์ ${item.name}: ${e.message}`);
+                }
+            }
+
+            if (loadedCount === 0) {
+                throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากโฟลเดอร์ได้ กรุณาตรวจสอบสิทธิ์การแชร์ 'ทุกคนที่มีลิงก์'");
+            }
+            showMessage(`ดึงรูปภาพและไฟล์จากโฟลเดอร์ Google Drive สำเร็จ ${loadedCount} ไฟล์!`, "success");
+        }
+
+        async function fetchSingleFileFromDrive(fileId, originalUrl) {
+            const keys = getActiveApiKeys();
+            let fileName = `Drive_Document_${fileId.slice(0, 6)}.pdf`;
+            let mimeType = "application/pdf";
+
+            if (originalUrl.includes("/document/d/")) {
+                fileName = `Google_Doc_${fileId.slice(0, 6)}.docx`;
+                mimeType = "application/vnd.google-apps.document";
+            } else if (originalUrl.includes("/spreadsheets/d/")) {
+                fileName = `Google_Sheet_${fileId.slice(0, 6)}.pdf`;
+                mimeType = "application/vnd.google-apps.spreadsheet";
+            } else if (keys.length > 0) {
+                try {
+                    const metaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?fields=name,mimeType&key=${encodeURIComponent(keys[0])}`);
+                    if (metaRes.ok) {
+                        const meta = await metaRes.json();
+                        if (meta.name) fileName = meta.name;
+                        if (meta.mimeType) mimeType = meta.mimeType;
+                    }
+                } catch (e) {}
+            }
+
+            const blob = await downloadDriveItemBlob(fileId, mimeType, keys[0]);
+            const finalMime = blob.type && blob.type !== "application/octet-stream" ? blob.type : mimeType;
+            if (finalMime.startsWith("image/") && !/\.(jpg|jpeg|png|webp)$/i.test(fileName)) {
+                fileName = fileName.replace(/\.[^.]+$/, "") + ".jpg";
+            }
+            const fileObj = new File([blob], fileName, { type: finalMime });
+            appState.caseFiles.push({
+                id: `cf_drv_${fileId}_${Date.now()}`,
+                name: fileName,
+                mimeType: finalMime,
+                fileObj,
+                previewUrl: finalMime.startsWith("image/") ? URL.createObjectURL(fileObj) : null,
+                source: "drive"
+            });
+            appendLog(`✅ ดึงไฟล์เดี่ยวสำเร็จ: ${fileName}`);
+            showMessage(`ดึงไฟล์ "${fileName}" จาก Google Drive สำเร็จ!`, "success");
+        }
+
+        async function downloadDriveItemBlob(fileId, mimeType, apiKey) {
+            if (mimeType === "application/vnd.google-apps.document") {
+                return await fetchWithCorsFallback(`https://docs.google.com/document/d/${fileId}/export?format=docx`, true);
+            }
+            if (mimeType === "application/vnd.google-apps.spreadsheet") {
+                return await fetchWithCorsFallback(`https://docs.google.com/spreadsheets/d/${fileId}/export?format=pdf`, true);
+            }
+            if (apiKey) {
+                try {
+                    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${encodeURIComponent(apiKey)}`);
+                    if (res.ok) return await res.blob();
+                } catch (e) {}
+            }
+            return await fetchWithCorsFallback(`https://drive.google.com/uc?export=download&id=${fileId}`, true);
+        }
+
+        // ============================================================================
+        // Step 3: Gemini AI Processing, Image Enhancement & DOCX Generation
+        // ============================================================================
+        document.getElementById("startProcessBtn").addEventListener("click", async () => {
+            if (appState.isProcessing) return;
+
+            const keys = getActiveApiKeys();
+            if (keys.length === 0) {
+                document.getElementById("settingsModal").classList.remove("hidden");
+                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในหน้าต่างตั้งค่าก่อนเริ่มประมวลผลครับ", "error");
+                return;
+            }
+            if (!appState.templateFile) {
+                showMessage("กรุณาอัปโหลด <strong>ไฟล์แบบฟอร์มรายงานต้นฉบับ</strong> ในขั้นตอนที่ 1 ก่อนครับ", "error");
+                return;
+            }
+            if (appState.caseFiles.length === 0) {
+                showMessage("กรุณาอัปโหลดไฟล์ข้อมูลเคสผู้ป่วย หรือดึงไฟล์จากลิงก์ Google Drive ในขั้นตอนที่ 2 ก่อนครับ", "error");
+                return;
+            }
+
+            appState.isProcessing = true;
+            const btn = document.getElementById("startProcessBtn");
+            btn.disabled = true;
+            document.getElementById("logContainer").innerHTML = "";
+            setProgress(10, "กำลังเตรียมไฟล์และปรับความคมชัดลายมือใน RAM...");
+            appendLog("🚀 เริ่มต้นประมวลผลแบบ Zero-Disk (ใช้ RAM & Gemini AI)");
+
+            try {
+                const enhanceEnabled = document.getElementById("enhanceToggle").checked;
+                const contentParts = [];
+
+                // Attach template if non-docx
+                if (!appState.isDocxTemplate && appState.templateMediaPart) {
+                    contentParts.push({ text: "นี่คือไฟล์แบบฟอร์มรายงานต้นฉบับที่ต้องวิเคราะห์หัวข้อและกรอกข้อมูล:" });
+                    contentParts.push(appState.templateMediaPart);
+                }
+
+                // Attach all case files (with optional handwriting enhancement for images)
+                for (let i = 0; i < appState.caseFiles.length; i++) {
+                    const item = appState.caseFiles[i];
+                    appendLog(`📄 เตรียมไฟล์ (${i + 1}/${appState.caseFiles.length}): ${item.name}`);
+                    if (item.mimeType.startsWith("image/") && enhanceEnabled) {
+                        const enhancedB64 = await enhanceHandwritingImage(item.fileObj);
+                        contentParts.push({ inlineData: { mimeType: "image/jpeg", data: enhancedB64 } });
+                    } else {
+                        const b64 = await fileToBase64(item.fileObj);
+                        contentParts.push({ inlineData: { mimeType: item.mimeType || "application/pdf", data: b64 } });
+                    }
+                    setProgress(15 + Math.round(((i + 1) / appState.caseFiles.length) * 25), `เตรียมข้อมูลไฟล์ ${i + 1}/${appState.caseFiles.length}...`);
+                }
+
+                // Check reference Short Plan case if selected
+                const refCaseId = document.getElementById("referenceCaseSelect").value;
+                const refCase = appState.caseLogs.find(c => c.id === refCaseId);
+                const refPromptText = refCase
+                    ? `\nฐานข้อมูลอ้างอิงจากเคสเดิม (${refCase.planType} - ${refCase.patientName}):\n- อาการ: ${refCase.symptoms}\n- การรักษา: ${refCase.treatment}\n- รายละเอียด: ${refCase.dailyAction}`
+                    : "";
+
+                const slotsInstruction = appState.isDocxTemplate && appState.slots.length > 0
+                    ? `รายการช่องว่างในไฟล์แบบฟอร์มต้นฉบับที่ต้องกรอก:\n${appState.slots.map(s => `- id: "${s.id}" | บริบท: "${s.context}"`).join("\n")}`
+                    : `จงแยกหัวข้อสำคัญทั้งหมดจากแบบฟอร์มต้นฉบับแล้วสร้างรายการคำตอบให้ครบทุกหัวข้อ (ใช้ id เป็น "slot_1", "slot_2", ...)`;
+
+                const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
+จงวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น:
+${slotsInstruction}
+${refPromptText}
+
+กฎการกรอกข้อมูล:
+1. ถ้าข้อมูลชัดเจน ให้ระบุค่าที่ถูกต้องครบถ้วนตามหลักการพยาบาล และตั้งค่า "uncertain": false
+2. ถ้าลายมืออ่านยาก ข้อมูลกำกวม ไม่พบในเอกสาร หรือต้องให้ผู้ใช้งานตรวจสอบซ้ำ ให้ตั้งค่า "uncertain": true (ระบบจะไฮไลท์สีแดงให้ตรวจสอบ)
+3. ระบุ "citation" ว่าข้อมูลแต่ละข้อดึงมาจากไฟล์ชื่ออะไร หน้าไหน หรือส่วนใดของชาร์ต
+4. สรุปข้อมูลภาพรวมของเคสใน "caseSummary" (ชื่อคนไข้, อาการสำคัญ/การวินิจฉัย, การรักษาและยาที่ได้รับ, สิ่งที่ดำเนินการวันนี้)`;
+
+                contentParts.push({ text: prompt });
+
+                setProgress(50, "🤖 กำลังให้ Gemini AI วิเคราะห์โครงสร้างแบบฟอร์มและแกะลายมือ...");
+                appendLog(`🤖 ส่งข้อมูลไปยังโมเดล ${appState.selectedModel}...`);
+
+                const aiJson = await callGeminiStructured(keys[0], appState.selectedModel, contentParts);
+
+                setProgress(80, "✍️ กำลังเขียนคำตอบลงในไฟล์ Word (.docx)...");
+                appendLog("✍️ กำลังจัดเรียงคำตอบลงแบบฟอร์มต้นฉบับและสร้างไฟล์สรุป...");
+
+                appState.filledResults = (aiJson.fields || []).map((f, i) => ({
+                    id: f.id || `slot_${i + 1}`,
+                    label: f.label || (appState.slots[i]?.context || `หัวข้อที่ ${i + 1}`),
+                    answer: f.answer || "-",
+                    uncertain: Boolean(f.uncertain),
+                    citation: f.citation || "เอกสารข้อมูลเคสที่แนบ"
+                }));
+
+                appState.extractedCaseMeta = aiJson.caseSummary || {
+                    patientName: "ไม่ระบุชื่อผู้ป่วย",
+                    symptoms: "-",
+                    treatment: "-",
+                    dailyAction: "-"
+                };
+
+                await rebuildDocxOutputs();
+                await saveCurrentCaseToHistory();
+
+                setProgress(100, "✅ ประมวลผลเสร็จสมบูรณ์ 100%!");
+                appendLog("🎉 สำเร็จ! พร้อมดาวน์โหลดทั้ง 2 รูปแบบแล้ว");
+                renderResultsSection();
+            } catch (err) {
+                appendLog(`❌ Error: ${err.message}`);
+                showMessage(`เกิดข้อผิดพลาดระหว่างประมวลผล: ${err.message}`, "error");
+            } finally {
+                appState.isProcessing = false;
+                btn.disabled = false;
+            }
+        });
+
+        async function callGeminiStructured(apiKey, modelName, parts) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const payload = {
+                contents: [{ role: "user", parts }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            caseSummary: {
+                                type: "OBJECT",
+                                properties: {
+                                    patientName: { type: "STRING" },
+                                    symptoms: { type: "STRING" },
+                                    treatment: { type: "STRING" },
+                                    dailyAction: { type: "STRING" }
+                                },
+                                required: ["patientName", "symptoms", "treatment", "dailyAction"]
+                            },
+                            fields: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        id: { type: "STRING" },
+                                        label: { type: "STRING" },
+                                        answer: { type: "STRING" },
+                                        uncertain: { type: "BOOLEAN" },
+                                        citation: { type: "STRING" }
+                                    },
+                                    required: ["id", "label", "answer", "uncertain", "citation"]
+                                }
+                            }
+                        },
+                        required: ["caseSummary", "fields"]
+                    }
+                }
+            };
+
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error?.message || `HTTP ${res.status}`);
+            }
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("ไม่ได้รับผลลัพธ์จาก Gemini AI");
+            return JSON.parse(rawText);
+        }
+
+        async function rebuildDocxOutputs() {
+            // 1. Build Filled Original Form (.docx)
+            if (appState.isDocxTemplate && appState.docxZip && appState.documentXmlDoc) {
+                const xmlClone = appState.documentXmlDoc.cloneNode(true);
+                const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+                const paragraphs = Array.from(xmlClone.getElementsByTagNameNS(wNs, "p"));
+
+                appState.slots.forEach((slot, idx) => {
+                    const resItem = appState.filledResults.find(r => r.id === slot.id) || appState.filledResults[idx];
+                    if (!resItem) return;
+                    const p = paragraphs[slot.pIdx];
+                    if (!p) return;
+
+                    const run = xmlClone.createElementNS(wNs, "w:r");
+                    const rPr = xmlClone.createElementNS(wNs, "w:rPr");
+                    if (resItem.uncertain) {
+                        const color = xmlClone.createElementNS(wNs, "w:color");
+                        color.setAttributeNS(wNs, "w:val", "FF0000");
+                        rPr.appendChild(color);
+                    }
+                    const bold = xmlClone.createElementNS(wNs, "w:b");
+                    rPr.appendChild(bold);
+                    run.appendChild(rPr);
+
+                    const t = xmlClone.createElementNS(wNs, "w:t");
+                    t.setAttribute("xml:space", "preserve");
+                    t.textContent = ` ${resItem.answer}`;
+                    run.appendChild(t);
+                    p.appendChild(run);
+                });
+
+                const serializer = new XMLSerializer();
+                const updatedXml = serializer.serializeToString(xmlClone);
+                appState.docxZip.file("word/document.xml", updatedXml);
+                appState.finalDocxBlob = await appState.docxZip.generateAsync({ type: "blob" });
+            } else {
+                // Generate clean .docx from extracted answers if template was PDF/Image
+                appState.finalDocxBlob = await createCleanDocxBlob(
+                    `${appState.selectedPlanType} - ${appState.extractedCaseMeta?.patientName || "รายงานผู้ป่วย"}`,
+                    appState.filledResults,
+                    false
+                );
+            }
+
+            // 2. Build Matched Answers Summary (.docx)
+            appState.matchedAnswersBlob = await createCleanDocxBlob(
+                `สรุปคำตอบที่แมทช์กับแบบฟอร์ม (${appState.selectedPlanType})`,
+                appState.filledResults,
+                true
+            );
+        }
+
+        async function createCleanDocxBlob(title, items, includeCitations) {
+            const zip = new JSZip();
+            zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`);
+            zip.folder("_rels").file(".rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+
+            const bodyRows = items.map((item, i) => {
+                const colorTag = item.uncertain ? `<w:color w:val="FF0000"/>` : `<w:color w:val="0071E3"/>`;
+                const citeXml = includeCitations
+                    ? `<w:p><w:r><w:rPr><w:color w:val="666666"/><w:sz w:val="18"/></w:rPr><w:t>แหล่งอ้างอิง: ${escapeXml(item.citation)}</w:t></w:r></w:p>`
+                    : "";
+                return `
+                <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${i + 1}. ${escapeXml(item.label)}</w:t></w:r></w:p>
+                <w:p><w:r><w:rPr>${colorTag}</w:rPr><w:t>${escapeXml(item.answer)}</w:t></w:r></w:p>
+                ${citeXml}`;
+            }).join("");
+
+            zip.folder("word").file("document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>${escapeXml(title)}</w:t></w:r></w:p>
+    ${bodyRows}
+  </w:body>
+</w:document>`);
+
+            return await zip.generateAsync({ type: "blob" });
+        }
+
+        // ============================================================================
+        // Step 4: Render Results, Inline Editing & Dual Download Buttons
+        // ============================================================================
+        let currentFilter = "all";
+
+        function renderResultsSection() {
+            const sec = document.getElementById("resultSection");
+            sec.classList.remove("hidden");
+
+            const meta = appState.extractedCaseMeta || {};
+            document.getElementById("summaryPlanBadge").textContent = appState.selectedPlanType;
+            document.getElementById("summaryPatientName").textContent = `ผู้ป่วย: ${meta.patientName || "ไม่ระบุชื่อ"}`;
+            document.getElementById("summaryTimestamp").textContent = `บันทึกเมื่อ: ${new Date().toLocaleString("th-TH")}`;
+            document.getElementById("summarySymptoms").textContent = meta.symptoms || "-";
+            document.getElementById("summaryTreatment").textContent = meta.treatment || "-";
+            document.getElementById("summaryDailyAction").textContent = meta.dailyAction || "-";
+
+            updatePreviewTableStats();
+            renderPreviewRows();
+            sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function updatePreviewTableStats() {
+            const total = appState.filledResults.length;
+            const uncertainCount = appState.filledResults.filter(r => r.uncertain).length;
+            document.getElementById("statTotalFilled").textContent = total;
+            document.getElementById("statConfident").textContent = total - uncertainCount;
+            document.getElementById("statUncertain").textContent = uncertainCount;
+        }
+
+        function renderPreviewRows() {
+            const tbody = document.getElementById("previewTableBody");
+            const filtered = currentFilter === "red"
+                ? appState.filledResults.filter(r => r.uncertain)
+                : appState.filledResults;
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="${item.uncertain ? 'bg-[#FFEBEB]/40' : ''}">
+                    <td class="py-3 px-4 align-top font-medium text-[#1D1D1F]">${escapeHtml(item.label)}</td>
+                    <td class="py-3 px-4 align-top space-y-1.5">
+                        <div contenteditable="true" onblur="handleInlineAnswerEdit('${item.id}', this.innerText)" class="p-2 rounded-xl border border-transparent hover:border-black/15 focus:border-[#0071E3] focus:bg-white focus:outline-none ${item.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed">
+                            ${escapeHtml(item.answer)}
+                        </div>
+                        <details class="citation-box text-[11px] text-[#86868B]">
+                            <summary class="cursor-pointer inline-flex items-center gap-1 text-[#0071E3] hover:underline select-none">
+                                <span>📎 แหล่งอ้างอิง</span>
+                            </summary>
+                            <p class="mt-1 p-2 rounded-lg bg-[#F5F5F7] text-[#1D1D1F]">${escapeHtml(item.citation)}</p>
+                        </details>
+                    </td>
+                    <td class="py-3 px-4 align-top text-center">
+                        ${item.uncertain
+                            ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBEB] text-[#D70015]">ควรตรวจสอบ</span>`
+                            : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">ชัดเจน</span>`
+                        }
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        window.handleInlineAnswerEdit = async function(id, newText) {
+            const target = appState.filledResults.find(r => r.id === id);
+            if (!target) return;
+            const cleaned = newText.trim();
+            if (cleaned && cleaned !== target.answer) {
+                target.answer = cleaned;
+                target.uncertain = false;
+                updatePreviewTableStats();
+                renderPreviewRows();
+                await rebuildDocxOutputs();
+            }
+        };
+
+        document.getElementById("filterAllBtn").addEventListener("click", () => {
+            currentFilter = "all";
+            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white";
+            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FFEBEB] text-[#D70015]";
+            renderPreviewRows();
+        });
+
+        document.getElementById("filterRedBtn").addEventListener("click", () => {
+            currentFilter = "red";
+            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#D70015] text-white";
+            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F]";
+            renderPreviewRows();
+        });
+
+        document.getElementById("downloadFilledFormBtn").addEventListener("click", () => {
+            if (!appState.finalDocxBlob) return;
+            const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
+            triggerBlobDownload(appState.finalDocxBlob, `${baseName}_กรอกเสร็จแล้ว.docx`);
+        });
+
+        document.getElementById("downloadMatchedAnswersBtn").addEventListener("click", () => {
+            if (!appState.matchedAnswersBlob) return;
+            const baseName = (appState.extractedCaseMeta?.patientName || "Patient_Case").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+            triggerBlobDownload(appState.matchedAnswersBlob, `สรุปคำตอบแมทช์ฟอร์ม_${baseName}.docx`);
+        });
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        // ============================================================================
+        // Case History Log & Knowledge Base Sync
+        // ============================================================================
+        async function saveCurrentCaseToHistory() {
+            const meta = appState.extractedCaseMeta || {};
+            const now = new Date();
+            const entry = {
+                id: `case_${Date.now()}`,
+                createdAtMs: now.getTime(),
+                dateStr: now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" }),
+                planType: appState.selectedPlanType,
+                patientName: meta.patientName || "ไม่ระบุชื่อ",
+                symptoms: meta.symptoms || "-",
+                treatment: meta.treatment || "-",
+                dailyAction: meta.dailyAction || "-"
+            };
+
+            appState.caseLogs.unshift(entry);
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+
+            if (appState.currentUser?.username) {
+                const safeUserKey = normalizeUserKey(appState.currentUser.username);
+                await cloudSaveUserCases(safeUserKey, appState.caseLogs);
+                if (cloudReady && db && auth?.currentUser && firestoreFns) {
+                    const docRef = firestoreFns.doc(db, "artifacts", appId, "public", "data", `cases_${safeUserKey}`, entry.id);
+                    await firestoreFns.setDoc(docRef, entry).catch(() => {});
+                }
+            }
+        }
+
+        function renderCaseHistoryModal() {
+            const container = document.getElementById("historyListContainer");
+            if (appState.caseLogs.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-xs sm:text-sm text-[#86868B]">ยังไม่มีประวัติเคสที่บันทึกไว้ เมื่อกดวิเคราะห์รายงาน ระบบจะบันทึกให้อัตโนมัติครับ</div>`;
+                return;
+            }
+            container.innerHTML = appState.caseLogs.map(c => `
+                <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.planType === 'Short Plan' ? 'bg-[#E8F8EE] text-[#248A3D]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${escapeHtml(c.planType)}</span>
+                            <h4 class="text-sm font-bold text-[#1D1D1F]">${escapeHtml(c.patientName)}</h4>
+                        </div>
+                        <span class="text-[11px] text-[#86868B]">📅 ${escapeHtml(c.dateStr)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[#1D1D1F]">
+                        <div class="p-2 rounded-xl bg-[#F5F5F7]"><strong>อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
+                        <div class="p-2 rounded-xl bg-[#F5F5F7]"><strong>การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
+                        <div class="p-2 rounded-xl bg-[#F5F5F7]"><strong>กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ============================================================================
+        // Floating Nurse Cat Chat Assistant (น้องเนิส)
+        // ============================================================================
+        window.toggleNurseChat = function(forceOpen) {
+            const win = document.getElementById("nurseChatWindow");
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : win.classList.contains("hidden");
+            win.classList.toggle("hidden", !shouldOpen);
+        };
+
+        document.getElementById("clearChatBtn").addEventListener("click", () => {
+            appState.chatHistory = [];
+            document.getElementById("chatMessagesBox").innerHTML = `
+                <div class="bg-white rounded-2xl px-3.5 py-2.5 text-xs text-[#1D1D1F] shadow-2xs border border-black/5">
+                    ล้างประวัติแชทเรียบร้อยแล้วค่ะ เมี๊ยว~ 🐱 ถามคำถามใหม่ได้เลยนะคะ!
+                </div>`;
+        });
+
+        document.getElementById("chatFileInput").addEventListener("change", async e => {
+            const files = Array.from(e.target.files || []);
+            for (const f of files) {
+                const b64 = await fileToBase64(f);
+                appState.chatAttachments.push({
+                    name: f.name,
+                    mimeType: f.type || guessMimeType(f.name),
+                    data: b64
+                });
+            }
+            renderChatAttachments();
+            e.target.value = "";
+        });
+
+        function renderChatAttachments() {
+            const list = document.getElementById("chatAttachedList");
+            if (appState.chatAttachments.length === 0) {
+                list.classList.add("hidden");
+                list.innerHTML = "";
+                return;
+            }
+            list.classList.remove("hidden");
+            list.innerHTML = appState.chatAttachments.map((a, i) => `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F2FF] text-[#0071E3] text-[10px] font-medium">
+                    📎 ${escapeHtml(a.name)}
+                    <button type="button" onclick="removeChatAttachment(${i})" class="font-bold ml-1">✕</button>
+                </span>
+            `).join("");
+        }
+
+        window.removeChatAttachment = function(idx) {
+            appState.chatAttachments.splice(idx, 1);
+            renderChatAttachments();
+        };
+
+        window.sendQuickPrompt = function(text) {
+            toggleNurseChat(true);
+            document.getElementById("chatInput").value = text;
+            sendNurseChatMessage();
+        };
+
+        document.getElementById("sendChatBtn").addEventListener("click", sendNurseChatMessage);
+        document.getElementById("chatInput").addEventListener("keydown", e => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendNurseChatMessage();
+            }
+        });
+
+        async function sendNurseChatMessage() {
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text && appState.chatAttachments.length === 0) return;
+
+            const keys = getActiveApiKeys();
+            if (keys.length === 0) {
+                document.getElementById("settingsModal").classList.remove("hidden");
+                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่า ⚙️ ก่อนคุยกับน้องเนิสครับ", "error");
+                return;
+            }
+
+            const box = document.getElementById("chatMessagesBox");
+            const userBubble = document.createElement("div");
+            userBubble.className = "flex justify-end";
+            userBubble.innerHTML = `<div class="bg-[#0071E3] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-[13px] max-w-[85%] leading-relaxed shadow-2xs">${escapeHtml(text || "(ส่งไฟล์แนบ)")}</div>`;
+            box.appendChild(userBubble);
+
+            const parts = [];
+            const contextSummary = appState.filledResults.length > 0
+                ? `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"})`).join("\n")}`
+                : "";
+            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย${contextSummary}\n\nคำถามจากผู้ใช้: ${text}` });
+
+            appState.chatAttachments.forEach(att => {
+                parts.push({ inlineData: { mimeType: att.mimeType, data: att.data } });
+            });
+
+            input.value = "";
+            appState.chatAttachments = [];
+            renderChatAttachments();
+
+            const typingEl = document.createElement("div");
+            typingEl.className = "text-[11px] text-[#86868B] animate-pulse";
+            typingEl.textContent = "🐱 น้องเนิสกำลังพิมพ์คำตอบ...";
+            box.appendChild(typingEl);
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(keys[0])}`;
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ role: "user", parts }] })
+                });
+                const data = await res.json();
+                typingEl.remove();
+                if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ขออภัยค่ะ น้องเนิสไม่สามารถประมวลผลคำตอบได้ในขณะนี้";
+
+                const botBubble = document.createElement("div");
+                botBubble.className = "flex items-start gap-2";
+                botBubble.innerHTML = `<div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] whitespace-pre-wrap">${escapeHtml(reply)}</div>`;
+                box.appendChild(botBubble);
+                box.scrollTop = box.scrollHeight;
+            } catch (err) {
+                typingEl.remove();
+                const errBubble = document.createElement("div");
+                errBubble.className = "text-xs text-[#D70015] bg-[#FFEBEB] p-2.5 rounded-xl";
+                errBubble.textContent = `❌ น้องเนิสขัดข้อง: ${err.message}`;
+                box.appendChild(errBubble);
+            }
+        }
+
+        // ============================================================================
+        // File & Image Encoding Helpers
+        // ============================================================================
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result).split(",")[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function enhanceHandwritingImage(file) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const maxDim = 2200;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = maxDim / Math.max(w, h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.filter = "contrast(1.18) brightness(1.03)";
+                    ctx.drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+                };
+                img.onerror = async () => {
+                    URL.revokeObjectURL(url);
+                    resolve(await fileToBase64(file));
+                };
+                img.src = url;
+            });
+        }
+
+        function guessMimeType(filename) {
+            const ext = (filename.split(".").pop() || "").toLowerCase();
+            const map = {
+                jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic",
+                pdf: "application/pdf", txt: "text/plain",
+                docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            };
+            return map[ext] || "application/octet-stream";
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeXml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&apos;");
+        }
+
+        // Boot Initialization
+        updateUserUI();
+        initCloudSync();
     </script>
 </body>
 </html>
