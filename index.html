@@ -1093,6 +1093,9 @@
                     }
                     <p class="text-[11px] font-medium text-[#1D1D1F] truncate w-full px-1">${item.name}</p>
                 </div>
+            `).join("");
+        }
+
         // Public Drive Folder Fetcher (Reusable helper)
         async function fetchFilesFromPublicDriveUrl(url, silent = false) {
             const match = url.match(/folders\/([a-zA-Z0-9_-]+)/);
@@ -1667,6 +1670,62 @@ ${JSON.stringify(batch)}`;
             btn.textContent = "✓ คัดลอกแล้ว";
             setTimeout(() => btn.textContent = orig, 1500);
         }
+
+        // ============================================================================
+        // Preview Table & Download Handler
+        // ============================================================================
+        function renderPreviewTable(filterMode = "all") {
+            const tbody = document.getElementById("previewTableBody");
+            const items = filterMode === "red"
+                ? appState.filledResults.filter(i => i.confident === false)
+                : appState.filledResults;
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-[#86868B]">ไม่พบรายการในหมวดหมู่นี้</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => {
+                const isConf = item.confident === true;
+                return `
+                    <tr class="${isConf ? "" : "bg-[#FFEBEB]/40"}">
+                        <td class="py-2.5 px-4 font-medium text-[#1D1D1F] align-top">${(item.label || `ช่องที่ ${item.id}`).replace(/</g, "&lt;")}</td>
+                        <td class="py-2.5 px-4 text-[#1D1D1F] align-top whitespace-pre-wrap">${(item.filled_text || "").replace(/</g, "&lt;")}</td>
+                        <td class="py-2.5 px-4 text-center align-top">
+                            ${isConf
+                                ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">ชัดเจน</span>`
+                                : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBEB] text-[#D70015]">ไฮไลท์แดง</span>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("filterAllBtn").addEventListener("click", () => {
+            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white";
+            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FFEBEB] text-[#D70015]";
+            renderPreviewTable("all");
+        });
+
+        document.getElementById("filterRedBtn").addEventListener("click", () => {
+            document.getElementById("filterRedBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#D70015] text-white";
+            document.getElementById("filterAllBtn").className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F]";
+            renderPreviewTable("red");
+        });
+
+        document.getElementById("downloadDocxBtn").addEventListener("click", () => {
+            if (!appState.finalDocxBlob) return;
+            const outFileName = `กรอกแล้ว_${(appState.templateFile?.name || "LongPlan").replace(/\.[^/.]+$/, "")}.docx`;
+            const url = URL.createObjectURL(appState.finalDocxBlob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = outFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        });
     </script>
 </body>
 </html>
