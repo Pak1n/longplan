@@ -752,25 +752,86 @@
     <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบันทึกประวัติการทำงาน</h3>
+                <div>
+                    <h3 id="authModalTitle" class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบัญชีผู้ใช้งาน</h3>
+                    <p class="text-[11px] text-[#86868B]">ซิงค์ข้อมูลเคสผู้ป่วยข้ามอุปกรณ์อัตโนมัติ (iPad / iPhone / คอมพิวเตอร์)</p>
+                </div>
                 <button type="button" id="closeAuthModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <p class="text-xs text-[#86868B] leading-relaxed">เข้าสู่ระบบเพื่อผูกบันทึกข้อมูลคนไข้ วันที่ทำรายงาน และคลังฐานข้อมูล Short Plan / Long Plan เข้ากับชื่อบัญชีของคุณ</p>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👩‍⚕️ ชื่อผู้ใช้งาน / นักศึกษาพยาบาล / อีเมล</label>
-                    <input type="text" id="authUserNameInput" placeholder="เช่น นศ.พย. สุวรา หรือ email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+
+            <!-- Segmented Switcher: เข้าสู่ระบบ / สมัครสมาชิกใหม่ -->
+            <div id="authModeTabs" class="grid grid-cols-2 p-1 rounded-full bg-[#F5F5F7] border border-black/5">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
+                    🔑 เข้าสู่ระบบ
+                </button>
+                <button type="button" id="tabRegisterBtn" onclick="switchAuthMode('register')" class="py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
+                    ✨ สร้างบัญชีใหม่
+                </button>
+            </div>
+
+            <!-- Logged-in Profile View (แสดงเมื่อล็อกอินอยู่แล้ว) -->
+            <div id="loggedInProfileView" class="hidden space-y-3 p-4 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-[#86868B]">บัญชีที่กำลังใช้งาน (ซิงค์ข้ามอุปกรณ์แล้ว)</p>
+                        <p id="profileDisplayName" class="text-base font-bold text-[#1D1D1F] mt-0.5">-</p>
+                        <p id="profileDisplayWard" class="text-xs text-[#0071E3] font-medium mt-0.5">-</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">● ซิงค์ออนไลน์</span>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🏥 วอร์ด / หอผู้ป่วย (ไม่บังคับ)</label>
-                    <input type="text" id="authWardInput" placeholder="เช่น กุมารเวชกรรม 2" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                <div class="pt-2 border-t border-black/5 space-y-2">
+                    <label class="block text-xs font-semibold text-[#1D1D1F]">🏥 อัปเดตหอผู้ป่วย / วอร์ดปัจจุบัน:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="updateWardInput" placeholder="เช่น กุมารเวชกรรม 2" class="flex-1 px-3 py-2 rounded-xl bg-white border border-black/10 text-xs focus:border-[#0071E3] focus:outline-none">
+                        <button type="button" id="saveUpdatedWardBtn" class="px-3.5 py-2 rounded-xl bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition">บันทึกวอร์ด</button>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end">
+                    <button type="button" id="logoutUserBtn" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">ออกจากระบบ</button>
                 </div>
             </div>
-            <div class="flex items-center justify-between pt-2">
-                <button type="button" id="logoutUserBtn" class="hidden px-4 py-2 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">ออกจากระบบ</button>
-                <button type="button" id="saveUserAuthBtn" class="apple-btn-primary px-5 py-2.5 text-sm ml-auto">เข้าสู่ระบบ & บันทึก</button>
+
+            <!-- Login & Registration Form -->
+            <div id="authFormContainer" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👤 ชื่อผู้ใช้งาน (Username) หรือ อีเมล</label>
+                    <input type="text" id="authUsernameInput" placeholder="ตั้งชื่อผู้ใช้ภาษาอังกฤษหรืออีเมล เช่น suwara01" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน (Password)</label>
+                    <input type="password" id="authPasswordInput" placeholder="กรอกรหัสผ่านของคุณ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                </div>
+
+                <!-- Extra Fields for Registration (แสดงเมื่อเลือกสร้างบัญชีใหม่) -->
+                <div id="registerExtraFields" class="hidden space-y-3 pt-1 border-t border-black/5">
+                    <div>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👩‍⚕️ ชื่อ-นามสกุลที่แสดงในรายงาน</label>
+                        <input type="text" id="authDisplayNameInput" placeholder="เช่น นศ.พย. สุวรา ใจดี" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🏥 ตอนนี้ขึ้นฝึก / ปฏิบัติงานที่วอร์ดไหนคะ? <span class="text-[#FF3B30]">*</span></label>
+                        <input type="text" id="authWardInput" placeholder="เช่น กุมารเวชกรรม 2, อายุรกรรมหญิง, ศัลยกรรมเด็ก..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Forgot Password -> Contact Admin Box -->
+                <div class="pt-1 flex items-center justify-between text-xs">
+                    <button type="button" id="forgotPasswordBtn" class="text-[#86868B] hover:text-[#0071E3] underline">
+                        ลืมรหัสผ่านใช่ไหม?
+                    </button>
+                    <span class="text-[11px] text-[#248A3D]">☁️ ซิงค์ข้อมูลข้ามอุปกรณ์อัตโนมัติ</span>
+                </div>
+
+                <div id="forgotPasswordAlert" class="hidden p-3.5 rounded-2xl bg-[#FFF4E5] border border-[#FF9500]/30 text-xs text-[#1D1D1F] space-y-1.5">
+                    <p class="font-bold text-[#B25E00]">🛡️ ลืมรหัสผ่าน — กรุณาติดต่อแอดมินผู้ดูแลระบบ</p>
+                    <p class="text-[11px] leading-relaxed">เพื่อความปลอดภัยของข้อมูลผู้ป่วย ระบบไม่อนุญาตให้รีเซ็ตรหัสผ่านอัตโนมัติ กรุณาแจ้ง <strong>ชื่อผู้ใช้งาน (Username)</strong> และ <strong>วอร์ด</strong> ให้แอดมินตรวจสอบและตั้งรหัสผ่านใหม่ให้ค่ะ</p>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" id="submitAuthBtn" class="apple-btn-primary w-full py-3 text-sm font-semibold">เข้าสู่ระบบ</button>
+                </div>
             </div>
         </div>
     </div>
@@ -793,7 +854,54 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================================
+        // Cloud Database Setup (Cross-Device Sync across iPhone, iPad & Desktop)
+        // ============================================================================
+        let db = null;
+        let auth = null;
+        let cloudReady = false;
+        let unsubscribeCases = null;
+        const appId = typeof __app_id !== "undefined" ? __app_id : "longplan-studio-app";
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === "undefined") return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        cloudReady = true;
+                        if (appState.currentUser && appState.currentUser.username) {
+                            subscribeToUserCases(appState.currentUser.username);
+                        }
+                    }
+                });
+            } catch (e) {
+                console.warn("Cloud sync fallback to local mode:", e);
+            }
+        }
+
+        async function hashPassword(password) {
+            const msgBuffer = new TextEncoder().encode(password + "_longplan_salt");
+            const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
         // ============================================================================
         // State Management
         // ============================================================================
@@ -819,7 +927,390 @@
             chatHistory: [],
             chatAttachments: [],
             currentUser: JSON.parse(localStorage.getItem("lp_current_user") || "null"),
-            caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]")
+            caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]"),
+            authMode: "login"
+        };
+
+        // Sync inputs with saved localStorage values
+        const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
+        if (savedKeysStr) {
+            document.getElementById("customApiKeyInput").value = savedKeysStr;
+        }
+        if (appState.googleClientId) {
+            document.getElementById("googleClientIdInput").value = appState.googleClientId;
+        }
+
+        // ============================================================================
+        // User Authentication (Username/Password + Ward + Cross-Device Sync)
+        // ============================================================================
+        function subscribeToUserCases(username) {
+            if (!cloudReady || !db || !auth.currentUser || !username) return;
+            if (unsubscribeCases) unsubscribeCases();
+
+            const safeUserKey = username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+            const casesCol = collection(db, "artifacts", appId, "public", "data", `cases_${safeUserKey}`);
+
+            unsubscribeCases = onSnapshot(casesCol, (snapshot) => {
+                const cloudList = [];
+                snapshot.forEach(docSnap => {
+                    cloudList.push(docSnap.data());
+                });
+                cloudList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                appState.caseLogs = cloudList;
+                localStorage.setItem("lp_case_logs", JSON.stringify(cloudList));
+                updateUserUI();
+                if (!document.getElementById("historyModal").classList.contains("hidden")) {
+                    renderCaseHistoryModal();
+                }
+            }, (err) => {
+                console.warn("Case sync listener notice:", err);
+            });
+        }
+
+        function updateUserUI() {
+            const label = document.getElementById("userAuthLabel");
+            const subtitle = document.getElementById("historyUserSubtitle");
+            if (appState.currentUser && appState.currentUser.username) {
+                const display = appState.currentUser.displayName || appState.currentUser.username;
+                const wardText = appState.currentUser.ward ? ` • วอร์ด${appState.currentUser.ward}` : "";
+                label.textContent = `👤 ${display}${wardText}`;
+                subtitle.textContent = `บัญชี: ${display} (${appState.currentUser.username})${wardText} • ซิงค์ข้ามอุปกรณ์แล้ว`;
+            } else {
+                label.textContent = "👤 เข้าสู่ระบบ / สร้างบัญชี";
+                subtitle.textContent = "เข้าสู่ระบบเพื่อซิงค์เคสข้ามเครื่อง (iPad / iPhone / คอมพิวเตอร์)";
+            }
+            document.getElementById("savedCasesCountBadge").textContent = appState.caseLogs.length;
+            refreshReferenceCaseDropdown();
+        }
+
+        function refreshReferenceCaseDropdown() {
+            const sel = document.getElementById("referenceCaseSelect");
+            sel.innerHTML = `<option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>` +
+                appState.caseLogs.map(log => `<option value="${log.id}">[${log.planType}] ${log.patientName} (${log.dateStr})</option>`).join("");
+        }
+
+        window.switchAuthMode = function(mode) {
+            appState.authMode = mode;
+            const tabLogin = document.getElementById("tabLoginBtn");
+            const tabReg = document.getElementById("tabRegisterBtn");
+            const extraFields = document.getElementById("registerExtraFields");
+            const submitBtn = document.getElementById("submitAuthBtn");
+            document.getElementById("forgotPasswordAlert").classList.add("hidden");
+
+            if (mode === "register") {
+                tabReg.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
+                tabLogin.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                extraFields.classList.remove("hidden");
+                submitBtn.textContent = "✨ สร้างบัญชีใหม่ & เข้าสู่ระบบ";
+            } else {
+                tabLogin.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
+                tabReg.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                extraFields.classList.add("hidden");
+                submitBtn.textContent = "🔑 เข้าสู่ระบบ";
+            }
+        };
+
+        const authModal = document.getElementById("authModal");
+        document.getElementById("userAuthBtn").addEventListener("click", () => {
+            document.getElementById("forgotPasswordAlert").classList.add("hidden");
+            if (appState.currentUser && appState.currentUser.username) {
+                document.getElementById("authModalTitle").textContent = "ข้อมูลบัญชี & การซิงค์ข้ามอุปกรณ์";
+                document.getElementById("authModeTabs").classList.add("hidden");
+                document.getElementById("authFormContainer").classList.add("hidden");
+                document.getElementById("loggedInProfileView").classList.remove("hidden");
+                document.getElementById("profileDisplayName").textContent = `${appState.currentUser.displayName || appState.currentUser.username} (@${appState.currentUser.username})`;
+                document.getElementById("profileDisplayWard").textContent = `🏥 หอผู้ป่วย (วอร์ด): ${appState.currentUser.ward || "ยังไม่ระบุ"}`;
+                document.getElementById("updateWardInput").value = appState.currentUser.ward || "";
+            } else {
+                document.getElementById("authModalTitle").textContent = "เข้าสู่ระบบ / สร้างบัญชีใหม่";
+                document.getElementById("authModeTabs").classList.remove("hidden");
+                document.getElementById("authFormContainer").classList.remove("hidden");
+                document.getElementById("loggedInProfileView").classList.add("hidden");
+                switchAuthMode("login");
+            }
+            authModal.classList.remove("hidden");
+        });
+        document.getElementById("closeAuthModalBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+
+        document.getElementById("forgotPasswordBtn").addEventListener("click", () => {
+            document.getElementById("forgotPasswordAlert").classList.toggle("hidden");
+        });
+
+        document.getElementById("saveUpdatedWardBtn").addEventListener("click", async () => {
+            if (!appState.currentUser) return;
+            const newWard = document.getElementById("updateWardInput").value.trim();
+            appState.currentUser.ward = newWard;
+            localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+            document.getElementById("profileDisplayWard").textContent = `🏥 หอผู้ป่วย (วอร์ด): ${newWard || "ยังไม่ระบุ"}`;
+            updateUserUI();
+
+            if (cloudReady && db && auth.currentUser) {
+                const safeUserKey = appState.currentUser.username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey), {
+                    ward: newWard
+                }, { merge: true }).catch(() => {});
+            }
+            showMessage("อัปเดตข้อมูลวอร์ดเรียบร้อยแล้วค่ะ", "success");
+        });
+
+        document.getElementById("submitAuthBtn").addEventListener("click", async () => {
+            const username = document.getElementById("authUsernameInput").value.trim();
+            const password = document.getElementById("authPasswordInput").value;
+            const displayName = document.getElementById("authDisplayNameInput").value.trim();
+            const ward = document.getElementById("authWardInput").value.trim();
+
+            if (!username || !password) {
+                showMessage("กรุณากรอกชื่อผู้ใช้งานและรหัสผ่านให้ครบถ้วนค่ะ", "error");
+                return;
+            }
+
+            if (appState.authMode === "register" && !ward) {
+                showMessage("กรุณาระบุว่าตอนนี้ขึ้นฝึกหรือปฏิบัติงานที่วอร์ดไหนด้วยนะคะ", "error");
+                return;
+            }
+
+            const submitBtn = document.getElementById("submitAuthBtn");
+            submitBtn.disabled = true;
+
+            try {
+                const safeUserKey = username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+                const pwHash = await hashPassword(password);
+                const localAccounts = JSON.parse(localStorage.getItem("lp_local_accounts") || "{}");
+
+                if (appState.authMode === "register") {
+                    // Check if username exists in Cloud or Local
+                    if (cloudReady && db && auth.currentUser) {
+                        const userRef = doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
+                        const existingSnap = await getDoc(userRef);
+                        if (existingSnap.exists()) {
+                            throw new Error("ชื่อผู้ใช้งานนี้ถูกสร้างไว้แล้ว กรุณาใช้ชื่ออื่นหรือกดแท็บ 'เข้าสู่ระบบ' ค่ะ");
+                        }
+                        const profileData = {
+                            username,
+                            pwHash,
+                            displayName: displayName || username,
+                            ward,
+                            createdAt: new Date().toISOString()
+                        };
+                        await setDoc(userRef, profileData);
+                    } else if (localAccounts[safeUserKey]) {
+                        throw new Error("ชื่อผู้ใช้งานนี้มีในระบบแล้ว กรุณากดแท็บ 'เข้าสู่ระบบ' ค่ะ");
+                    }
+
+                    localAccounts[safeUserKey] = { username, pwHash, displayName: displayName || username, ward };
+                    localStorage.setItem("lp_local_accounts", JSON.stringify(localAccounts));
+
+                    appState.currentUser = { username, displayName: displayName || username, ward };
+                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    if (cloudReady) subscribeToUserCases(username);
+
+                    authModal.classList.add("hidden");
+                    updateUserUI();
+                    showMessage(`สร้างบัญชีสำเร็จ! ยินดีต้อนรับคุณ ${appState.currentUser.displayName} (วอร์ด${ward}) พร้อมบันทึกและซิงค์เคสข้ามอุปกรณ์แล้วค่ะ`, "success");
+                } else {
+                    // Login Flow
+                    let authenticatedProfile = null;
+                    if (cloudReady && db && auth.currentUser) {
+                        const userRef = doc(db, "artifacts", appId, "public", "data", "users_registry", safeUserKey);
+                        const snap = await getDoc(userRef);
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            if (data.pwHash !== pwHash) {
+                                throw new Error("รหัสผ่านไม่ถูกต้องค่ะ (หากลืมรหัสผ่าน กรุณากด 'ลืมรหัสผ่าน' เพื่อติดต่อแอดมิน)");
+                            }
+                            authenticatedProfile = { username: data.username, displayName: data.displayName || data.username, ward: data.ward || "" };
+                        }
+                    }
+
+                    if (!authenticatedProfile && localAccounts[safeUserKey]) {
+                        if (localAccounts[safeUserKey].pwHash !== pwHash) {
+                            throw new Error("รหัสผ่านไม่ถูกต้องค่ะ (หากลืมรหัสผ่าน กรุณากด 'ลืมรหัสผ่าน' เพื่อติดต่อแอดมิน)");
+                        }
+                        authenticatedProfile = {
+                            username: localAccounts[safeUserKey].username,
+                            displayName: localAccounts[safeUserKey].displayName,
+                            ward: localAccounts[safeUserKey].ward || ""
+                        };
+                    }
+
+                    if (!authenticatedProfile) {
+                        throw new Error("ไม่พบบัญชีผู้ใช้นี้ในระบบ กรุณากดแท็บ 'สร้างบัญชีใหม่' ก่อนนะคะ");
+                    }
+
+                    appState.currentUser = authenticatedProfile;
+                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    if (cloudReady) subscribeToUserCases(authenticatedProfile.username);
+
+                    authModal.classList.add("hidden");
+                    updateUserUI();
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับกลับมาค่ะ คุณ ${authenticatedProfile.displayName} (ซิงค์ข้อมูลเคสทั้งหมดเรียบร้อย)`, "success");
+                }
+            } catch (err) {
+                showMessage(err.message, "error");
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        document.getElementById("logoutUserBtn").addEventListener("click", () => {
+            if (unsubscribeCases) { unsubscribeCases(); unsubscribeCases = null; }
+            appState.currentUser = null;
+            appState.caseLogs = [];
+            localStorage.removeItem("lp_current_user");
+            localStorage.removeItem("lp_case_logs");
+            authModal.classList.add("hidden");
+            updateUserUI();
+            showMessage("ออกจากระบบเรียบร้อยแล้วค่ะ", "info");
+        });
+
+        const historyModal = document.getElementById("historyModal");
+        document.getElementById("openHistoryBtn").addEventListener("click", () => {
+            renderCaseHistoryModal();
+            historyModal.classList.remove("hidden");
+        });
+        document.getElementById("closeHistoryModalBtn").addEventListener("click", () => historyModal.classList.add("hidden"));
+
+        async function saveCaseToHistoryLog(meta, filledList) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString("th-TH", { year: "numeric", month: "short", day: "numeric" });
+            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+            const caseId = `case_${Date.now()}`;
+
+            const entry = {
+                id: caseId,
+                createdAtMs: Date.now(),
+                dateStr,
+                timeStr,
+                author: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
+                ward: appState.currentUser?.ward || "",
+                planType: appState.selectedPlanType,
+                templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
+                patientName: meta?.patient_name || "ไม่ระบุชื่อผู้ป่วย",
+                symptoms: meta?.symptoms || "ไม่มีข้อมูลอาการระบุชัดเจน",
+                treatment: meta?.treatment || "ไม่มีข้อมูลการรักษาระบุชัดเจน",
+                dailyAction: meta?.daily_action || `จัดทำรายงาน ${appState.selectedPlanType} (${filledList.length} หัวข้อ)`,
+                structuredFacts: (meta?.structured_facts || []).slice(0, 40),
+                filledSummary: filledList.slice(0, 50).map(f => ({ label: f.label || "", text: f.filled_text || "", source: f.source || "" }))
+            };
+
+            appState.caseLogs.unshift(entry);
+            if (appState.caseLogs.length > 100) appState.caseLogs.pop();
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+
+            // Sync to Cloud Database so changing device shows all saved cases immediately
+            if (cloudReady && db && auth.currentUser && appState.currentUser?.username) {
+                const safeUserKey = appState.currentUser.username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+                await setDoc(doc(db, "artifacts", appId, "public", "data", `cases_${safeUserKey}`, caseId), entry).catch(e => {
+                    console.warn("Cloud case save warning:", e);
+                });
+            }
+
+            return entry;
+        }
+
+        window.deleteCaseLog = async function(id) {
+            appState.caseLogs = appState.caseLogs.filter(c => c.id !== id);
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+            renderCaseHistoryModal();
+
+            if (cloudReady && db && auth.currentUser && appState.currentUser?.username) {
+                const safeUserKey = appState.currentUser.username.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+                await deleteDoc(doc(db, "artifacts", appId, "public", "data", `cases_${safeUserKey}`, id)).catch(() => {});
+            }
+        };
+
+        window.useCaseAsReference = function(id) {
+            document.getElementById("referenceCaseSelect").value = id;
+            historyModal.classList.add("hidden");
+            showMessage("เลือกฐานข้อมูลเคสนี้เรียบร้อยแล้ว! ระบบจะนำข้อมูลอาการและการรักษามาช่วยเติมในรายงานถัดไป", "success");
+        };
+
+        function renderCaseHistoryModal() {
+            const container = document.getElementById("historyListContainer");
+            if (appState.caseLogs.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-sm text-[#86868B]">ยังไม่มีประวัติการทำเคสที่บันทึกไว้ เมื่อประมวลผลเสร็จระบบจะบันทึกและซิงค์ข้ามอุปกรณ์ให้อัตโนมัติครับ</div>`;
+                return;
+            }
+            container.innerHTML = appState.caseLogs.map(log => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${log.planType === 'Short Plan' ? 'bg-[#FFF4E5] text-[#B25E00]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${log.planType}</span>
+                                <h4 class="font-bold text-sm sm:text-base text-[#1D1D1F]">👤 ${log.patientName}</h4>
+                            </div>
+                            <p class="text-[11px] text-[#86868B] mt-1">📅 วันที่ ${log.dateStr} เวลา ${log.timeStr} น. • ผู้บันทึก: ${log.author}${log.ward ? ` (วอร์ด${log.ward})` : ""}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="useCaseAsReference('${log.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] hover:bg-[#D1F2DD] transition">
+                                🧠 ใช้เป็นฐานข้อมูล
+                            </button>
+                            <button type="button" onclick="deleteCaseLog('${log.id}')" class="p-1.5 rounded-full text-[#86868B] hover:text-[#D70015] hover:bg-[#FFEBEB] transition" title="ลบบันทึกนี้">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-[#F5F5F7]/70 p-3 rounded-xl">
+                        <div><span class="text-[#86868B] block">อาการสำคัญ:</span><strong class="text-[#1D1D1F]">${log.symptoms}</strong></div>
+                        <div><span class="text-[#86868B] block">การรักษา/ยา:</span><strong class="text-[#1D1D1F]">${log.treatment}</strong></div>
+                        <div><span class="text-[#86868B] block">สิ่งที่ทำวันนี้:</span><strong class="text-[#1D1D1F]">${log.dailyAction}</strong></div>
+                    </div>
+                    <details class="citation-box text-xs">
+                        <summary class="cursor-pointer text-[#0071E3] font-medium hover:underline inline-flex items-center gap-1">
+                            <span>📂 ดูรายละเอียดหัวข้อที่วิเคราะห์แยกไว้ (${log.structuredFacts?.length || log.filledSummary?.length || 0} รายการ)</span>
+                        </summary>
+                        <div class="mt-2 p-3 rounded-xl bg-[#F5F5F7] space-y-1.5 max-h-40 overflow-y-auto text-[11px]">
+                            ${(log.structuredFacts && log.structuredFacts.length > 0
+                                ? log.structuredFacts.map(f => `<div><strong>• ${f.topic}:</strong> ${f.detail} <span class="text-[#86868B]">(${f.source || 'จากเอกสารเคส'})</span></div>`).join("")
+                                : log.filledSummary.map(f => `<div><strong>• ${f.label}:</strong> ${f.text}</div>`).join("")
+                            )}
+                        </div>
+                    </details>
+                </div>
+            `).join("");
+        }
+
+        initCloudSync();
+        updateUserUI();
+
+        window.toggleNurseChat = function(forceState) {
+            const win = document.getElementById("nurseChatWindow");
+            const isHidden = win.classList.contains("hidden");
+            const shouldOpen = typeof forceState === "boolean" ? forceState : isHidden;
+            if (shouldOpen) {
+                win.classList.remove("hidden");
+                setTimeout(() => document.getElementById("chatInput").focus(), 200);
+            } else {
+                win.classList.add("hidden");
+            }
+        };
+
+        // ============================================================================
+        // UI Helpers: Banners, Modals, Model Switcher & Progress
+        // ============================================================================
+        window.showMessage = function(text, type = "info") {
+            const banner = document.getElementById("messageBanner");
+            const icon = document.getElementById("messageIcon");
+            const msgText = document.getElementById("messageText");
+
+            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "bg-[#E8F8EE]", "text-[#248A3D]", "bg-[#E8F2FF]", "text-[#0071E3]");
+            if (type === "error") {
+                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else if (type === "success") {
+                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+            msgText.textContent = text;
+        };
+
+        window.hideMessage = function() {
+            document.getElementById("messageBanner").classList.add("hidden");
         };
 
         // Sync inputs with saved localStorage values
@@ -1379,6 +1870,7 @@
                 renderCaseFilesGrid();
             }
         }
+        window.removeCaseFile = removeCaseFile;
 
         function renderCaseFilesGrid() {
             const grid = document.getElementById("previewGrid");
@@ -1720,12 +2212,12 @@ ${JSON.stringify(batch)}`;
                 appState.matchedAnswersBlob = await generateCleanDocxFromResults(filledList, true, extractedMeta);
 
                 appState.filledResults = filledList;
-                const savedEntry = saveCaseToHistoryLog(extractedMeta, filledList);
+                const savedEntry = await saveCaseToHistoryLog(extractedMeta, filledList);
 
                 // Update Patient Summary Card UI
                 document.getElementById("summaryPlanBadge").textContent = savedEntry.planType;
                 document.getElementById("summaryPatientName").textContent = `👤 ${savedEntry.patientName}`;
-                document.getElementById("summaryTimestamp").textContent = `บันทึกเมื่อ: ${savedEntry.dateStr} ${savedEntry.timeStr} น.`;
+                document.getElementById("summaryTimestamp").textContent = `บันทึกเมื่อ: ${savedEntry.dateStr} ${savedEntry.timeStr} น.${savedEntry.ward ? ` (วอร์ด${savedEntry.ward})` : ""}`;
                 document.getElementById("summarySymptoms").textContent = savedEntry.symptoms;
                 document.getElementById("summaryTreatment").textContent = savedEntry.treatment;
                 document.getElementById("summaryDailyAction").textContent = savedEntry.dailyAction;
@@ -1921,12 +2413,13 @@ ${JSON.stringify(batch)}`;
             appState.chatAttachments.splice(idx, 1);
             renderChatAttachments();
         }
+        window.removeChatAttachment = removeChatAttachment;
 
-        function sendQuickPrompt(text) {
+        window.sendQuickPrompt = function(text) {
             toggleNurseChat(true);
             document.getElementById("chatInput").value = text;
             handleSendChat();
-        }
+        };
 
         document.getElementById("sendChatBtn").addEventListener("click", handleSendChat);
         document.getElementById("chatInput").addEventListener("keydown", (e) => {
@@ -2034,6 +2527,9 @@ ${JSON.stringify(batch)}`;
         function copyTextToClipboard(btn) {
             const text = btn.getAttribute("data-copy");
             const textarea = document.createElement("textarea");
+        window.copyTextToClipboard = function(btn) {
+            const text = btn.getAttribute("data-copy");
+            const textarea = document.createElement("textarea");
             textarea.value = text;
             document.body.appendChild(textarea);
             textarea.select();
@@ -2042,10 +2538,8 @@ ${JSON.stringify(batch)}`;
             const orig = btn.textContent;
             btn.textContent = "✓ คัดลอกแล้ว";
             setTimeout(() => btn.textContent = orig, 1500);
-        }
+        };
 
-        // ============================================================================
-        // Preview Table & Download Handler
         // ============================================================================
         // Preview Table & Dual Download Handlers
         // ============================================================================
