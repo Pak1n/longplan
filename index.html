@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Med Plan Studio — น้องเนิสพร้อมช่วย</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -36,6 +36,11 @@
             --apple-border: rgba(255, 255, 255, 0.14);
         }
 
+        html, body {
+            touch-action: pan-x pan-y;
+            -webkit-text-size-adjust: 100%;
+        }
+
         body {
             font-family: 'Inter', 'Anuphan', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--apple-bg);
@@ -44,6 +49,20 @@
             -moz-osx-font-smoothing: grayscale;
             overflow-x: hidden;
             transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Prevent iOS Safari auto-zoom on input focus */
+        input, select, textarea, [contenteditable="true"] {
+            font-size: 16px !important;
+        }
+
+        /* Body scroll lock when any popup/modal is open */
+        body.modal-locked {
+            overflow: hidden !important;
+            position: fixed;
+            width: 100%;
+            left: 0;
+            right: 0;
         }
 
         .apple-nav {
@@ -78,15 +97,19 @@
         html.dark .bg-\[\#F5F5F7\]\/70,
         html.dark .bg-\[\#F5F5F7\]\/60,
         html.dark .bg-\[\#F5F5F7\]\/50,
-        html.dark .bg-\[\#F5F5F7\]\/40 { background-color: #2C2C2E !important; }
+        html.dark .bg-\[\#F5F5F7\]\/40,
+        html.dark .bg-\[\#F5F5F7\]\/30 { background-color: #2C2C2E !important; }
         html.dark .bg-\[\#F5F9FF\],
         html.dark .bg-\[\#E8F2FF\]\/50 { background-color: rgba(10, 132, 255, 0.14) !important; }
-        html.dark .bg-\[\#E8F2FF\] { background-color: rgba(10, 132, 255, 0.22) !important; }
+        html.dark .bg-\[\#E8F2FF\] { background-color: rgba(10, 132, 255, 0.25) !important; }
         html.dark .bg-\[\#E8F8EE\],
+        html.dark .bg-\[\#E8F8EE\]\/80,
         html.dark .bg-\[\#E8F8EE\]\/70 { background-color: rgba(48, 209, 88, 0.18) !important; }
         html.dark .bg-\[\#FFEBEB\],
         html.dark .bg-\[\#FFEBEB\]\/80,
-        html.dark .bg-\[\#FFEBEB\]\/40 { background-color: rgba(255, 69, 58, 0.2) !important; }
+        html.dark .bg-\[\#FFEBEB\]\/40 { background-color: rgba(255, 69, 58, 0.25) !important; }
+        html.dark .text-\[\#D70015\] { color: #FF6961 !important; }
+        html.dark .text-\[\#0071E3\] { color: #64D2FF !important; }
         html.dark .bg-\[\#FFF4E5\],
         html.dark .bg-\[\#FFF9F0\] { background-color: rgba(255, 159, 10, 0.18) !important; }
         html.dark .text-\[\#1D1D1F\] { color: #F5F5F7 !important; }
@@ -259,7 +282,7 @@
                     <span class="flex items-center gap-2.5"><span id="themeToggleIcon">🌙</span><span id="themeToggleText">โหมดกลางคืน (Dark Mode)</span></span>
                 </button>
 
-                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); document.getElementById('settingsModal').classList.remove('hidden')" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); openModalById('settingsModal')" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
                     <span>⚙️</span><span>ตั้งค่า API Key & Google Drive</span>
                 </button>
             </div>
@@ -695,9 +718,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
                     </button>
-                    <button type="button" onclick="toggleNurseChat(false)" class="p-1.5 rounded-full hover:bg-white/20 text-white transition" title="ย่อหน้าต่างแชท">
+                    <button type="button" onclick="toggleNurseChat(false)" class="p-1.5 rounded-full hover:bg-white/20 text-white transition" title="ปิดหน้าต่างแชท">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
                 </div>
@@ -1026,8 +1049,8 @@
                 </div>
 
                 <!-- Admin Panel (Visible only when logged in as admin) -->
-                <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-2.5">
-                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: ออกชื่อผู้ใช้งาน & รหัสพกพาให้สมาชิก</p>
+                <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-3">
+                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: ออกรหัสสมาชิก & จัดการประวัติทั้งหมด</p>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewUsername" placeholder="Username (เช่น nurse02)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewPassword" placeholder="รหัสผ่านใหม่" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
@@ -1043,6 +1066,14 @@
                         <p class="font-bold text-[#1B6B32]">✅ สร้างบัญชีสำเร็จ! ส่งข้อความด้านล่างนี้ให้ผู้ใช้งาน:</p>
                         <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
                         <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกข้อความส่งให้เพื่อน</button>
+                    </div>
+                    <div class="pt-1 flex flex-wrap gap-2">
+                        <button type="button" onclick="closeModalById('authModal'); openCaseHistoryModal();" class="flex-1 py-2 px-3 rounded-xl bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition">
+                            🗂️ ดู / แก้ไข / ลบเคสทั้งหมดในระบบ
+                        </button>
+                        <button type="button" onclick="adminClearAllCasesConfirm()" class="py-2 px-3 rounded-xl bg-[#FFEBEB] text-[#D70015] text-xs font-semibold hover:bg-[#FFD6D6] transition">
+                            🗑️ ล้างเคสทั้งหมด
+                        </button>
                     </div>
                 </div>
 
@@ -1103,14 +1134,22 @@
     <!-- Patient Case History & Knowledge Base Modal -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
-            <div class="px-6 py-4 border-b border-black/5 flex items-center justify-between bg-[#F5F5F7]/60">
+            <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
                 <div>
-                    <h3 class="text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย & ฐานข้อมูล Short/Long Plan</h3>
-                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">บันทึกประวัติแยกตามวันที่ ชื่อคนไข้ อาการ และการรักษาอัตโนมัติ</p>
+                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย & ฐานข้อมูล Short/Long Plan</h3>
+                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">บันทึกประวัติแยกตามวันที่ ชื่อคนไข้ อาการ และการรักษาอัตโนมัติ (กดเปิดดูข้อมูลทั้งหมดและแหล่งอ้างอิงได้)</p>
                 </div>
-                <button type="button" id="closeHistoryModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="syncHistoryCloudBtn" onclick="manualSyncCaseHistory()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
+                        🔄 ซิงค์คลังเคส
+                    </button>
+                    <button type="button" id="adminClearAllHistoryBtn" onclick="adminClearAllCasesConfirm()" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
+                        🗑️ ล้างทั้งหมด
+                    </button>
+                    <button type="button" id="closeHistoryModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
             </div>
             <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F5F5F7]/30"></div>
         </div>
@@ -1123,10 +1162,12 @@
         const defaultApiKey = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
-        const SHARED_AUTH_BUCKET = "medplan_studio_pak1n_v1";
+        // Real working JSONBlob endpoint for reliable cross-device sync (Mobile <-> Desktop)
+        const GLOBAL_SYNC_BLOB_URL = "https://jsonblob.com/api/jsonBlob/1348291045672189952";
         let driveDbFolderId = null;
         let driveDbFileId = null;
         let googleTokenClient = null;
+        let lockedScrollY = 0;
 
         const appState = {
             templateFile: null,
@@ -1155,8 +1196,71 @@
             chatAttachments: []
         };
 
+        // ============================================================================
+        // Body Scroll Lock Manager (Prevent background scroll while any popup is open)
+        // ============================================================================
+        function updateBodyScrollLock() {
+            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal", "nurseChatWindow"];
+            const anyModalOpen = modalIds.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains("hidden");
+            });
+            const drawerOpen = document.getElementById("sideDrawerPanel")?.classList.contains("side-drawer-open");
+            const shouldLock = anyModalOpen || drawerOpen;
+
+            if (shouldLock && !document.body.classList.contains("modal-locked")) {
+                lockedScrollY = window.scrollY || window.pageYOffset || 0;
+                document.body.style.top = `-${lockedScrollY}px`;
+                document.body.classList.add("modal-locked");
+            } else if (!shouldLock && document.body.classList.contains("modal-locked")) {
+                document.body.classList.remove("modal-locked");
+                document.body.style.top = "";
+                window.scrollTo(0, lockedScrollY);
+            }
+        }
+
+        window.openModalById = function(id) {
+            document.getElementById(id)?.classList.remove("hidden");
+            updateBodyScrollLock();
+        };
+
+        window.closeModalById = function(id) {
+            document.getElementById(id)?.classList.add("hidden");
+            updateBodyScrollLock();
+        };
+
+        // Prevent pinch/gesture zoom on mobile Safari
+        document.addEventListener("gesturestart", e => e.preventDefault());
+        document.addEventListener("gesturechange", e => e.preventDefault());
+
+        function getRealTimeThaiContext() {
+            const now = new Date();
+            const thaiFullDate = now.toLocaleDateString("th-TH", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
+            const thaiTime = now.toLocaleTimeString("th-TH", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            });
+            return `วันเวลาปัจจุบันจริงของเครื่องผู้ใช้งานคือ: ${thaiFullDate} เวลา ${thaiTime} น. (ค.ศ. ${now.getFullYear()} / พ.ศ. ${now.getFullYear() + 543}) ให้ยึดวันเวลาปัจจุบันนี้เป็นหลักเสมอ ห้ามใช้ปีเก่าในอดีตเป็นวันปัจจุบันเด็ดขาด`;
+        }
+
+        function formatChatMarkdown(rawText) {
+            let safe = escapeHtml(rawText || "");
+            safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+            return safe;
+        }
+
         function normalizeUserKey(username) {
             return String(username || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+        }
+
+        function isCurrentUserAdmin() {
+            return normalizeUserKey(appState.currentUser?.username) === "admin";
         }
 
         async function hashPassword(pw) {
@@ -1165,7 +1269,6 @@
             return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        // Portable Cross-Device Access Token (Works 100% offline/online across mobile & desktop)
         function encodePortableAccessCode(payloadObj) {
             const json = JSON.stringify(payloadObj);
             const bytes = new TextEncoder().encode(json);
@@ -1256,6 +1359,7 @@
                 panel.classList.remove("side-drawer-open");
                 panel.classList.add("side-drawer-closed");
             }
+            updateBodyScrollLock();
         };
 
         window.toggleDayNightTheme = function() {
@@ -1311,7 +1415,7 @@
         });
 
         document.getElementById("closeSettingsBtn")?.addEventListener("click", () => {
-            document.getElementById("settingsModal").classList.add("hidden");
+            closeModalById("settingsModal");
         });
 
         document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
@@ -1320,58 +1424,139 @@
             localStorage.setItem("lp_gemini_api_keys", newKeys);
             localStorage.setItem("lp_google_client_id", newClientId);
             appState.googleClientId = newClientId;
-            document.getElementById("settingsModal").classList.add("hidden");
+            closeModalById("settingsModal");
             showMessage("บันทึกการตั้งค่า API Key และ Google Client ID เรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("closeHistoryModalBtn")?.addEventListener("click", () => {
-            document.getElementById("historyModal").classList.add("hidden");
+            closeModalById("historyModal");
         });
 
         document.getElementById("logoutUserBtn")?.addEventListener("click", () => {
             appState.currentUser = null;
             localStorage.removeItem("lp_current_user");
             updateUserUI();
-            document.getElementById("authModal").classList.add("hidden");
+            closeModalById("authModal");
             showMessage("ออกจากระบบผู้ใช้งานเรียบร้อยแล้วครับ", "info");
         });
 
         // ============================================================================
-        // Cross-Device Shared Cloud Registry + Google Drive Cloud Storage
+        // Cross-Device Real Cloud Sync (JSONBlob + Google Drive Cloud Storage)
         // ============================================================================
-        async function fetchSharedKvRecord(keyName) {
-            const urls = [
-                `https://kvdb.io/A2x9LpMedPlan2026/${encodeURIComponent(keyName)}`,
-                `https://keyvalue.immanuel.co/api/KeyVal/GetValue/${SHARED_AUTH_BUCKET}/${encodeURIComponent(keyName)}`
-            ];
-            for (const u of urls) {
-                try {
-                    const res = await fetch(u);
-                    if (res.ok) {
-                        const txt = await res.text();
-                        const cleaned = txt.replace(/^"|"$/g, "").replace(/\\"/g, '"');
-                        if (cleaned && cleaned !== "null") {
-                            return JSON.parse(cleaned);
-                        }
-                    }
-                } catch (e) {}
+        async function getOrCreateCloudStateUrl() {
+            let savedUrl = localStorage.getItem("lp_cloud_sync_endpoint");
+            if (savedUrl && savedUrl.startsWith("https://jsonblob.com/api/jsonBlob/")) {
+                return savedUrl;
             }
+            try {
+                const checkRes = await fetch(GLOBAL_SYNC_BLOB_URL, { headers: { Accept: "application/json" } });
+                if (checkRes.ok) {
+                    localStorage.setItem("lp_cloud_sync_endpoint", GLOBAL_SYNC_BLOB_URL);
+                    return GLOBAL_SYNC_BLOB_URL;
+                }
+            } catch (e) {}
+
+            try {
+                const createRes = await fetch("https://jsonblob.com/api/jsonBlob", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({ users: {}, cases: [], deletedIds: [], updatedAt: Date.now() })
+                });
+                const loc = createRes.headers.get("Location");
+                if (loc) {
+                    const fullUrl = loc.startsWith("http") ? loc : `https://jsonblob.com${loc}`;
+                    localStorage.setItem("lp_cloud_sync_endpoint", fullUrl);
+                    return fullUrl;
+                }
+            } catch (e) {}
             return null;
         }
 
-        async function saveSharedKvRecord(keyName, dataObj) {
-            const jsonStr = JSON.stringify(dataObj);
-            const tasks = [
-                fetch(`https://kvdb.io/A2x9LpMedPlan2026/${encodeURIComponent(keyName)}`, {
-                    method: "POST",
-                    body: jsonStr
-                }).catch(() => null),
-                fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${SHARED_AUTH_BUCKET}/${encodeURIComponent(keyName)}/${encodeURIComponent(jsonStr)}`, {
-                    method: "POST"
-                }).catch(() => null)
-            ];
-            await Promise.allSettled(tasks);
+        async function readGlobalCloudState() {
+            const url = await getOrCreateCloudStateUrl();
+            if (!url) return null;
+            try {
+                const res = await fetch(url, { headers: { Accept: "application/json" } });
+                if (res.ok) return await res.json();
+            } catch (e) {}
+            return null;
         }
+
+        async function writeGlobalCloudState(mutatorFn) {
+            const url = await getOrCreateCloudStateUrl();
+            if (!url) return;
+            try {
+                const current = (await readGlobalCloudState()) || { users: {}, cases: [], deletedIds: [] };
+                const updated = mutatorFn(current);
+                updated.updatedAt = Date.now();
+                await fetch(url, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify(updated)
+                });
+            } catch (e) {
+                console.warn("Cloud write warning:", e);
+            }
+        }
+
+        async function syncCasesAcrossDevices() {
+            const cloud = await readGlobalCloudState();
+            let deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+
+            if (cloud) {
+                (cloud.deletedIds || []).forEach(id => deletedSet.add(id));
+                localStorage.setItem("lp_deleted_case_ids", JSON.stringify(Array.from(deletedSet)));
+
+                if (cloud.users) {
+                    const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+                    localStorage.setItem("lp_local_users_map", JSON.stringify({ ...localUsers, ...cloud.users }));
+                }
+
+                const cloudCases = Array.isArray(cloud.cases) ? cloud.cases : [];
+                const mergedMap = new Map();
+                [...cloudCases, ...appState.caseLogs].forEach(c => {
+                    if (c && c.id && !deletedSet.has(c.id)) {
+                        const existing = mergedMap.get(c.id);
+                        if (!existing || (c.updatedAtMs || c.createdAtMs || 0) >= (existing.updatedAtMs || existing.createdAtMs || 0)) {
+                            mergedMap.set(c.id, c);
+                        }
+                    }
+                });
+                appState.caseLogs = Array.from(mergedMap.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            }
+
+            if (appState.googleAccessToken) {
+                await syncAllStateFromGoogleDrive();
+            }
+
+            // Push merged non-deleted cases back so all devices stay identical
+            await writeGlobalCloudState(state => {
+                const allMap = new Map();
+                [...(state.cases || []), ...appState.caseLogs].forEach(c => {
+                    if (c && c.id && !deletedSet.has(c.id)) {
+                        const prev = allMap.get(c.id);
+                        if (!prev || (c.updatedAtMs || c.createdAtMs || 0) >= (prev.updatedAtMs || prev.createdAtMs || 0)) {
+                            allMap.set(c.id, c);
+                        }
+                    }
+                });
+                state.cases = Array.from(allMap.values()).slice(0, 60);
+                state.deletedIds = Array.from(deletedSet).slice(-100);
+                return state;
+            });
+
+            updateUserUI();
+        }
+
+        window.manualSyncCaseHistory = async function() {
+            const btn = document.getElementById("syncHistoryCloudBtn");
+            if (btn) btn.textContent = "⏳ กำลังซิงค์...";
+            await syncCasesAcrossDevices();
+            renderCaseHistoryModal();
+            if (btn) btn.textContent = "🔄 ซิงค์คลังเคส";
+            showMessage("ซิงค์คลังเคสผู้ป่วยข้ามอุปกรณ์เรียบร้อยแล้วครับ!", "success");
+        };
 
         async function driveApiRequest(url, options = {}) {
             if (!appState.googleAccessToken) throw new Error("ยังไม่ได้เชื่อมต่อ Google Drive");
@@ -1418,7 +1603,7 @@
                 if (data.files && data.files.length > 0) {
                     driveDbFileId = data.files[0].id;
                 } else {
-                    const initialDb = { users: {}, casesByUser: {}, tycoon: tycoonState, updatedAt: Date.now() };
+                    const initialDb = { users: {}, cases: appState.caseLogs, tycoon: tycoonState, updatedAt: Date.now() };
                     const uploaded = await uploadBinaryFileToDrive(
                         new Blob([JSON.stringify(initialDb, null, 2)], { type: "application/json" }),
                         DRIVE_DB_FILE_NAME,
@@ -1433,9 +1618,9 @@
 
         async function readDriveDatabaseJson() {
             const fileId = await ensureDriveDatabaseFolderAndFile();
-            if (!fileId) return { users: {}, casesByUser: {}, tycoon: null };
+            if (!fileId) return { users: {}, cases: [], tycoon: null };
             const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
-            if (!res.ok) return { users: {}, casesByUser: {}, tycoon: null };
+            if (!res.ok) return { users: {}, cases: [], tycoon: null };
             return await res.json();
         }
 
@@ -1475,16 +1660,17 @@
                 const mergedUsers = { ...localUsers, ...(db.users || {}) };
                 localStorage.setItem("lp_local_users_map", JSON.stringify(mergedUsers));
 
-                if (appState.currentUser?.username) {
-                    const key = normalizeUserKey(appState.currentUser.username);
-                    const cloudCases = db.casesByUser?.[key] || [];
-                    if (cloudCases.length > 0) {
-                        const map = new Map();
-                        [...cloudCases, ...appState.caseLogs].forEach(c => map.set(c.id, c));
-                        appState.caseLogs = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                        localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-                    }
+                const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+                const driveCases = Array.isArray(db.cases) ? db.cases : [];
+                if (driveCases.length > 0) {
+                    const map = new Map();
+                    [...driveCases, ...appState.caseLogs].forEach(c => {
+                        if (c && c.id && !deletedSet.has(c.id)) map.set(c.id, c);
+                    });
+                    appState.caseLogs = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                    localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
                 }
+
                 if (db.tycoon && typeof db.tycoon.money === "number") {
                     Object.assign(tycoonState, db.tycoon);
                     localStorage.setItem("lp_nurse_tycoon_v2", JSON.stringify(tycoonState));
@@ -1501,11 +1687,7 @@
                 const db = await readDriveDatabaseJson();
                 const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
                 db.users = { ...(db.users || {}), ...localUsers };
-                db.casesByUser = db.casesByUser || {};
-                if (appState.currentUser?.username) {
-                    const key = normalizeUserKey(appState.currentUser.username);
-                    db.casesByUser[key] = appState.caseLogs;
-                }
+                db.cases = appState.caseLogs;
                 db.tycoon = tycoonState;
                 db.updatedAt = Date.now();
                 await writeDriveDatabaseJson(db);
@@ -1516,6 +1698,12 @@
 
         async function cloudGetUser(safeUserKey) {
             const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+            const cloud = await readGlobalCloudState();
+            if (cloud?.users?.[safeUserKey]) {
+                localUsers[safeUserKey] = cloud.users[safeUserKey];
+                localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+                return cloud.users[safeUserKey];
+            }
             if (appState.googleAccessToken) {
                 try {
                     const db = await readDriveDatabaseJson();
@@ -1526,12 +1714,6 @@
                     }
                 } catch (e) {}
             }
-            const sharedUser = await fetchSharedKvRecord(`user_${safeUserKey}`);
-            if (sharedUser && sharedUser.pwHash) {
-                localUsers[safeUserKey] = sharedUser;
-                localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
-                return sharedUser;
-            }
             return localUsers[safeUserKey] || null;
         }
 
@@ -1539,14 +1721,11 @@
             const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
             localUsers[safeUserKey] = userRecord;
             localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
-            await saveSharedKvRecord(`user_${safeUserKey}`, userRecord);
-            if (appState.googleAccessToken) {
-                await pushAllStateToGoogleDrive();
-            }
-        }
-
-        async function cloudSaveUserCases(safeUserKey, casesList) {
-            await saveSharedKvRecord(`cases_${safeUserKey}`, casesList.slice(0, 30));
+            await writeGlobalCloudState(state => {
+                state.users = state.users || {};
+                state.users[safeUserKey] = userRecord;
+                return state;
+            });
             if (appState.googleAccessToken) {
                 await pushAllStateToGoogleDrive();
             }
@@ -1601,8 +1780,8 @@
 
         function initCloudSync() {
             updateDriveConnectionUI();
+            syncCasesAcrossDevices();
             if (appState.googleAccessToken) {
-                syncAllStateFromGoogleDrive();
                 loadDriveBrowserLists();
             }
         }
@@ -1613,7 +1792,7 @@
                 return;
             }
             if (!appState.googleClientId) {
-                document.getElementById("settingsModal").classList.remove("hidden");
+                openModalById("settingsModal");
                 showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าตั้งค่าก่อนกดล็อกอิน Google Drive ครับ", "error");
                 return;
             }
@@ -1644,9 +1823,9 @@
         });
 
         document.getElementById("syncDriveNowBtn")?.addEventListener("click", async () => {
-            await syncAllStateFromGoogleDrive();
+            await syncCasesAcrossDevices();
             await pushAllStateToGoogleDrive();
-            showMessage("ซิงค์ข้อมูลทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
+            showMessage("ซิงค์ข้อมูลทั้งหมดกับ Google Drive และคลาวด์ข้ามเครื่องเรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("disconnectDriveBtn")?.addEventListener("click", () => {
@@ -1714,7 +1893,7 @@
         });
 
         // ============================================================================
-        // State & User Sync Binding (Admin-Issued Accounts + Portable Access Code)
+        // State & User Sync Binding (Admin-Issued Accounts + Admin Full Control)
         // ============================================================================
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
@@ -1724,20 +1903,12 @@
             document.getElementById("googleClientIdInput").value = appState.googleClientId;
         }
 
-        async function subscribeToUserCases(username) {
-            if (!username) return;
-            const key = normalizeUserKey(username);
-            const sharedCases = await fetchSharedKvRecord(`cases_${key}`);
-            if (Array.isArray(sharedCases) && sharedCases.length > 0) {
-                const map = new Map();
-                [...sharedCases, ...appState.caseLogs].forEach(c => map.set(c.id, c));
-                appState.caseLogs = Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-            }
-            if (appState.googleAccessToken) {
-                await syncAllStateFromGoogleDrive();
-            }
-            updateUserUI();
+        function getVisibleCasesForCurrentUser() {
+            if (isCurrentUserAdmin()) return appState.caseLogs;
+            if (!appState.currentUser?.username) return appState.caseLogs;
+            const myKey = normalizeUserKey(appState.currentUser.username);
+            // Show cases created by this user or shared/legacy cases without owner
+            return appState.caseLogs.filter(c => !c.ownerUsername || normalizeUserKey(c.ownerUsername) === myKey);
         }
 
         function updateUserUI() {
@@ -1750,13 +1921,15 @@
             const contactAdminBox = document.getElementById("contactAdminContainer");
             const authTabs = document.getElementById("authModeTabs");
             const adminPanel = document.getElementById("adminCreateUserPanel");
+            const adminClearBtn = document.getElementById("adminClearAllHistoryBtn");
             const refSelect = document.getElementById("referenceCaseSelect");
 
-            if (badge) badge.textContent = appState.caseLogs.length;
+            const visibleCases = getVisibleCasesForCurrentUser();
+            if (badge) badge.textContent = visibleCases.length;
 
             if (appState.currentUser) {
                 const u = appState.currentUser;
-                const isAdmin = normalizeUserKey(u.username) === "admin";
+                const isAdmin = isCurrentUserAdmin();
                 label.textContent = isAdmin ? `👑 แอดมิน (${u.displayName || "Admin"})` : `👩‍⚕️ ${u.displayName || u.username}`;
                 if (drawerUserLabel) drawerUserLabel.textContent = `${u.displayName || u.username} (${u.ward ? `วอร์ด${u.ward}` : "ออนไลน์"})`;
                 if (heroAuthBar) heroAuthBar.classList.add("hidden");
@@ -1765,11 +1938,14 @@
                 if (contactAdminBox) contactAdminBox.classList.add("hidden");
                 authTabs.classList.add("hidden");
                 if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
+                if (adminClearBtn) adminClearBtn.classList.toggle("hidden", !isAdmin);
                 document.getElementById("authModalTitle").textContent = "โปรไฟล์ผู้ใช้งาน";
                 document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username} (@${u.username})`;
                 document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
                 document.getElementById("updateWardInput").value = u.ward || "";
-                document.getElementById("historyUserSubtitle").textContent = `คลังเคสของ ${u.displayName || u.username} (ซิงค์ข้ามอุปกรณ์อัตโนมัติ)`;
+                document.getElementById("historyUserSubtitle").textContent = isAdmin
+                    ? `👑 โหมดแอดมิน: แสดงประวัติเคสทั้งหมดในระบบ (${visibleCases.length} เคส) สามารถแก้ไขหรือลบได้ทั้งหมด`
+                    : `คลังเคสของ ${u.displayName || u.username} (ซิงค์ข้ามอุปกรณ์อัตโนมัติ)`;
             } else {
                 label.textContent = "🔑 เข้าสู่ระบบ";
                 if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ (รับรหัสจากแอดมิน)";
@@ -1777,6 +1953,7 @@
                 profileView.classList.add("hidden");
                 authTabs.classList.remove("hidden");
                 if (adminPanel) adminPanel.classList.add("hidden");
+                if (adminClearBtn) adminClearBtn.classList.add("hidden");
                 if (appState.authMode === "contact") {
                     authForm.classList.add("hidden");
                     if (contactAdminBox) contactAdminBox.classList.remove("hidden");
@@ -1792,7 +1969,7 @@
             if (refSelect) {
                 const prevVal = refSelect.value;
                 refSelect.innerHTML = `<option value="">-- ไม่ใช้ฐานข้อมูลเคสเดิม --</option>` +
-                    appState.caseLogs.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (${c.dateStr})</option>`).join("");
+                    visibleCases.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (${c.dateStr})</option>`).join("");
                 if (prevVal) refSelect.value = prevVal;
             }
         }
@@ -1802,12 +1979,14 @@
                 switchAuthMode(mode);
             }
             updateUserUI();
-            document.getElementById("authModal").classList.remove("hidden");
+            openModalById("authModal");
         };
 
-        window.openCaseHistoryModal = function() {
+        window.openCaseHistoryModal = async function() {
+            openModalById("historyModal");
             renderCaseHistoryModal();
-            document.getElementById("historyModal").classList.remove("hidden");
+            await syncCasesAcrossDevices();
+            renderCaseHistoryModal();
         };
 
         window.switchAuthMode = function(mode) {
@@ -1834,8 +2013,7 @@
             }
         };
 
-        const authModal = document.getElementById("authModal");
-        document.getElementById("closeAuthModalBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+        document.getElementById("closeAuthModalBtn").addEventListener("click", () => closeModalById("authModal"));
         document.getElementById("forgotPasswordBtn").addEventListener("click", () => {
             document.getElementById("forgotPasswordAlert").classList.toggle("hidden");
         });
@@ -1871,9 +2049,9 @@
                         ward: "ศูนย์ควบคุม Med Plan"
                     };
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                    await subscribeToUserCases("admin");
+                    await syncCasesAcrossDevices();
                     updateUserUI();
-                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถสร้างบัญชีและรหัสพกพาให้สมาชิกได้ในหน้าโปรไฟล์นี้ครับ", "success");
+                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถสร้างบัญชีและจัดการประวัติเคสทั้งหมดได้ในระบบครับ", "success");
                     return;
                 }
 
@@ -1886,9 +2064,7 @@
                         ward: decodedToken.w || "",
                         pwHash: decodedToken.h || ""
                     };
-                    const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
-                    localUsers[safeUserKey] = userRec;
-                    localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+                    await cloudSaveUser(safeUserKey, userRec);
 
                     appState.currentUser = {
                         username: userRec.username,
@@ -1896,9 +2072,9 @@
                         ward: userRec.ward
                     };
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                    await subscribeToUserCases(userRec.username);
+                    await syncCasesAcrossDevices();
                     updateUserUI();
-                    authModal.classList.add("hidden");
+                    closeModalById("authModal");
                     showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName}`, "success");
                     return;
                 }
@@ -1918,9 +2094,9 @@
                     ward: existingUser.ward || ""
                 };
                 localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                await subscribeToUserCases(existingUser.username);
+                await syncCasesAcrossDevices();
                 updateUserUI();
-                authModal.classList.add("hidden");
+                closeModalById("authModal");
                 showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName}`, "success");
             } catch (err) {
                 showMessage(err.message, "error");
@@ -2062,14 +2238,14 @@
         window.openNurseTycoonModal = function() {
             ensureTycoonBeds();
             renderTycoonUI();
-            document.getElementById("tycoonModal").classList.remove("hidden");
+            openModalById("tycoonModal");
             if (!tycoonTimer) {
                 tycoonTimer = setInterval(tickTycoonLoop, 1000);
             }
         };
 
         window.closeNurseTycoonModal = function() {
-            document.getElementById("tycoonModal").classList.add("hidden");
+            closeModalById("tycoonModal");
             if (tycoonTimer) {
                 clearInterval(tycoonTimer);
                 tycoonTimer = null;
@@ -2219,11 +2395,11 @@
 
         // Nurse Calculator Modal Controls
         window.openNurseCalcModal = function() {
-            document.getElementById("nurseCalcModal").classList.remove("hidden");
+            openModalById("nurseCalcModal");
         };
 
         window.closeNurseCalcModal = function() {
-            document.getElementById("nurseCalcModal").classList.add("hidden");
+            closeModalById("nurseCalcModal");
         };
 
         window.calculateNurseTools = function() {
@@ -2656,7 +2832,7 @@
 
             const keys = getActiveApiKeys();
             if (keys.length === 0) {
-                document.getElementById("settingsModal").classList.remove("hidden");
+                openModalById("settingsModal");
                 showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในหน้าต่างตั้งค่าก่อนเริ่มประมวลผลครับ", "error");
                 return;
             }
@@ -2712,8 +2888,11 @@
 
                 const refCaseId = document.getElementById("referenceCaseSelect").value;
                 const refCase = appState.caseLogs.find(c => c.id === refCaseId);
+                const refDetailsSnippet = refCase?.fieldsSnapshot?.length
+                    ? `\nรายละเอียดช่องข้อมูลจากเคสเดิม:\n${refCase.fieldsSnapshot.map(f => `- ${f.label}: ${f.answer}${f.citation ? ` (อ้างอิง: ${f.citation})` : ""}`).join("\n")}`
+                    : "";
                 const refPromptText = refCase
-                    ? `\nฐานข้อมูลอ้างอิงจากเคสเดิม (${refCase.planType} - ${refCase.patientName}):\n- อาการ: ${refCase.symptoms}\n- การรักษา: ${refCase.treatment}\n- รายละเอียด: ${refCase.dailyAction}`
+                    ? `\nฐานข้อมูลอ้างอิงจากเคสเดิม (${refCase.planType} - ${refCase.patientName}):\n- อาการ: ${refCase.symptoms}\n- การรักษา: ${refCase.treatment}\n- รายละเอียด: ${refCase.dailyAction}${refDetailsSnippet}`
                     : "";
 
                 const slotsInstruction = appState.isDocxTemplate && appState.slots.length > 0
@@ -2721,6 +2900,7 @@
                     : `จงแยกหัวข้อสำคัญทั้งหมดจากแบบฟอร์มต้นฉบับแล้วสร้างรายการคำตอบให้ครบทุกหัวข้อ (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
+${getRealTimeThaiContext()}
 จงวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น:
 ${slotsInstruction}
 ${refPromptText}
@@ -3039,11 +3219,16 @@ ${refPromptText}
                 if (appState.currentCaseId) {
                     const logEntry = appState.caseLogs.find(c => c.id === appState.currentCaseId);
                     if (logEntry) {
-                        logEntry.fieldsSnapshot = appState.filledResults.map(r => ({ label: r.label, answer: r.answer }));
+                        logEntry.updatedAtMs = Date.now();
+                        logEntry.fieldsSnapshot = appState.filledResults.map(r => ({
+                            id: r.id,
+                            label: r.label,
+                            answer: r.answer,
+                            uncertain: r.uncertain,
+                            citation: r.citation
+                        }));
                         localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-                        if (appState.currentUser?.username) {
-                            await cloudSaveUserCases(normalizeUserKey(appState.currentUser.username), appState.caseLogs);
-                        }
+                        await syncCasesAcrossDevices();
                     }
                 }
             }
@@ -3087,58 +3272,187 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // Case History Log & Knowledge Base Sync
+        // Case History Log & Knowledge Base Sync (Full Data + Collapsible Citations + Admin Control)
         // ============================================================================
         async function saveCurrentCaseToHistory() {
             const meta = appState.extractedCaseMeta || {};
             const now = new Date();
-            const caseId = `case_${now.getTime()}`;
+            const caseId = `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
             appState.currentCaseId = caseId;
 
             const entry = {
                 id: caseId,
                 createdAtMs: now.getTime(),
+                updatedAtMs: now.getTime(),
+                ownerUsername: appState.currentUser?.username || "",
+                ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
                 dateStr: now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" }),
+                timeStr: now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false }),
+                templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
+                sourceFiles: appState.caseFiles.map(f => f.name),
                 planType: appState.selectedPlanType,
                 patientName: meta.patientName || "ไม่ระบุชื่อ",
                 symptoms: meta.symptoms || "-",
                 treatment: meta.treatment || "-",
                 dailyAction: meta.dailyAction || "-",
-                fieldsSnapshot: appState.filledResults.map(r => ({ label: r.label, answer: r.answer }))
+                fieldsSnapshot: appState.filledResults.map(r => ({
+                    id: r.id,
+                    label: r.label,
+                    answer: r.answer,
+                    uncertain: Boolean(r.uncertain),
+                    citation: r.citation || "เอกสารข้อมูลเคสที่แนบ"
+                }))
             };
 
             appState.caseLogs.unshift(entry);
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             updateUserUI();
-
-            if (appState.currentUser?.username) {
-                const safeUserKey = normalizeUserKey(appState.currentUser.username);
-                await cloudSaveUserCases(safeUserKey, appState.caseLogs);
-            }
+            await syncCasesAcrossDevices();
         }
+
+        window.restoreCaseFromHistory = async function(caseId) {
+            const target = appState.caseLogs.find(c => c.id === caseId);
+            if (!target) return;
+
+            appState.currentCaseId = target.id;
+            appState.selectedPlanType = target.planType || "Long Plan";
+            appState.extractedCaseMeta = {
+                patientName: target.patientName || "ไม่ระบุชื่อ",
+                symptoms: target.symptoms || "-",
+                treatment: target.treatment || "-",
+                dailyAction: target.dailyAction || "-"
+            };
+            appState.filledResults = (target.fieldsSnapshot || []).map((f, idx) => ({
+                id: f.id || `slot_${idx + 1}`,
+                label: f.label || `หัวข้อที่ ${idx + 1}`,
+                answer: f.answer || "-",
+                uncertain: Boolean(f.uncertain),
+                citation: f.citation || "บันทึกจากสมุดเคสผู้ป่วย"
+            }));
+
+            await rebuildDocxOutputs();
+            closeModalById("historyModal");
+            renderResultsSection();
+            showMessage(`เปิดข้อมูลทั้งหมดของเคส <strong>"${escapeHtml(target.patientName)}"</strong> เรียบร้อยแล้ว สามารถแก้ไขหรือดาวน์โหลดไฟล์ Word ได้ทันทีครับ`, "success");
+        };
+
+        window.deleteCaseFromHistory = async function(caseId) {
+            const deletedList = JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]");
+            if (!deletedList.includes(caseId)) deletedList.push(caseId);
+            localStorage.setItem("lp_deleted_case_ids", JSON.stringify(deletedList));
+
+            appState.caseLogs = appState.caseLogs.filter(c => c.id !== caseId);
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+            renderCaseHistoryModal();
+            await syncCasesAcrossDevices();
+        };
+
+        window.adminClearAllCasesConfirm = async function() {
+            if (!isCurrentUserAdmin()) return;
+            if (!confirm("👑 ยืนยันการลบประวัติเคสผู้ป่วยทั้งหมดในระบบ (รวมถึงบนคลาวด์ทุกอุปกรณ์) หรือไม่?")) return;
+
+            const deletedList = JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]");
+            appState.caseLogs.forEach(c => {
+                if (c.id && !deletedList.includes(c.id)) deletedList.push(c.id);
+            });
+            localStorage.setItem("lp_deleted_case_ids", JSON.stringify(deletedList));
+            appState.caseLogs = [];
+            localStorage.setItem("lp_case_logs", "[]");
+
+            await writeGlobalCloudState(state => {
+                state.cases = [];
+                state.deletedIds = deletedList.slice(-200);
+                return state;
+            });
+            if (appState.googleAccessToken) {
+                await pushAllStateToGoogleDrive();
+            }
+            updateUserUI();
+            renderCaseHistoryModal();
+            showMessage("👑 ล้างประวัติเคสทั้งหมดออกจากระบบและคลาวด์เรียบร้อยแล้วครับ", "success");
+        };
 
         function renderCaseHistoryModal() {
             const container = document.getElementById("historyListContainer");
-            if (appState.caseLogs.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-xs sm:text-sm text-[#86868B]">ยังไม่มีประวัติเคสที่บันทึกไว้ เมื่อกดวิเคราะห์รายงาน ระบบจะบันทึกให้อัตโนมัติครับ</div>`;
+            const visibleCases = getVisibleCasesForCurrentUser();
+            const isAdmin = isCurrentUserAdmin();
+
+            if (visibleCases.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-xs sm:text-sm text-[#86868B]">ยังไม่มีประวัติเคสที่บันทึกไว้ เมื่อกดวิเคราะห์รายงาน ระบบจะบันทึกข้อมูลทั้งหมดและแหล่งอ้างอิงให้อัตโนมัติครับ</div>`;
                 return;
             }
-            container.innerHTML = appState.caseLogs.map(c => `
-                <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.planType === 'Short Plan' ? 'bg-[#E8F8EE] text-[#248A3D]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${escapeHtml(c.planType)}</span>
-                            <h4 class="text-sm font-bold text-[#1D1D1F]">${escapeHtml(c.patientName)}</h4>
+            container.innerHTML = visibleCases.map(c => {
+                const fields = c.fieldsSnapshot || [];
+                const sourceFiles = c.sourceFiles || [];
+                const rowsHtml = fields.length > 0
+                    ? fields.map((f, idx) => `
+                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]/70 border border-black/5 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-[11px] font-bold text-[#1D1D1F]">${idx + 1}. ${escapeHtml(f.label)}</p>
+                                ${f.uncertain ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FFEBEB] text-[#D70015] shrink-0">ควรตรวจสอบ</span>` : ""}
+                            </div>
+                            <p class="text-xs ${f.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed whitespace-pre-wrap">${escapeHtml(f.answer)}</p>
+                            <details class="citation-box text-[11px] text-[#86868B] pt-0.5">
+                                <summary class="cursor-pointer inline-flex items-center gap-1 text-[#0071E3] hover:underline select-none font-medium">
+                                    <span>📎 แหล่งอ้างอิง (กดย่อ/ขยาย)</span>
+                                </summary>
+                                <p class="mt-1 p-2 rounded-lg bg-white border border-black/5 text-[#1D1D1F]">${escapeHtml(f.citation || "เอกสารข้อมูลเคสที่แนบ")}</p>
+                            </details>
                         </div>
-                        <span class="text-[11px] text-[#86868B]">📅 ${escapeHtml(c.dateStr)}</span>
+                    `).join("")
+                    : `<p class="text-xs text-[#86868B] py-2">ไม่มีรายละเอียดหัวข้อย่อยในเคสนี้</p>`;
+
+                return `
+                <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${c.planType === 'Short Plan' ? 'bg-[#E8F8EE] text-[#248A3D]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${escapeHtml(c.planType)}</span>
+                            <h4 class="text-sm font-bold text-[#1D1D1F] truncate">${escapeHtml(c.patientName)}</h4>
+                            ${isAdmin && c.ownerDisplayName ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#FFF4E5] text-[#B25E00] shrink-0">👤 ${escapeHtml(c.ownerDisplayName)}</span>` : ""}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[11px] text-[#86868B]">📅 ${escapeHtml(c.dateStr)} ${c.timeStr ? `• ${escapeHtml(c.timeStr)} น.` : ""}</span>
+                            <button type="button" onclick="deleteCaseFromHistory('${c.id}')" class="p-1 rounded-lg hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] transition" title="ลบเคสนี้">
+                                🗑️
+                            </button>
+                        </div>
                     </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[#1D1D1F]">
-                        <div class="p-2 rounded-xl bg-[#F5F5F7]"><strong>อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
-                        <div class="p-2 rounded-xl bg-[#F5F5F7]"><strong>การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
-                        <div class="p-2 rounded-xl bg-[#F5F5F7]"><strong>กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
+                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]"><strong>🩺 อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
+                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]"><strong>💊 การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
+                        <div class="p-2.5 rounded-xl bg-[#F5F5F7]"><strong>📋 กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
+                    </div>
+
+                    ${sourceFiles.length > 0 ? `
+                        <details class="citation-box text-[11px] text-[#86868B]">
+                            <summary class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F9FF] text-[#0071E3] font-medium hover:bg-[#E8F2FF] transition select-none">
+                                <span>📂 ไฟล์ต้นทางทั้งหมด (${sourceFiles.length} ไฟล์) • กดดู</span>
+                            </summary>
+                            <div class="mt-1.5 p-2.5 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] flex flex-wrap gap-1.5">
+                                ${sourceFiles.map(fn => `<span class="px-2 py-0.5 rounded-md bg-white border border-black/5 text-[10px]">📄 ${escapeHtml(fn)}</span>`).join("")}
+                            </div>
+                        </details>
+                    ` : ""}
+
+                    <details class="citation-box border-t border-black/5 pt-2.5">
+                        <summary class="cursor-pointer flex items-center justify-between text-xs font-semibold text-[#0071E3] hover:underline select-none">
+                            <span>📑 ดูข้อมูลทั้งหมดที่บันทึกไว้ในเคสนี้ (${fields.length} หัวข้อ + แหล่งอ้างอิง)</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#E8F2FF]">กดเปิด/ย่อ ▼</span>
+                        </summary>
+                        <div class="mt-2.5 space-y-2 max-h-80 overflow-y-auto pr-1">
+                            ${rowsHtml}
+                        </div>
+                    </details>
+
+                    <div class="pt-1 flex justify-end">
+                        <button type="button" onclick="restoreCaseFromHistory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white transition">
+                            📂 โหลดเคสนี้ไปแก้ไข / ดาวน์โหลด Word
+                        </button>
                     </div>
                 </div>
-            `).join("");
+            `}).join("");
         }
 
         // ============================================================================
@@ -3148,6 +3462,7 @@ ${refPromptText}
             const win = document.getElementById("nurseChatWindow");
             const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : win.classList.contains("hidden");
             win.classList.toggle("hidden", !shouldOpen);
+            updateBodyScrollLock();
         };
 
         document.getElementById("clearChatBtn").addEventListener("click", () => {
@@ -3214,7 +3529,7 @@ ${refPromptText}
 
             const keys = getActiveApiKeys();
             if (keys.length === 0) {
-                document.getElementById("settingsModal").classList.remove("hidden");
+                openModalById("settingsModal");
                 showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่า ⚙️ ก่อนคุยกับน้องเนิสครับ", "error");
                 return;
             }
@@ -3227,9 +3542,9 @@ ${refPromptText}
 
             const parts = [];
             const contextSummary = appState.filledResults.length > 0
-                ? `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"})`).join("\n")}`
+                ? `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"}) [อ้างอิง: ${r.citation}]`).join("\n")}`
                 : "";
-            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย${contextSummary}\n\nคำถามจากผู้ใช้: ${text}` });
+            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย\n${getRealTimeThaiContext()}${contextSummary}\n\nคำถามจากผู้ใช้: ${text}` });
 
             const pendingAttachments = [...appState.chatAttachments];
             pendingAttachments.forEach(att => {
@@ -3268,12 +3583,11 @@ ${refPromptText}
 
                 const botBubble = document.createElement("div");
                 botBubble.className = "flex items-start gap-2";
-                botBubble.innerHTML = `<div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] whitespace-pre-wrap">${escapeHtml(replyText)}</div>`;
+                botBubble.innerHTML = `<div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] whitespace-pre-wrap">${formatChatMarkdown(replyText)}</div>`;
                 box.appendChild(botBubble);
                 box.scrollTop = box.scrollHeight;
             } catch (err) {
                 typingEl.remove();
-                // Restore attachments if failed so user doesn't lose them
                 appState.chatAttachments = pendingAttachments;
                 renderChatAttachments();
                 const errBubble = document.createElement("div");
