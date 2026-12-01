@@ -1628,7 +1628,6 @@
         async function ensureDriveDatabaseFolderAndFile() {
             if (!appState.googleAccessToken) return null;
 
-            // หากมีรหัสโฟลเดอร์เซิร์ฟเวอร์กลาง (จากแอดมินหรือที่บันทึกไว้) ให้ตรวจสอบสิทธิ์เข้าถึงก่อน
             if (driveDbFolderId) {
                 try {
                     const checkRes = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${driveDbFolderId}?fields=id,name,capabilities`);
@@ -1640,14 +1639,12 @@
                     throw e;
                 }
             } else {
-                // ค้นหาโฟลเดอร์ฐานข้อมูลที่สร้างไว้หรือถูกแชร์ให้บัญชีนี้
                 const qFolder = encodeURIComponent(`name='${DRIVE_DB_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
                 const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name,shared)`);
                 const data = await res.json();
                 if (data.files && data.files.length > 0) {
                     driveDbFolderId = data.files[0].id;
                 } else {
-                    // สร้างโฟลเดอร์ส่วนตัวใหม่ (ค่าเริ่มต้นของ Google Drive API คือ Private / Restricted เฉพาะเจ้าของ)
                     const createRes = await driveApiRequest("https://www.googleapis.com/drive/v3/files", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -1686,7 +1683,6 @@
             return driveDbFileId;
         }
 
-        // จัดการสิทธิ์รายอีเมล (Google Drive Permissions API - เฉพาะอีเมลที่แอดมินอนุญาต)
         async function loadDriveFolderPermissions() {
             if (!appState.googleAccessToken || !driveDbFolderId) return;
             const listEl = document.getElementById("permittedEmailsList");
@@ -2747,8 +2743,8 @@
                     appState.slots = [];
                     appState.templateTextPart = null;
                     const mime = file.type || guessMimeType(file.name);
-                    const b64 = await fileToBase64(file);
-                    appState.templateMediaPart = { inlineData: { mimeType: mime, data: b64 } };
+                    const b64 = mime.startsWith("image/") ? await compressImageForAi(file, false) : await fileToBase64(file);
+                    appState.templateMediaPart = { inlineData: { mimeType: mime.startsWith("image/") ? "image/jpeg" : mime, data: b64 } };
                     document.getElementById("docxStats").textContent = `ไฟล์แบบฟอร์ม ${ext} พร้อมให้ AI แยกทุกหัวข้อและแปลงเป็น .docx`;
                     renderTemplateSlotsInspector();
                 }
@@ -3148,8 +3144,8 @@
             btn.disabled = true;
             document.getElementById("driveSavedBanner")?.classList.add("hidden");
             document.getElementById("logContainer").innerHTML = "";
-            setProgress(10, "กำลังเตรียมไฟล์และปรับความคมชัดลายมือใน RAM...");
-            appendLog("🚀 เริ่มต้นประมวลผลแบบ Zero-Disk (ใช้ RAM & Gemini AI)");
+            setProgress(10, "กำลังเตรียมไฟล์และปรับขนาดให้ประหยัด Token...");
+            appendLog("🚀 เริ่มต้นประมวลผลแบบประหยัด Token & สลับโมเดลอัตโนมัติ");
 
             try {
                 const enhanceEnabled = document.getElementById("enhanceToggle").checked;
@@ -3175,9 +3171,9 @@
                     } else if (lowerName.endsWith(".docx")) {
                         const extractedDocxTxt = await extractPlainTextFromDocxFile(item.fileObj);
                         contentParts.push({ text: `ข้อมูลเคสจากเอกสาร Word (${item.name}):\n${extractedDocxTxt}` });
-                    } else if (item.mimeType.startsWith("image/") && enhanceEnabled) {
-                        const enhancedB64 = await enhanceHandwritingImage(item.fileObj);
-                        contentParts.push({ inlineData: { mimeType: "image/jpeg", data: enhancedB64 } });
+                    } else if (item.mimeType.startsWith("image/")) {
+                        const compressedB64 = await compressImageForAi(item.fileObj, enhanceEnabled);
+                        contentParts.push({ inlineData: { mimeType: "image/jpeg", data: compressedB64 } });
                     } else {
                         const b64 = await fileToBase64(item.fileObj);
                         contentParts.push({ inlineData: { mimeType: item.mimeType || "application/pdf", data: b64 } });
@@ -3195,7 +3191,7 @@
                     : "";
 
                 const slotsInstruction = appState.isDocxTemplate && appState.slots.length > 0
-                    ? `รายการช่องกรอกทั้งหมดที่สแกนพบในไฟล์แบบฟอร์มต้นฉบับ (ต้องตอบให้ครบทุกจุดและระบุตำแหน่งเติมให้ตรง):\n${appState.slots.map(s => `- id: "${s.id}" | หัวข้อ/บริบท: "${s.context}" | ตำแหน่งในฟอร์ม: "${s.targetLocation}"`).join("\n")}`
+                    ? `รายการช่องกรอกทั้งหมดที่สแกนพบในไฟล์แบบฟอร์มต้นฉบับ (${appState.slots.length} จุด):\n${appState.slots.map(s => `${s.id}|${s.context}|${s.targetLocation}`).join("\n")}`
                     : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับอย่างละเอียดถี่ถ้วน แล้วสร้างรายการคำตอบให้ครบทุกช่องโดยไม่ตกหล่น (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
@@ -3206,7 +3202,7 @@ ${refPromptText}
 
 กฎการกรอกข้อมูล:
 1. ต้องตรวจดูทุกช่องในแบบฟอร์มอย่างครบถ้วน ห้ามข้ามช่องว่างหรือช่องในตาราง
-2. ระบุ "targetLocation" ให้ชัดเจนว่าคำตอบนี้จะเอาไปเติมลงตรงไหนของแบบฟอร์ม (เช่น ตารางแถวที่ 2 ช่องที่ 3 หรือ ย่อหน้าที่ 12)
+2. ระบุ "targetLocation" ให้ชัดเจนว่าคำตอบนี้จะเอาไปเติมลงตรงไหนของแบบฟอร์ม
 3. ถ้าข้อมูลชัดเจน ให้ระบุค่าที่ถูกต้องครบถ้วนตามหลักการพยาบาล และตั้งค่า "uncertain": false
 4. ถ้าลายมืออ่านยาก ข้อมูลกำกวม ไม่พบในเอกสาร หรือต้องให้ผู้ใช้งานตรวจสอบซ้ำ ให้ตั้งค่า "uncertain": true (ระบบจะไฮไลท์สีแดงให้ตรวจสอบ)
 5. ระบุ "citation" ว่าข้อมูลแต่ละข้อดึงมาจากไฟล์ชื่ออะไร หน้าไหน หรือส่วนใดของชาร์ต
@@ -3215,7 +3211,6 @@ ${refPromptText}
                 contentParts.push({ text: prompt });
 
                 setProgress(50, "🤖 กำลังให้ Gemini AI ตรวจทุกช่องในแบบฟอร์มและแกะลายมือ...");
-                appendLog(`🤖 ส่งข้อมูลไปยังโมเดล ${appState.selectedModel} (ตรวจทุกช่องในแบบฟอร์ม)...`);
 
                 const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel, contentParts);
 
@@ -3289,75 +3284,81 @@ ${refPromptText}
                 .join("\n");
         }
 
-        async function callGeminiStructuredWithRotation(keysList, modelName, parts) {
+        async function callGeminiStructuredWithRotation(keysList, primaryModel, parts) {
+            const fallbackModels = primaryModel === "gemini-2.5-pro"
+                ? ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.0-flash"]
+                : ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.0-flash"];
+
             let lastError = null;
-            for (let idx = 0; idx < keysList.length; idx++) {
-                const apiKey = keysList[idx];
-                try {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                    const payload = {
-                        contents: [{ role: "user", parts }],
-                        generationConfig: {
-                            responseMimeType: "application/json",
-                            responseSchema: {
-                                type: "OBJECT",
-                                properties: {
-                                    caseSummary: {
-                                        type: "OBJECT",
-                                        properties: {
-                                            patientName: { type: "STRING" },
-                                            symptoms: { type: "STRING" },
-                                            treatment: { type: "STRING" },
-                                            dailyAction: { type: "STRING" }
-                                        },
-                                        required: ["patientName", "symptoms", "treatment", "dailyAction"]
-                                    },
-                                    fields: {
-                                        type: "ARRAY",
-                                        items: {
+            for (const modelName of fallbackModels) {
+                for (let idx = 0; idx < keysList.length; idx++) {
+                    const apiKey = keysList[idx];
+                    try {
+                        appendLog(`🤖 กำลังส่งข้อมูลไปยังโมเดล ${modelName} (คีย์ที่ ${idx + 1})...`);
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        const payload = {
+                            contents: [{ role: "user", parts }],
+                            generationConfig: {
+                                responseMimeType: "application/json",
+                                responseSchema: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        caseSummary: {
                                             type: "OBJECT",
                                             properties: {
-                                                id: { type: "STRING" },
-                                                label: { type: "STRING" },
-                                                targetLocation: { type: "STRING" },
-                                                answer: { type: "STRING" },
-                                                uncertain: { type: "BOOLEAN" },
-                                                citation: { type: "STRING" }
+                                                patientName: { type: "STRING" },
+                                                symptoms: { type: "STRING" },
+                                                treatment: { type: "STRING" },
+                                                dailyAction: { type: "STRING" }
                                             },
-                                            required: ["id", "label", "answer", "uncertain", "citation"]
+                                            required: ["patientName", "symptoms", "treatment", "dailyAction"]
+                                        },
+                                        fields: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    id: { type: "STRING" },
+                                                    label: { type: "STRING" },
+                                                    targetLocation: { type: "STRING" },
+                                                    answer: { type: "STRING" },
+                                                    uncertain: { type: "BOOLEAN" },
+                                                    citation: { type: "STRING" }
+                                                },
+                                                required: ["id", "label", "answer", "uncertain", "citation"]
+                                            }
                                         }
-                                    }
-                                },
-                                required: ["caseSummary", "fields"]
+                                    },
+                                    required: ["caseSummary", "fields"]
+                                }
                             }
-                        }
-                    };
+                        };
 
-                    const res = await fetch(url, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
-                    });
+                        const res = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
 
-                    const data = await res.json();
-                    if (!res.ok) {
-                        const errMsg = data.error?.message || `HTTP ${res.status}`;
-                        if ((res.status === 429 || res.status === 403) && idx < keysList.length - 1) {
-                            appendLog(`🔄 คีย์ที่ ${idx + 1} โควต้าเต็ม กำลังสลับไปใช้คีย์สำรองที่ ${idx + 2}...`);
+                        const data = await res.json();
+                        if (!res.ok) {
+                            const errMsg = data.error?.message || `HTTP ${res.status}`;
                             lastError = new Error(errMsg);
-                            continue;
+                            if (res.status === 429 || res.status === 403 || res.status === 404 || res.status === 503) {
+                                appendLog(`⚠️ โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ติดโควต้าหรือชั่วคราว กำลังสลับช่องทางสำรองอัตโนมัติ...`);
+                                continue;
+                            }
+                            throw lastError;
                         }
-                        throw new Error(errMsg);
+                        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!rawText) throw new Error("ไม่ได้รับผลลัพธ์จาก Gemini AI");
+                        return JSON.parse(rawText);
+                    } catch (err) {
+                        lastError = err;
                     }
-                    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!rawText) throw new Error("ไม่ได้รับผลลัพธ์จาก Gemini AI");
-                    return JSON.parse(rawText);
-                } catch (err) {
-                    lastError = err;
-                    if (idx === keysList.length - 1) throw lastError;
                 }
             }
-            throw lastError || new Error("ไม่สามารถเชื่อมต่อ Gemini API ได้");
+            throw new Error(`${lastError?.message || "โควต้า API เต็มชั่วคราว"} — แนะนำให้รอประมาณ 45 วินาทีแล้วกดเริ่มใหม่อีกครั้ง หรือเพิ่มคีย์สำรองในตั้งค่า ⚙️ ครับ`);
         }
 
         async function rebuildDocxOutputs() {
@@ -3864,10 +3865,11 @@ ${refPromptText}
         document.getElementById("chatFileInput").addEventListener("change", async e => {
             const files = Array.from(e.target.files || []);
             for (const f of files) {
-                const b64 = await fileToBase64(f);
+                const mime = f.type || guessMimeType(f.name);
+                const b64 = mime.startsWith("image/") ? await compressImageForAi(f, false) : await fileToBase64(f);
                 appState.chatAttachments.push({
                     name: f.name,
-                    mimeType: f.type || guessMimeType(f.name),
+                    mimeType: mime.startsWith("image/") ? "image/jpeg" : mime,
                     data: b64
                 });
             }
@@ -3956,19 +3958,23 @@ ${refPromptText}
             try {
                 let replyText = null;
                 let lastErr = null;
-                for (let idx = 0; idx < keys.length; idx++) {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(keys[idx])}`;
-                    const res = await fetch(url, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ contents: [{ role: "user", parts }] })
-                    });
-                    const data = await res.json();
-                    if (res.ok) {
-                        replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                        break;
+                const chatModels = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.0-flash"];
+                for (const mName of chatModels) {
+                    for (let idx = 0; idx < keys.length; idx++) {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
+                        const res = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ contents: [{ role: "user", parts }] })
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                            break;
+                        }
+                        lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
                     }
-                    lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                    if (replyText) break;
                 }
                 typingEl.remove();
                 if (!replyText) throw lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
@@ -3993,7 +3999,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ตัวช่วยเข้ารหัสไฟล์ รูปภาพ และความปลอดภัยของข้อความ
+        // ตัวช่วยเข้ารหัสไฟล์ รูปภาพ (ประหยัด Token) และความปลอดภัยของข้อความ
         // ============================================================================
         function fileToBase64(file) {
             return new Promise((resolve, reject) => {
@@ -4004,12 +4010,12 @@ ${refPromptText}
             });
         }
 
-        function enhanceHandwritingImage(file) {
+        function compressImageForAi(file, enhanceHandwriting = true) {
             return new Promise((resolve) => {
                 const img = new Image();
                 const url = URL.createObjectURL(file);
                 img.onload = () => {
-                    const maxDim = 2200;
+                    const maxDim = 1500;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -4021,10 +4027,12 @@ ${refPromptText}
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext("2d");
-                    ctx.filter = "contrast(1.18) brightness(1.03)";
+                    if (enhanceHandwriting) {
+                        ctx.filter = "contrast(1.18) brightness(1.03)";
+                    }
                     ctx.drawImage(img, 0, 0, w, h);
                     URL.revokeObjectURL(url);
-                    resolve(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+                    resolve(canvas.toDataURL("image/jpeg", 0.82).split(",")[1]);
                 };
                 img.onerror = async () => {
                     URL.revokeObjectURL(url);
