@@ -13,7 +13,9 @@
     <!-- Google Fonts: Inter + Anuphan -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Kanit:wght@400;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- jsPDF สำหรับส่งออก Mind Map เป็นไฟล์ PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
             --apple-bg: #F5F5F7;
@@ -221,48 +223,55 @@
 
         .mascot-3d-frame {
             background: radial-gradient(circle at 35% 25%, #FFF8FB 0%, #FFE6F0 45%, #DCEEFF 100%);
-            box-shadow: 0 10px 25px -5px rgba(255, 133, 162, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.9);
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col">
-    <!-- คลังภาพประกอบ 3D สไตล์ Pixar-Fluffy Cat Nurse & ไอคอนสมจริง (ใช้ร่วมกันทั้งเว็บ) -->
+    <!-- คลังภาพประกอบ 3D น้องหมีพยาบาลกำมะหยี่สีชมพูพาสเทล (สไตล์ตุ๊กตากำมะหยี่ Sylvanian) -->
     <svg width="0" height="0" class="hidden" aria-hidden="true">
         <defs>
-            <!-- ไล่สีขนแมวฟู 3D สีครีมนวล -->
-            <radialGradient id="furCream3d" cx="42%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="55%" stop-color="#FFF5EA"/>
-                <stop offset="85%" stop-color="#F3DEC9"/>
-                <stop offset="100%" stop-color="#DFC2A6"/>
+            <!-- ผิวกำมะหยี่สีครีมนวลละมุน -->
+            <radialGradient id="furCream3d" cx="44%" cy="34%" r="66%">
+                <stop offset="0%" stop-color="#FDF8F2"/>
+                <stop offset="52%" stop-color="#F5E6D6"/>
+                <stop offset="86%" stop-color="#E6CEB6"/>
+                <stop offset="100%" stop-color="#D4B79B"/>
             </radialGradient>
             <radialGradient id="furCheekFluff" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FFF9F2"/>
-                <stop offset="75%" stop-color="#F7E4D0"/>
-                <stop offset="100%" stop-color="#E4C8AD"/>
+                <stop offset="0%" stop-color="#FAF0E4"/>
+                <stop offset="75%" stop-color="#ECD6C0"/>
+                <stop offset="100%" stop-color="#D8BC9E"/>
             </radialGradient>
-            <!-- สีหูชั้นในชมพูอ่อนนุ่ม -->
+            <!-- สีหูชั้นในครีมอมชมพูอ่อน -->
             <linearGradient id="earPink3d" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFB8C9"/>
-                <stop offset="100%" stop-color="#F48BA3"/>
+                <stop offset="0%" stop-color="#EBD1BA"/>
+                <stop offset="100%" stop-color="#D6B598"/>
             </linearGradient>
-            <!-- ดวงตาแก้วสีฟ้าใส 3D -->
-            <radialGradient id="eyeBlue3d" cx="38%" cy="32%" r="65%">
-                <stop offset="0%" stop-color="#7CE0FF"/>
-                <stop offset="45%" stop-color="#0088E8"/>
-                <stop offset="85%" stop-color="#003E7E"/>
-                <stop offset="100%" stop-color="#001D3D"/>
+            <!-- ดวงตากลมสีดำอมเขียวเข้มเงาแก้ว -->
+            <radialGradient id="eyeDark3d" cx="36%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#3A4F48"/>
+                <stop offset="45%" stop-color="#14221E"/>
+                <stop offset="85%" stop-color="#070D0B"/>
+                <stop offset="100%" stop-color="#000000"/>
             </radialGradient>
-            <!-- แก้มชมพูระเรื่อ -->
-            <radialGradient id="blush3d" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FF7A9E" stop-opacity="0.72"/>
-                <stop offset="100%" stop-color="#FF7A9E" stop-opacity="0"/>
-            </radialGradient>
-            <!-- ชุดพยาบาล & หมวกสีขาวมีมิติเงา -->
+            <!-- จมูกสีทองอมน้ำตาลปักไหม -->
+            <linearGradient id="noseGold3d" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#C5A880"/>
+                <stop offset="50%" stop-color="#8C7352"/>
+                <stop offset="100%" stop-color="#5E4B32"/>
+            </linearGradient>
+            <!-- ชุดพยาบาล & หมวกสีชมพูพาสเทลทอผ้า -->
+            <linearGradient id="nursePinkDress3d" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FAD4DD"/>
+                <stop offset="55%" stop-color="#F2B8C6"/>
+                <stop offset="100%" stop-color="#E099AB"/>
+            </linearGradient>
+            <linearGradient id="nursePinkCap3d" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FCE0E6"/>
+                <stop offset="65%" stop-color="#F2BAC7"/>
+                <stop offset="100%" stop-color="#DF99AA"/>
+            </linearGradient>
+            <!-- ปกเสื้อผ้าฝ้ายสีขาว -->
             <linearGradient id="uniformWhite3d" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="65%" stop-color="#F0F5FA"/>
-                <stop offset="100%" stop-color="#D5E2F0"/>
+                <stop offset="70%" stop-color="#F4F5F7"/>
+                <stop offset="100%" stop-color="#E1E4E8"/>
             </linearGradient>
             <!-- สีแดงเครื่องหมายพยาบาล 3D -->
             <linearGradient id="crossRed3d" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -279,80 +288,73 @@
                 <stop offset="100%" stop-color="#FFD6E0"/>
             </linearGradient>
             <filter id="soft3dShadow" x="-15%" y="-15%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5C3D2E" flood-opacity="0.18"/>
+                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5C3D2E" flood-opacity="0.16"/>
             </filter>
 
-            <!-- สัญลักษณ์หลัก: น้องแมวพยาบาลขนปุยใส่แว่น 3D (Fluffy Nurse Cat) -->
+            <!-- สัญลักษณ์หลัก: น้องเนิส (น้องหมีกำมะหยี่ชุดพยาบาลสีชมพูพาสเทลปกขาว) -->
             <symbol id="fluffy-nurse-cat-3d" viewBox="0 0 120 120">
-                <!-- เงาพื้น -->
-                <ellipse cx="60" cy="112" rx="34" ry="5" fill="#B8C4D4" opacity="0.45"/>
-                <!-- หางฟูด้านหลัง -->
-                <path d="M84 95 C106 92 114 70 103 57 C95 48 84 58 86 71 C87 79 81 86 76 89 Z" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
-                <!-- ลำตัว & ชุดพยาบาล 3D -->
-                <path d="M34 74 C31 86 30 102 35 108 H85 C90 102 89 86 86 74 Z" fill="url(#uniformWhite3d)" filter="url(#soft3dShadow)"/>
-                <!-- ปกเสื้อพยาบาล -->
-                <path d="M44 73 L60 85 L52 89 L40 77 Z" fill="#E1ECF7"/>
-                <path d="M76 73 L60 85 L68 89 L80 77 Z" fill="#E1ECF7"/>
-                <!-- แท็บเล็ตในมือแมว -->
-                <rect x="44" y="83" width="32" height="22" rx="4" fill="#A8C5E2" stroke="#7A9EC2" stroke-width="1.2"/>
-                <rect x="46" y="85" width="28" height="18" rx="2.5" fill="#EBF4FC"/>
-                <path d="M52 90 H68 M52 94 H64 M52 98 H60" stroke="#7A9EC2" stroke-width="1.4" stroke-linecap="round"/>
-                <!-- อุ้งเท้าขนปุยจับแท็บเล็ต -->
-                <ellipse cx="43" cy="94" rx="7.5" ry="6" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
-                <ellipse cx="77" cy="94" rx="7.5" ry="6" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
-                <!-- เท้าคู่ล่าง -->
-                <ellipse cx="48" cy="108" rx="8.5" ry="5.5" fill="url(#furCream3d)"/>
-                <ellipse cx="72" cy="108" rx="8.5" ry="5.5" fill="url(#furCream3d)"/>
+                <!-- เงาพื้นนุ่มนวล -->
+                <ellipse cx="60" cy="114" rx="32" ry="4.5" fill="#C9B8AE" opacity="0.4"/>
 
-                <!-- หูแมวซ้าย-ขวา -->
-                <path d="M27 42 L22 15 L46 27 Z" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
-                <path d="M29 38 L26 20 L42 29 Z" fill="url(#earPink3d)"/>
-                <path d="M93 42 L98 15 L74 27 Z" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
-                <path d="M91 38 L94 20 L78 29 Z" fill="url(#earPink3d)"/>
+                <!-- ชุดกระโปรงพยาบาลสีชมพูพาสเทล -->
+                <path d="M35 74 C31 87 28 104 31 112 H89 C92 104 89 87 85 74 Z" fill="url(#nursePinkDress3d)" filter="url(#soft3dShadow)"/>
+                <!-- เส้นสาบกระดุมกลางชุด -->
+                <line x1="60" y1="81" x2="60" y2="112" stroke="#D98A9E" stroke-width="1"/>
 
-                <!-- หัวแมวขนฟู 3D (พวงแก้มปุยหลายชั้น) -->
-                <circle cx="31" cy="54" r="14" fill="url(#furCheekFluff)"/>
-                <circle cx="89" cy="54" r="14" fill="url(#furCheekFluff)"/>
-                <ellipse cx="60" cy="51" rx="33" ry="27" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
-                <!-- ปอยขนฟูบนหน้าผาก -->
-                <path d="M53 25 Q57 31 60 24 Q63 31 67 25" fill="none" stroke="#E5C9AE" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- ลายปักหูฟังแพทย์บนอกซ้าย (ด้านซ้ายของภาพ) -->
+                <g transform="translate(45, 88)" fill="none" stroke-linecap="round">
+                    <path d="M-4 -5 C-7 -1 -6 5 -2 6 C2 7 5 3 4 -2" stroke="#6C7A89" stroke-width="1.3"/>
+                    <path d="M-4 -5 L-2 -7 M4 -2 L2 -5" stroke="#D65A76" stroke-width="1.4"/>
+                    <circle cx="-1" cy="7.5" r="2.2" fill="#E87A93" stroke="#6C7A89" stroke-width="1"/>
+                </g>
 
-                <!-- หมวกพยาบาล 3D บนศีรษะ -->
-                <path d="M40 26 L44 11 Q60 8 76 11 L80 26 Q60 23 40 26 Z" fill="url(#uniformWhite3d)" filter="url(#soft3dShadow)"/>
-                <path d="M42 22 Q60 19 78 22" fill="none" stroke="#5FA8D3" stroke-width="1.8"/>
-                <path d="M60 12.5 V19.5 M56.5 16 H63.5" stroke="url(#crossRed3d)" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- ลายปักหัวใจอุ้งเท้าบนอกขวา (ด้านขวาของภาพ) -->
+                <g transform="translate(74, 89)">
+                    <path d="M0 7 C0 7 -8 2 -8 -3 C-8 -6 -5.5 -8 -3 -8 C-1.4 -8 -0.4 -7 0 -6 C0.4 -7 1.4 -8 3 -8 C5.5 -8 8 -6 8 -3 C8 2 0 7 0 7 Z" fill="none" stroke="#C94A6A" stroke-width="1.4"/>
+                    <ellipse cx="0" cy="0.5" rx="2.3" ry="1.8" fill="#C94A6A"/>
+                    <circle cx="-2.8" cy="-2.2" r="1" fill="#C94A6A"/>
+                    <circle cx="0" cy="-3.2" r="1" fill="#C94A6A"/>
+                    <circle cx="2.8" cy="-2.2" r="1" fill="#C94A6A"/>
+                </g>
 
-                <!-- แก้มชมพูระเรื่อ -->
-                <ellipse cx="38" cy="58" rx="7" ry="4.5" fill="url(#blush3d)"/>
-                <ellipse cx="82" cy="58" rx="7" ry="4.5" fill="url(#blush3d)"/>
+                <!-- ปกเสื้อพยาบาลสีขาวโค้งมน 2 กลีบ -->
+                <path d="M40 73 C42 79 52 82 60 79 C55 74 47 71 40 73 Z" fill="url(#uniformWhite3d)" filter="url(#soft3dShadow)"/>
+                <path d="M80 73 C78 79 68 82 60 79 C65 74 73 71 80 73 Z" fill="url(#uniformWhite3d)" filter="url(#soft3dShadow)"/>
 
-                <!-- ดวงตากลมโตสีฟ้าใสมีประกายแก้ว -->
-                <circle cx="46" cy="50" r="8.2" fill="#1A2634"/>
-                <circle cx="46" cy="50" r="7.2" fill="url(#eyeBlue3d)"/>
-                <circle cx="46" cy="50" r="4" fill="#081C33"/>
-                <circle cx="43.5" cy="47.2" r="2.4" fill="#FFFFFF"/>
-                <circle cx="48.5" cy="52.5" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+                <!-- แขนเสื้อสีชมพูและมือน้องหมีกำมะหยี่วางประสานด้านหน้า -->
+                <path d="M34 75 C27 82 27 93 34 97 L41 91 C38 86 38 80 40 76 Z" fill="url(#nursePinkDress3d)"/>
+                <path d="M86 75 C93 82 93 93 86 97 L79 91 C82 86 82 80 80 76 Z" fill="url(#nursePinkDress3d)"/>
+                <ellipse cx="44" cy="97" rx="8.5" ry="6.8" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
+                <ellipse cx="76" cy="97" rx="8.5" ry="6.8" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
 
-                <circle cx="74" cy="50" r="8.2" fill="#1A2634"/>
-                <circle cx="74" cy="50" r="7.2" fill="url(#eyeBlue3d)"/>
-                <circle cx="74" cy="50" r="4" fill="#081C33"/>
-                <circle cx="71.5" cy="47.2" r="2.4" fill="#FFFFFF"/>
-                <circle cx="76.5" cy="52.5" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+                <!-- หูหมีกลมมนซ้าย-ขวา -->
+                <circle cx="32" cy="31" r="9.5" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
+                <circle cx="32" cy="31" r="5.5" fill="url(#earPink3d)"/>
+                <circle cx="88" cy="31" r="9.5" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
+                <circle cx="88" cy="31" r="5.5" fill="url(#earPink3d)"/>
 
-                <!-- แว่นตากลมกรอบโลหะบางสมจริง -->
-                <circle cx="46" cy="50" r="11.2" fill="rgba(255,255,255,0.12)" stroke="#5C677D" stroke-width="1.5"/>
-                <circle cx="74" cy="50" r="11.2" fill="rgba(255,255,255,0.12)" stroke="#5C677D" stroke-width="1.5"/>
-                <path d="M57.2 49.5 Q60 48 62.8 49.5" fill="none" stroke="#5C677D" stroke-width="1.5"/>
-                <line x1="34.8" y1="49" x2="29" y2="47" stroke="#5C677D" stroke-width="1.3"/>
-                <line x1="85.2" y1="49" x2="91" y2="47" stroke="#5C677D" stroke-width="1.3"/>
+                <!-- ศีรษะน้องหมีกำมะหยี่ทรงกลมนุ่มฟู -->
+                <ellipse cx="60" cy="51" rx="31" ry="26" fill="url(#furCream3d)" filter="url(#soft3dShadow)"/>
+                <!-- ช่วงปากนูนละมุน (Muzzle) -->
+                <ellipse cx="60" cy="58" rx="13" ry="9.5" fill="url(#furCheekFluff)"/>
 
-                <!-- จมูกชมพูเล็ก & ปากแมวยิ้มละมุน -->
-                <ellipse cx="60" cy="57.5" rx="2.8" ry="2" fill="#FF85A1"/>
-                <path d="M54 61.5 Q57 64.5 60 60.5 Q63 64.5 66 61.5" fill="none" stroke="#6B4F4B" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- หมวกพยาบาลสีชมพูพาสเทลทรงโค้งมนบนศีรษะ -->
+                <path d="M36 25 C34 15 44 10 60 10 C76 10 86 15 84 25 L79 29 C67 25 53 25 41 29 Z" fill="url(#nursePinkCap3d)" filter="url(#soft3dShadow)"/>
+                <path d="M41 28 Q60 23.5 79 28" fill="none" stroke="#D4869A" stroke-width="1.2"/>
 
-                <!-- หนวดแมวบางเรียว -->
-                <path d="M27 55 L15 53 M27 59 L14 60" stroke="#C9B29B" stroke-width="1" stroke-linecap="round"/>
-                <path d="M93 55 L105 53 M93 59 L106 60" stroke="#C9B29B" stroke-width="1" stroke-linecap="round"/>
+                <!-- ดวงตากลมโตสีดำเข้มมีจุดแสงสะท้อน -->
+                <circle cx="46" cy="49" r="5.2" fill="url(#eyeDark3d)"/>
+                <circle cx="44.2" cy="47.2" r="1.6" fill="#FFFFFF" opacity="0.9"/>
+                <circle cx="47.5" cy="50.8" r="0.7" fill="#FFFFFF" opacity="0.65"/>
+
+                <circle cx="74" cy="49" r="5.2" fill="url(#eyeDark3d)"/>
+                <circle cx="72.2" cy="47.2" r="1.6" fill="#FFFFFF" opacity="0.9"/>
+                <circle cx="75.5" cy="50.8" r="0.7" fill="#FFFFFF" opacity="0.65"/>
+
+                <!-- จมูกสีทองอมน้ำตาล & รอยยิ้มอ่อนโยน -->
+                <path d="M56.5 55.5 Q60 54.5 63.5 55.5 Q62.5 59.5 60 60 Q57.5 59.5 56.5 55.5 Z" fill="url(#noseGold3d)"/>
+                <line x1="60" y1="60" x2="60" y2="62.5" stroke="#B5987C" stroke-width="1.1" stroke-linecap="round"/>
+                <path d="M55.5 62.5 Q60 64.5 64.5 62.5" fill="none" stroke="#B5987C" stroke-width="1.2" stroke-linecap="round"/>
             </symbol>
         </defs>
     </svg>
@@ -412,12 +414,11 @@
             </button>
 
             <div class="pt-1 space-y-1.5">
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openCaseHistoryModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openCaseHistoryModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition border border-black/5">
                     <span class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#DBEAFE] to-[#BFDBFE] border border-[#3B82F6]/20 flex items-center justify-center shrink-0 shadow-2xs">
-                            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none">
-                                <path d="M3 7C3 5.89543 3.89543 5 5 5H9.5L11.5 7H19C20.1046 7 21 7.89543 21 9V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17V7Z" fill="url(#eyeBlue3d)"/>
-                                <path d="M12 10.5V15.5M9.5 13H14.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                        <span class="w-8 h-8 rounded-xl bg-white border border-black/5 flex items-center justify-center shrink-0 text-[#0071E3] shadow-2xs">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
                             </svg>
                         </span>
                         <span>แฟ้มประวัติเคสผู้ป่วย</span>
@@ -425,48 +426,52 @@
                     <span id="savedCasesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0071E3] text-white">0</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseCalcModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
-                    <span class="w-8 h-8 rounded-xl bg-white border border-[#34C759]/20 flex items-center justify-center shrink-0 shadow-2xs">
-                        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none">
-                            <rect x="4" y="9" width="16" height="6" rx="3" transform="rotate(-35 12 12)" fill="#34C759"/>
-                            <path d="M4 9H12V15H4C2.34315 15 1 13.6569 1 12C1 10.3431 2.34315 9 4 9Z" transform="rotate(-35 12 12)" fill="#A7F3D0"/>
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseCalcModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition border border-black/5">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-black/5 flex items-center justify-center shrink-0 text-[#0071E3] shadow-2xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="2" width="16" height="20" rx="2"/>
+                            <line x1="8" y1="6" x2="16" y2="6"/>
+                            <line x1="8" y1="11" x2="10" y2="11"/>
+                            <line x1="14" y1="11" x2="16" y2="11"/>
+                            <line x1="8" y1="16" x2="10" y2="16"/>
+                            <line x1="14" y1="16" x2="16" y2="16"/>
                         </svg>
                     </span>
                     <span>คำนวณยาเด็ก & IV Drop</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF5F8] hover:bg-[#FFE8F0] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF8FAB]/25">
-                    <span class="w-8 h-8 rounded-xl mascot-3d-frame flex items-center justify-center shrink-0 overflow-hidden">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition border border-black/5">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-black/5 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                         <svg class="w-7 h-7"><use href="#fluffy-nurse-cat-3d"/></svg>
                     </span>
                     <span>ปรึกษาน้องเนิส (เต็มจอ)</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
-                    <!-- รูปหัวใจพยาบาลพาสเทลน่ารัก -->
-                    <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.5 6.1 4.5 8.6 4.5C10.2 4.5 11.4 5.3 12 6.4C12.6 5.3 13.8 4.5 15.4 4.5C17.9 4.5 20 6.5 20 9.2C20 15.2 12 20.5 12 20.5Z" fill="#FF9500" stroke="#B25E00" stroke-width="1.4"/>
-                            <path d="M12 9V14M9.5 11.5H14.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openMindMapModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition border border-black/5">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-black/5 flex items-center justify-center shrink-0 text-[#0071E3] shadow-2xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <circle cx="4" cy="6" r="2"/>
+                            <circle cx="20" cy="6" r="2"/>
+                            <circle cx="4" cy="18" r="2"/>
+                            <circle cx="20" cy="18" r="2"/>
+                            <path d="M9.5 10.5L5.8 7.5M14.5 10.5L18.2 7.5M9.5 13.5L5.8 16.5M14.5 13.5L18.2 16.5"/>
+                        </svg>
+                    </span>
+                    <span>สร้างมายแมพ</span>
+                </button>
+
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition border border-black/5">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-black/5 flex items-center justify-center shrink-0 text-[#0071E3] shadow-2xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                         </svg>
                     </span>
                     <span>เกมพยาบาลไทคูน</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openMindMapModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF0F5] hover:bg-[#FFE0EB] text-[#B53358] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF8FAB]/30">
-                    <!-- รูปขนมคัพเค้ก & แผนผังสีชมพูพาสเทล -->
-                    <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M6 12C6 8.5 8.7 6 12 6C15.3 6 18 8.5 18 12H6Z" fill="#FF8FAB"/>
-                            <circle cx="12" cy="4.5" r="1.8" fill="#FF4D6D"/>
-                            <path d="M7.5 12L9 19H15L16.5 12H7.5Z" fill="#FFE5EC" stroke="#D6336C" stroke-width="1.4"/>
-                        </svg>
-                    </span>
-                    <span>สร้างมายแมพ (ธีมเบเกอรี่ชมพู)</span>
-                </button>
-
-                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); requireAuthAction(() => openModalById('settingsModal'))" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs text-[#86868B]">
+                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); requireAuthAction(() => openModalById('settingsModal'))" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition border border-black/5">
+                    <span class="w-8 h-8 rounded-xl bg-white border border-black/5 flex items-center justify-center shrink-0 text-[#0071E3] shadow-2xs">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="3"/>
                             <path stroke-linecap="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
@@ -1003,44 +1008,42 @@
         </button>
     </div>
 
-    <!-- หน้าต่างแชทน้องเนิส แบบเต็มหน้าจอ -->
-    <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-[#F5F5F7] flex flex-col overflow-hidden">
-        <div class="px-4 sm:px-6 h-16 bg-white/95 border-b border-black/10 flex items-center justify-between shrink-0">
+    <!-- หน้าต่างแชทน้องเนิสแบบเต็มหน้าจอ (Full-Screen Nursing Consultation Modal) -->
+    <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-white flex flex-col">
+        <!-- แถบหัวข้อด้านบน -->
+        <div class="px-4 sm:px-6 h-16 border-b border-black/10 bg-[#F5F5F7]/80 backdrop-blur-md flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 rounded-2xl mascot-3d-frame border border-white flex items-center justify-center shrink-0 p-0.5">
+                <div class="w-11 h-11 rounded-2xl mascot-3d-frame border border-white flex items-center justify-center shrink-0 p-0.5">
                     <svg class="w-full h-full"><use href="#fluffy-nurse-cat-3d"/></svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-sm sm:text-base text-[#1D1D1F] truncate">น้องเนิส — ระบบปรึกษาทางการพยาบาล</h3>
-                        <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+                        <h3 class="text-sm sm:text-base font-bold text-[#1D1D1F] truncate">น้องเนิส — ระบบปรึกษาทางการพยาบาล</h3>
+                        <span class="w-2 h-2 rounded-full bg-[#34C759] shrink-0"></span>
                     </div>
-                    <p id="nurseChatActiveContextSubtitle" class="text-[11px] text-[#86868B] truncate">เลือกแฟ้มประวัติผู้ป่วยด้านล่างเพื่อดึงข้อมูลประกอบการปรึกษา</p>
+                    <p id="nurseChatActiveContextSubtitle" class="text-[11px] text-[#86868B] truncate">เลือกแฟ้มประวัติผู้ป่วยด้านบนเพื่อดึงข้อมูลประกอบการปรึกษา</p>
                 </div>
             </div>
-
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] transition">
+                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] border border-black/10 transition">
                     ล้างแชท
                 </button>
-                <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition" title="ปิดหน้าต่างปรึกษา">
+                <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-white hover:bg-[#E5E5EA] text-[#1D1D1F] border border-black/10 transition" title="ปิดหน้าต่างปรึกษา">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
         </div>
 
-        <!-- แถบดึงข้อมูลแฟ้มประวัติผู้ป่วยประกอบการปรึกษา -->
-        <div class="px-4 sm:px-6 py-2.5 bg-white border-b border-black/5 shrink-0">
-            <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2">
-                <span class="text-xs font-semibold text-[#0071E3] shrink-0">ดึงข้อมูลแฟ้มประวัติผู้ป่วย:</span>
-                <select id="nurseChatCaseSelect" onchange="onSelectNurseChatCase()" class="flex-1 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-                    <option value="">-- เลือกผู้ป่วยจากแฟ้มประวัติเพื่อดึงข้อมูลประกอบการถาม --</option>
-                </select>
-            </div>
+        <!-- แถบเลือกดึงข้อมูลแฟ้มประวัติผู้ป่วย -->
+        <div class="px-4 sm:px-6 py-2.5 bg-[#F5F9FF] border-b border-[#0071E3]/15 flex flex-col sm:flex-row sm:items-center justify-center gap-2 shrink-0">
+            <label for="nurseChatCaseSelect" class="text-xs font-bold text-[#0071E3] shrink-0">ดึงข้อมูลแฟ้มประวัติผู้ป่วย:</label>
+            <select id="nurseChatCaseSelect" onchange="onSelectNurseChatCase()" class="w-full sm:max-w-md px-3.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
+                <option value="">-- เลือกผู้ป่วยจากแฟ้มประวัติเพื่อดึงข้อมูลประกอบการถาม --</option>
+            </select>
         </div>
 
         <!-- พื้นที่ข้อความสนทนา -->
-        <div id="chatMessagesBox" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+        <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F5F5F7]/50">
             <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-3.5">
                 <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%] leading-relaxed">
                     สวัสดีค่ะ ดิฉันน้องเนิส ผู้ช่วยทางการพยาบาล ยินดีให้คำปรึกษาด้านการวางแผนการพยาบาล การคำนวณขนาดยา และการแปลผลตรวจทางห้องปฏิบัติการค่ะ ท่านสามารถเลือกแฟ้มประวัติผู้ป่วยด้านบนหรือพิมพ์คำถามได้เลยค่ะ
@@ -1048,107 +1051,187 @@
             </div>
         </div>
 
-        <!-- ปุ่มคำถามด่วน -->
-        <div class="px-4 sm:px-6 py-2 bg-white/80 border-t border-black/5 shrink-0 overflow-x-auto">
-            <div class="max-w-3xl mx-auto flex items-center gap-2 whitespace-nowrap">
-                <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อวินิจฉัยการพยาบาลและกิจกรรมการพยาบาลที่สำคัญสำหรับผู้ป่วยรายนี้')" class="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] text-xs font-medium border border-[#0071E3]/15 transition">
-                    สรุปข้อวินิจฉัยการพยาบาล
-                </button>
-                <button type="button" onclick="sendQuickPrompt('ช่วยตรวจสอบขนาดยา ผลข้างเคียง และการเฝ้าระวังทางการพยาบาลของยาที่ผู้ป่วยได้รับ')" class="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] text-xs font-medium border border-[#0071E3]/15 transition">
-                    ตรวจสอบยาและการเฝ้าระวัง
-                </button>
-                <button type="button" onclick="sendQuickPrompt('ช่วยแปลผลตรวจทางห้องปฏิบัติการและจุดที่ควรติดตามเฝ้าระวังเป็นพิเศษ')" class="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] text-xs font-medium border border-[#0071E3]/15 transition">
-                    แปลผล Lab และจุดเฝ้าระวัง
-                </button>
-            </div>
-        </div>
+        <!-- ปุ่มคำถามแนะนำด่วน & ช่องพิมพ์ข้อความด้านล่าง -->
+        <div class="bg-white border-t border-black/10 px-4 sm:px-6 py-3 shrink-0">
+            <div class="max-w-3xl mx-auto space-y-2.5">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อวินิจฉัยการพยาบาลและกิจกรรมการพยาบาลที่สำคัญสำหรับผู้ป่วยรายนี้')" class="px-3 py-1 rounded-full text-[11px] font-medium bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] border border-[#0071E3]/20 whitespace-nowrap transition">
+                        สรุปข้อวินิจฉัยการพยาบาล
+                    </button>
+                    <button type="button" onclick="sendQuickPrompt('ช่วยตรวจสอบขนาดยา ผลข้างเคียง และการเฝ้าระวังทางการพยาบาลของยาที่ผู้ป่วยได้รับ')" class="px-3 py-1 rounded-full text-[11px] font-medium bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] border border-[#0071E3]/20 whitespace-nowrap transition">
+                        ตรวจสอบยาและการเฝ้าระวัง
+                    </button>
+                    <button type="button" onclick="sendQuickPrompt('ช่วยแปลผลตรวจทางห้องปฏิบัติการที่ผิดปกติและจุดที่ต้องเฝ้าระวังเป็นพิเศษ')" class="px-3 py-1 rounded-full text-[11px] font-medium bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] border border-[#0071E3]/20 whitespace-nowrap transition">
+                        แปลผล Lab และจุดเฝ้าระวัง
+                    </button>
+                </div>
 
-        <!-- รายการไฟล์แนบในแชท -->
-        <div id="chatAttachedList" class="hidden px-4 sm:px-6 py-2 bg-white border-t border-black/5 shrink-0">
-            <div id="chatAttachedInner" class="max-w-3xl mx-auto flex flex-wrap gap-1.5"></div>
-        </div>
+                <div id="chatAttachedList" class="hidden">
+                    <div id="chatAttachedInner" class="flex flex-wrap gap-1.5"></div>
+                </div>
 
-        <!-- ช่องพิมพ์ข้อความและแนบไฟล์ -->
-        <div class="p-3 sm:p-4 bg-white border-t border-black/10 shrink-0">
-            <div class="max-w-3xl mx-auto flex items-end gap-2">
-                <label class="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบรูปภาพหรือเอกสารประกอบการปรึกษา">
-                    <input type="file" id="chatFileInput" multiple class="hidden">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
-                    </svg>
-                </label>
-                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถามทางการพยาบาล หรือสอบถามข้อมูลจากแฟ้มประวัติ..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm resize-none max-h-32"></textarea>
-                <button type="button" id="sendChatBtn" class="apple-btn-primary px-5 py-2.5 text-sm font-semibold shrink-0">
-                    ส่งข้อความ
-                </button>
+                <div class="flex items-center gap-2">
+                    <label class="p-2.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบไฟล์ผลตรวจหรือรูปภาพ">
+                        <input type="file" id="chatFileInput" multiple class="hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                        </svg>
+                    </label>
+                    <input type="text" id="chatInput" placeholder="พิมพ์คำถามทางการพยาบาล หรือสอบถามข้อมูลจากแฟ้มประวัติ..." class="flex-1 px-4 py-2.5 rounded-full bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                    <button type="button" id="sendChatBtn" class="apple-btn-primary px-5 py-2.5 text-xs sm:text-sm font-semibold shrink-0">
+                        ส่งข้อความ
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- โมดัลสร้างมายแมพ ธีมสีชมพู ลูกไม้ & ขนมเบเกอรี่ (รองรับส่งออก SVG/PNG แก้ไขต่อใน Canva) -->
-    <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2.5 sm:p-4">
-        <div class="bg-[#FFF8FA] rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border-2 border-[#FFCCD5] overflow-hidden">
-            <div class="px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#FF8FAB] via-[#FFB3C6] to-[#FF758F] text-white flex items-center justify-between shrink-0">
+    <!-- โมดัลสร้างมายแมพ (ปรับแต่งสไตล์กรอบ ฟอนต์ ขนาด สี ธีม พื้นหลัง และส่งออกรูปภาพ/PDF/SVG) -->
+    <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
+            <div class="px-4 sm:px-6 py-3.5 bg-[#F5F5F7] border-b border-black/10 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-2xl bg-white/25 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                            <path d="M5 13C5 9 8 6 12 6C16 6 19 9 19 13H5Z" fill="#FFFFFF"/>
-                            <circle cx="12" cy="4.2" r="1.8" fill="#FFE5EC"/>
-                            <path d="M7 13L8.5 20H15.5L17 13H7Z" fill="#FFE5EC"/>
+                    <div class="w-9 h-9 rounded-2xl bg-[#0071E3] text-white flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <circle cx="4" cy="6" r="2"/>
+                            <circle cx="20" cy="6" r="2"/>
+                            <circle cx="4" cy="18" r="2"/>
+                            <circle cx="20" cy="18" r="2"/>
+                            <path d="M9.5 10.5L5.8 7.5M14.5 10.5L18.2 7.5M9.5 13.5L5.8 16.5M14.5 13.5L18.2 16.5"/>
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-sm sm:text-lg font-bold leading-tight">Mind Map Studio — ธีมลูกไม้ชมพู & ขนมเบเกอรี่</h3>
-                        <p class="text-[11px] text-white/95">สร้างแผนผังความคิดทางการพยาบาล แล้วส่งออกไฟล์ SVG (แก้ไขแยกชิ้นส่วนต่อใน Canva ได้ทันที)</p>
+                        <h3 class="text-sm sm:text-lg font-bold text-[#1D1D1F] leading-tight">สร้างมายแมพ</h3>
+                        <p class="text-[11px] text-[#86868B]">ออกแบบแผนผังความคิด ปรับแต่งรูปแบบกรอบ สี ฟอนต์ ขนาดตัวอักษร และส่งออกเป็นรูปภาพหรือ PDF</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModalById('mindMapModal')" class="p-1.5 rounded-full hover:bg-white/20 text-white transition">
+                <button type="button" onclick="closeModalById('mindMapModal')" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B] transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
-            <div class="p-3.5 sm:p-4 bg-white border-b border-[#FFCCD5]/60 space-y-2.5 shrink-0">
+            <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ -->
+            <div class="p-3.5 sm:p-4 bg-white border-b border-black/10 space-y-3 shrink-0">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                        <label class="block text-[11px] font-semibold text-[#B53358] mb-1">1. ดึงข้อมูลจากแฟ้มประวัติผู้ป่วย (หรือพิมพ์หัวข้อเอง):</label>
-                        <select id="mindMapCaseSelect" onchange="onSelectMindMapCase()" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] border border-[#FFCCD5] text-xs font-medium text-[#1D1D1F] focus:border-[#FF758F] focus:outline-none">
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">1. ดึงข้อมูลจากแฟ้มประวัติผู้ป่วย:</label>
+                        <select id="mindMapCaseSelect" onchange="onSelectMindMapCase()" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
                             <option value="">-- พิมพ์หัวข้อเองด้านขวา --</option>
                         </select>
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-[11px] font-semibold text-[#B53358] mb-1">2. หัวข้อหลักหรือรายละเอียดที่ต้องการให้สร้างเป็น Mind Map:</label>
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">2. หัวข้อหลักหรือรายละเอียดที่ต้องการสร้างมายแมพ:</label>
                         <div class="flex gap-2">
-                            <input type="text" id="mindMapTopicInput" placeholder="เช่น แผนการพยาบาลผู้ป่วยเด็กโรคปอดอักเสบ (Pneumonia) หรือเลือกจากแฟ้ม..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#FFF5F8] border border-[#FFCCD5] text-xs text-[#1D1D1F] focus:border-[#FF758F] focus:bg-white focus:outline-none">
-                            <button type="button" id="generateMindMapBtn" onclick="generateBakeryMindMap()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF758F] to-[#FF8FAB] hover:opacity-95 text-white text-xs font-bold shadow-xs transition shrink-0">
+                            <input type="text" id="mindMapTopicInput" placeholder="เช่น แผนการพยาบาลผู้ป่วยโรคปอดอักเสบ หรือเลือกจากแฟ้มประวัติ..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                            <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-5 py-2 text-xs font-bold shrink-0">
                                 สร้างมายแมพ
                             </button>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="flex-1 overflow-auto p-3 sm:p-5 bg-[#FFF0F5]/60 flex flex-col items-center justify-center min-h-[300px]">
-                <div id="mindMapCanvasPreview" class="w-full overflow-x-auto flex items-center justify-center">
-                    <div class="text-center p-8 rounded-3xl bg-white/90 border-2 border-dashed border-[#FFB3C6] max-w-md space-y-2">
-                        <p class="text-sm font-bold text-[#B53358]">พร้อมเนรมิต Mind Map ธีมเบเกอรี่สีชมพู & ลูกไม้</p>
-                        <p class="text-xs text-[#86868B] leading-relaxed">เลือกเคสผู้ป่วยจากแฟ้มประวัติ หรือพิมพ์หัวข้อที่ต้องการด้านบน แล้วกด <strong>"สร้างมายแมพ"</strong> ระบบจะจัดวางกิ่งก้านพร้อมกรอบลูกไม้และขนมเบเกอรี่ให้ส่งออกไปแก้ไขต่อใน <strong>Canva</strong> ได้ทันที</p>
+                <!-- แถบเครื่องมือปรับแต่งรูปแบบกรอบ ฟอนต์ ขนาดตัวอักษร สีธีม พื้นหลัง สีตัวอักษร ตัวหนา -->
+                <div class="p-3 rounded-2xl bg-[#F5F5F7]/80 border border-black/5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 items-end text-xs">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">รูปแบบกรอบข้อความ</label>
+                        <select id="mmBoxStyle" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                            <option value="lace">กรอบลูกไม้ & เบเกอรี่</option>
+                            <option value="rounded">กรอบโค้งมนโมเดิร์น</option>
+                            <option value="dashed">กรอบเส้นประพาสเทล</option>
+                            <option value="ribbon">กรอบแถบหัวข้อริบบิ้น</option>
+                            <option value="cloud">กรอบก้อนเมฆนุ่มนวล</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ฟอนต์ตัวอักษร</label>
+                        <select id="mmFontFamily" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                            <option value="Anuphan, sans-serif">Anuphan (ทันสมัย)</option>
+                            <option value="Sarabun, sans-serif">Sarabun (ทางการ)</option>
+                            <option value="Prompt, sans-serif">Prompt (กลมมน)</option>
+                            <option value="Kanit, sans-serif">Kanit (คมชัด)</option>
+                            <option value="Mali, cursive">Mali (ลายมือน่ารัก)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ขนาดตัวอักษร & ตัวหนา</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="mmFontSize" onchange="rerenderCurrentMindMap()" class="flex-1 px-2 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                                <option value="11">เล็ก (11px)</option>
+                                <option value="13" selected>กลาง (13px)</option>
+                                <option value="15">ใหญ่ (15px)</option>
+                                <option value="17">ใหญ่มาก (17px)</option>
+                            </select>
+                            <button type="button" id="mmBoldToggleBtn" onclick="toggleMindMapBold()" class="px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-[#1D1D1F] hover:bg-[#E5E5EA] transition" title="ตัวหนา">
+                                B
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ชุดเฉดสีธีม</label>
+                        <select id="mmThemePreset" onchange="applyMindMapThemePreset()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                            <option value="pink">ชมพูพาสเทล</option>
+                            <option value="blue">ฟ้าสะอาดตา</option>
+                            <option value="mint">เขียวมิ้นต์</option>
+                            <option value="lavender">ม่วงลาเวนเดอร์</option>
+                            <option value="peach">ส้มพีชละมุน</option>
+                            <option value="cream">ครีมมินิมอล</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีธีมหลัก (กำหนดเอง)</label>
+                        <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
+                            <input type="color" id="mmPrimaryColor" value="#FF758F" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                            <span id="mmPrimaryHex" class="text-[10px] font-mono text-[#86868B]">#FF758F</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีพื้นหลังมายแมพ</label>
+                        <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
+                            <input type="color" id="mmBgColor" value="#FFF5F8" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                            <span id="mmBgHex" class="text-[10px] font-mono text-[#86868B]">#FFF5F8</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีตัวอักษรเนื้อหา</label>
+                        <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
+                            <input type="color" id="mmTextColor" value="#3D2C33" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                            <span id="mmTextHex" class="text-[10px] font-mono text-[#86868B]">#3D2C33</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div id="mindMapExportBar" class="hidden px-4 sm:px-6 py-3 bg-white border-t border-[#FFCCD5]/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <p class="text-[11px] text-[#B53358] font-medium">
-                    * แนะนำ: ดาวน์โหลดไฟล์ <strong>.SVG</strong> แล้วลากวางในหน้ากระดาษ <strong>Canva</strong> เพื่อเปลี่ยนสี/แก้ข้อความ/ขยับกรอบลูกไม้และเบเกอรี่แยกชิ้นได้อิสระ 100%
+            <!-- พื้นที่พรีวิวมายแมพ -->
+            <div class="flex-1 overflow-auto p-3 sm:p-5 bg-[#F5F5F7]/60 flex flex-col items-center justify-center min-h-[300px]">
+                <div id="mindMapCanvasPreview" class="w-full overflow-x-auto flex items-center justify-center">
+                    <div class="text-center p-8 rounded-3xl bg-white border border-black/10 max-w-md space-y-2 shadow-2xs">
+                        <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพ</p>
+                        <p class="text-xs text-[#86868B] leading-relaxed">เลือกแฟ้มประวัติผู้ป่วยหรือพิมพ์หัวข้อด้านบน แล้วกด <strong>"สร้างมายแมพ"</strong> จากนั้นสามารถปรับแต่งกรอบ ฟอนต์ สี และส่งออกเป็นรูปภาพหรือ PDF ได้ทันที</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แถบส่งออกไฟล์ -->
+            <div id="mindMapExportBar" class="hidden px-4 sm:px-6 py-3 bg-white border-t border-black/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <p class="text-[11px] text-[#86868B] font-medium">
+                    สามารถปรับเปลี่ยนสี ฟอนต์ ขนาด และรูปแบบกรอบด้านบนได้ตลอดเวลาก่อนกดส่งออกไฟล์
                 </p>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="downloadMindMapSvgForCanva()" class="px-4 py-2 rounded-full bg-[#D6336C] hover:bg-[#B53358] text-white text-xs font-bold shadow-xs transition">
-                        ดาวน์โหลด .SVG (แก้ไขต่อใน Canva)
+                    <button type="button" onclick="downloadMindMapPng()" class="apple-btn-primary px-4 py-2 text-xs font-bold">
+                        ส่งออกรูปภาพ (.PNG)
                     </button>
-                    <button type="button" onclick="downloadMindMapPng()" class="px-3.5 py-2 rounded-full bg-[#FFF0F5] hover:bg-[#FFE0EB] text-[#B53358] border border-[#FF8FAB]/40 text-xs font-semibold transition">
-                        ดาวน์โหลดภาพ .PNG
+                    <button type="button" onclick="downloadMindMapPdf()" class="px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-bold transition">
+                        ส่งออกไฟล์ (.PDF)
                     </button>
-                    <button type="button" onclick="openCanvaImportHelper()" class="px-3.5 py-2 rounded-full bg-[#00C4CC] hover:bg-[#00B2B9] text-white text-xs font-bold transition">
-                        เปิด Canva ↗
+                    <button type="button" onclick="downloadMindMapSvgForCanva()" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-black/10 text-xs font-semibold transition">
+                        ส่งออก .SVG (แก้ไขต่อใน Canva)
                     </button>
                 </div>
             </div>
@@ -3970,8 +4053,8 @@ ${refPromptText}
 
         async function callGeminiStructuredWithRotation(keysList, primaryModel, parts) {
             const fallbackModels = primaryModel === "gemini-2.5-pro"
-                ? ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
-                : ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+                ? ["gemini-2.5-pro", "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
+                : ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
 
             let lastError = null;
             for (const modelName of fallbackModels) {
@@ -4222,39 +4305,536 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ขั้นตอนที่ 4: แสดงผลลัพธ์ เครื่องหมายคำแนะนำ และบันทึกลงแฟ้มประวัติทันที
+        // ระบบสร้าง Mind Map (ปรับแต่งกรอบ ฟอนต์ ขนาด สี ธีม พื้นหลัง และส่งออก PNG/PDF/SVG)
+        // ============================================================================
+        let currentMindMapData = null;
+        let currentMindMapSvgString = "";
+        let currentMindMapTitle = "MedPlan_MindMap";
+        let currentMindMapIsBold = false;
+
+        const MINDMAP_THEME_PRESETS = {
+            pink:     { primary: "#FF758F", bg: "#FFF5F8", text: "#3D2C33", cardBg: "#FFFFFF", headerBg: "#FFE5EC", accent: "#FFB3C6" },
+            blue:     { primary: "#0071E3", bg: "#F2F8FF", text: "#1D1D1F", cardBg: "#FFFFFF", headerBg: "#E3F0FF", accent: "#8EC5FC" },
+            mint:     { primary: "#1B8A5A", bg: "#F1FBF6", text: "#1B3B2B", cardBg: "#FFFFFF", headerBg: "#DCF5E8", accent: "#8CE0B8" },
+            lavender: { primary: "#7B5EA7", bg: "#F7F4FC", text: "#2D233C", cardBg: "#FFFFFF", headerBg: "#EDE6F8", accent: "#C4B0E8" },
+            peach:    { primary: "#E06D44", bg: "#FFF7F3", text: "#3D261E", cardBg: "#FFFFFF", headerBg: "#FFE8DD", accent: "#F7B59C" },
+            cream:    { primary: "#8C6D46", bg: "#FAF7F2", text: "#2E261D", cardBg: "#FFFFFF", headerBg: "#F1EAE0", accent: "#D4C2A8" }
+        };
+
+        function hexToRgba(hex, alpha) {
+            const clean = String(hex || "#FF758F").replace("#", "");
+            const full = clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean;
+            const num = parseInt(full, 16);
+            if (isNaN(num)) return `rgba(255, 117, 143, ${alpha})`;
+            const r = (num >> 16) & 255;
+            const g = (num >> 8) & 255;
+            const b = num & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        window.applyMindMapThemePreset = function() {
+            const presetKey = document.getElementById("mmThemePreset")?.value || "pink";
+            const preset = MINDMAP_THEME_PRESETS[presetKey] || MINDMAP_THEME_PRESETS.pink;
+            const pInp = document.getElementById("mmPrimaryColor");
+            const bInp = document.getElementById("mmBgColor");
+            const tInp = document.getElementById("mmTextColor");
+            if (pInp) pInp.value = preset.primary;
+            if (bInp) bInp.value = preset.bg;
+            if (tInp) tInp.value = preset.text;
+            rerenderCurrentMindMap();
+        };
+
+        window.toggleMindMapBold = function() {
+            currentMindMapIsBold = !currentMindMapIsBold;
+            const btn = document.getElementById("mmBoldToggleBtn");
+            if (btn) {
+                btn.className = currentMindMapIsBold
+                    ? "px-2.5 py-1.5 rounded-xl bg-[#0071E3] text-white border border-[#0071E3] text-xs font-bold transition"
+                    : "px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-[#1D1D1F] hover:bg-[#E5E5EA] transition";
+            }
+            rerenderCurrentMindMap();
+        };
+
+        window.rerenderCurrentMindMap = function() {
+            const pColor = document.getElementById("mmPrimaryColor")?.value || "#FF758F";
+            const bgColor = document.getElementById("mmBgColor")?.value || "#FFF5F8";
+            const textColor = document.getElementById("mmTextColor")?.value || "#3D2C33";
+
+            const pHex = document.getElementById("mmPrimaryHex");
+            const bHex = document.getElementById("mmBgHex");
+            const tHex = document.getElementById("mmTextHex");
+            if (pHex) pHex.textContent = pColor.toUpperCase();
+            if (bHex) bHex.textContent = bgColor.toUpperCase();
+            if (tHex) tHex.textContent = textColor.toUpperCase();
+
+            if (!currentMindMapData) return;
+            currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
+            const previewBox = document.getElementById("mindMapCanvasPreview");
+            if (previewBox) {
+                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
+            }
+        };
+
+        window.openMindMapModal = function(preselectedCaseId = "") {
+            if (!requireAuthAction()) return;
+            const sel = document.getElementById("mindMapCaseSelect");
+            const visibleCases = getVisibleCasesForCurrentUser();
+            if (sel) {
+                sel.innerHTML = `<option value="">-- พิมพ์หัวข้อเองด้านขวา --</option>` +
+                    visibleCases.map(c => `<option value="${c.id}">${escapeHtml(c.patientName)} (${escapeHtml(c.planType)})</option>`).join("");
+                const targetId = preselectedCaseId || appState.currentCaseId || "";
+                if (targetId && visibleCases.some(c => c.id === targetId)) {
+                    sel.value = targetId;
+                    onSelectMindMapCase();
+                }
+            }
+            openModalById("mindMapModal");
+        };
+
+        window.openMindMapWithCase = function(caseId) {
+            closeModalById("historyModal");
+            openMindMapModal(caseId);
+        };
+
+        window.onSelectMindMapCase = function() {
+            const sel = document.getElementById("mindMapCaseSelect");
+            const topicInp = document.getElementById("mindMapTopicInput");
+            if (!sel || !topicInp) return;
+            const target = appState.caseLogs.find(c => c.id === sel.value);
+            if (target) {
+                topicInp.value = `แผนการดูแลรักษาและพยาบาล: ${target.patientName} (${target.symptoms || target.planType})`;
+            }
+        };
+
+        function wrapMindMapLines(text, maxCharsPerLine = 26, maxLines = 4) {
+            const clean = stripEmojisAndStrangeWords(String(text || "-")).replace(/\s+/g, " ").trim();
+            if (!clean) return ["-"];
+            const words = clean.split(" ");
+            const lines = [];
+            let current = "";
+            for (const w of words) {
+                if ((current + " " + w).trim().length <= maxCharsPerLine) {
+                    current = (current + " " + w).trim();
+                } else {
+                    if (current) lines.push(current);
+                    if (w.length > maxCharsPerLine) {
+                        for (let i = 0; i < w.length; i += maxCharsPerLine) {
+                            lines.push(w.slice(i, i + maxCharsPerLine));
+                        }
+                        current = "";
+                    } else {
+                        current = w;
+                    }
+                }
+            }
+            if (current) lines.push(current);
+            if (lines.length > maxLines) {
+                const sliced = lines.slice(0, maxLines);
+                sliced[maxLines - 1] = sliced[maxLines - 1].slice(0, Math.max(4, maxCharsPerLine - 3)) + "...";
+                return sliced;
+            }
+            return lines;
+        }
+
+        function buildCustomizableMindMapSvg(mapData) {
+            const W = 1280;
+            const H = 840;
+            const cx = W / 2;
+            const cy = H / 2;
+
+            const boxStyle = document.getElementById("mmBoxStyle")?.value || "lace";
+            const fontFamily = document.getElementById("mmFontFamily")?.value || "Anuphan, sans-serif";
+            const fontSize = parseInt(document.getElementById("mmFontSize")?.value || "13", 10);
+            const primaryColor = document.getElementById("mmPrimaryColor")?.value || "#FF758F";
+            const bgColor = document.getElementById("mmBgColor")?.value || "#FFF5F8";
+            const textColor = document.getElementById("mmTextColor")?.value || "#3D2C33";
+            const fontWeight = currentMindMapIsBold ? "700" : "500";
+            const headerBg = hexToRgba(primaryColor, 0.14);
+            const softAccent = hexToRgba(primaryColor, 0.38);
+
+            const branches = (mapData.branches || []).slice(0, 6);
+            const nodePositions = [
+                { x: 240, y: 175, bakery: "cupcake" },
+                { x: 1040, y: 175, bakery: "macaron" },
+                { x: 215, y: 430, bakery: "strawberry_cake" },
+                { x: 1065, y: 430, bakery: "croissant" },
+                { x: 255, y: 685, bakery: "donut" },
+                { x: 1025, y: 685, bakery: "cookie" }
+            ];
+
+            let outerFrameSvg = "";
+            if (boxStyle === "lace") {
+                let laceScallops = "";
+                for (let x = 36; x <= W - 36; x += 28) {
+                    laceScallops += `<circle cx="${x}" cy="24" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="${x}" cy="24" r="4" fill="${softAccent}"/>`;
+                    laceScallops += `<circle cx="${x}" cy="${H - 24}" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="${x}" cy="${H - 24}" r="4" fill="${softAccent}"/>`;
+                }
+                for (let y = 44; y <= H - 44; y += 28) {
+                    laceScallops += `<circle cx="24" cy="${y}" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="24" cy="${y}" r="4" fill="${softAccent}"/>`;
+                    laceScallops += `<circle cx="${W - 24}" cy="${y}" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="${W - 24}" cy="${y}" r="4" fill="${softAccent}"/>`;
+                }
+                outerFrameSvg = `<rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="32" fill="#FFFFFF" fill-opacity="0.72" stroke="${softAccent}" stroke-width="2.5"/><g id="lace_border">${laceScallops}</g>`;
+            } else if (boxStyle === "dashed") {
+                outerFrameSvg = `<rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="28" fill="#FFFFFF" fill-opacity="0.78" stroke="${primaryColor}" stroke-width="3" stroke-dasharray="10 6"/>`;
+            } else {
+                outerFrameSvg = `<rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="28" fill="#FFFFFF" fill-opacity="0.82" stroke="${softAccent}" stroke-width="2.5"/>`;
+            }
+
+            function renderBakeryIcon(type, bx, by) {
+                if (boxStyle !== "lace") return "";
+                if (type === "cupcake") {
+                    return `<g transform="translate(${bx},${by})">
+                        <path d="M-16 2 C-16 -10 -7 -16 0 -16 C7 -16 16 -10 16 2 Z" fill="${primaryColor}"/>
+                        <circle cx="0" cy="-19" r="4" fill="#D6336C"/>
+                        <polygon points="-13,2 13,2 9,18 -9,18" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.6"/>
+                    </g>`;
+                }
+                if (type === "macaron") {
+                    return `<g transform="translate(${bx},${by})">
+                        <rect x="-18" y="-12" width="36" height="9" rx="4.5" fill="${primaryColor}"/>
+                        <rect x="-16" y="-3" width="32" height="5" rx="2.5" fill="#FFFFFF"/>
+                        <rect x="-18" y="2" width="36" height="9" rx="4.5" fill="${softAccent}"/>
+                    </g>`;
+                }
+                if (type === "strawberry_cake") {
+                    return `<g transform="translate(${bx},${by})">
+                        <polygon points="-18,12 18,12 18,-4 -18,4" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.6"/>
+                        <line x1="-18" y1="6" x2="18" y2="3" stroke="${primaryColor}" stroke-width="2.5"/>
+                        <circle cx="4" cy="-7" r="5" fill="#D6336C"/>
+                    </g>`;
+                }
+                if (type === "donut") {
+                    return `<g transform="translate(${bx},${by})">
+                        <circle cx="0" cy="0" r="16" fill="#F4A261"/>
+                        <circle cx="0" cy="0" r="14" fill="${primaryColor}"/>
+                        <circle cx="0" cy="0" r="5.5" fill="#FFFFFF"/>
+                    </g>`;
+                }
+                return `<g transform="translate(${bx},${by})">
+                    <circle cx="0" cy="0" r="16" fill="#F7C59F" stroke="${primaryColor}" stroke-width="1.5"/>
+                    <circle cx="-5" cy="-5" r="2" fill="#8C4A27"/>
+                    <circle cx="6" cy="-3" r="2" fill="#8C4A27"/>
+                    <circle cx="-2" cy="6" r="2" fill="#8C4A27"/>
+                </g>`;
+            }
+
+            const centerTitleLines = wrapMindMapLines(mapData.centralTopic || "แผนการพยาบาล", 22, 3);
+            const centerSubtitleLines = wrapMindMapLines(mapData.subtitle || "Med Plan Studio", 26, 2);
+
+            let connectorsSvg = "";
+            let branchesSvg = "";
+
+            const charLimit = fontSize >= 15 ? 24 : fontSize <= 11 ? 34 : 29;
+            const lineHeight = fontSize + 5;
+
+            branches.forEach((br, idx) => {
+                const pos = nodePositions[idx] || nodePositions[0];
+                const ctrlX = (cx + pos.x) / 2;
+                const ctrlY = cy + (pos.y - cy) * 0.25;
+
+                connectorsSvg += `
+                <g id="connector_${idx + 1}">
+                    <path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="${primaryColor}" stroke-width="4.5" stroke-linecap="round"/>
+                    ${boxStyle === "lace" || boxStyle === "dashed"
+                        ? `<path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round"/>`
+                        : ""
+                    }
+                </g>`;
+
+                const titleLines = wrapMindMapLines(br.title || `หัวข้อที่ ${idx + 1}`, 24, 2);
+                const items = (br.points || []).slice(0, 4);
+                const bulletLines = items.flatMap(pt => wrapMindMapLines("• " + pt, charLimit, 2)).slice(0, 6);
+
+                const cardW = 356;
+                const titleBlockH = 18 + titleLines.length * (fontSize + 7);
+                const cardH = Math.max(140, 44 + titleBlockH + bulletLines.length * lineHeight);
+                const rx = pos.x - cardW / 2;
+                const ry = pos.y - cardH / 2;
+
+                let cardFrameMarkup = "";
+                if (boxStyle === "lace") {
+                    cardFrameMarkup = `
+                        <rect x="${rx - 5}" y="${ry - 5}" width="${cardW + 10}" height="${cardH + 10}" rx="28" fill="${headerBg}" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="6 4"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="24" fill="#FFFFFF" stroke="${softAccent}" stroke-width="2"/>
+                        <rect x="${rx + 12}" y="${ry + 12}" width="${cardW - 24}" height="${titleBlockH}" rx="14" fill="${headerBg}"/>
+                    `;
+                } else if (boxStyle === "dashed") {
+                    cardFrameMarkup = `
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="20" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="2.4" stroke-dasharray="8 5"/>
+                        <rect x="${rx + 12}" y="${ry + 12}" width="${cardW - 24}" height="${titleBlockH}" rx="12" fill="${headerBg}"/>
+                    `;
+                } else if (boxStyle === "ribbon") {
+                    cardFrameMarkup = `
+                        <rect x="${rx}" y="${ry + 10}" width="${cardW}" height="${cardH - 10}" rx="18" fill="#FFFFFF" stroke="${softAccent}" stroke-width="2"/>
+                        <rect x="${rx + 24}" y="${ry - 6}" width="${cardW - 48}" height="${titleBlockH + 4}" rx="14" fill="${primaryColor}"/>
+                    `;
+                } else if (boxStyle === "cloud") {
+                    cardFrameMarkup = `
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="42" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="2.5"/>
+                        <rect x="${rx + 18}" y="${ry + 12}" width="${cardW - 36}" height="${titleBlockH}" rx="20" fill="${headerBg}"/>
+                    `;
+                } else {
+                    cardFrameMarkup = `
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="16" fill="#FFFFFF" stroke="${softAccent}" stroke-width="2"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${titleBlockH + 12}" rx="16" fill="${headerBg}"/>
+                    `;
+                }
+
+                const titleColor = boxStyle === "ribbon" ? "#FFFFFF" : primaryColor;
+                const titleStartY = boxStyle === "ribbon" ? ry + 18 : ry + 34;
+
+                const titleSvg = titleLines.map((ln, li) =>
+                    `<text x="${pos.x}" y="${titleStartY + li * (fontSize + 7)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fontSize + 2}" font-weight="700" fill="${titleColor}">${escapeXml(ln)}</text>`
+                ).join("");
+
+                const bulletsStartY = ry + 36 + titleBlockH;
+                const bulletsSvg = bulletLines.map((ln, bi) =>
+                    `<text x="${rx + 22}" y="${bulletsStartY + bi * lineHeight}" text-anchor="start" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" font-weight="${fontWeight}" fill="${textColor}">${escapeXml(ln)}</text>`
+                ).join("");
+
+                branchesSvg += `
+                <g id="branch_card_${idx + 1}">
+                    ${cardFrameMarkup}
+                    ${titleSvg}
+                    ${bulletsSvg}
+                    ${renderBakeryIcon(pos.bakery, rx + cardW - 26, ry + 14)}
+                </g>`;
+            });
+
+            const centerTextSvg = centerTitleLines.map((ln, i) =>
+                `<text x="${cx}" y="${cy - 8 + i * (fontSize + 9)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fontSize + 5}" font-weight="700" fill="#FFFFFF">${escapeXml(ln)}</text>`
+            ).join("");
+
+            const centerSubSvg = centerSubtitleLines.map((ln, i) =>
+                `<text x="${cx}" y="${cy + 36 + i * (fontSize + 3)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${Math.max(10, fontSize - 1)}" font-weight="500" fill="#FFFFFF" fill-opacity="0.92">${escapeXml(ln)}</text>`
+            ).join("");
+
+            return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="${bgColor}"/>
+  ${outerFrameSvg}
+  ${connectorsSvg}
+  ${branchesSvg}
+
+  <g id="central_topic_node">
+    <circle cx="${cx}" cy="${cy}" r="118" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="3" stroke-dasharray="${boxStyle === 'lace' || boxStyle === 'dashed' ? '8 5' : 'none'}"/>
+    <circle cx="${cx}" cy="${cy}" r="106" fill="${primaryColor}" stroke="#FFFFFF" stroke-width="3"/>
+    ${centerTextSvg}
+    ${centerSubSvg}
+  </g>
+</svg>`;
+        }
+
+        window.generateCustomMindMap = async function() {
+            if (!requireAuthAction()) return;
+            const keys = getActiveApiKeys();
+            if (keys.length === 0) {
+                openModalById("settingsModal");
+                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่าก่อนสร้างมายแมพครับ", "error");
+                return;
+            }
+
+            const topicInp = document.getElementById("mindMapTopicInput");
+            const selectedCaseId = document.getElementById("mindMapCaseSelect")?.value;
+            const targetCase = appState.caseLogs.find(c => c.id === selectedCaseId);
+            const topicText = (topicInp?.value || "").trim() || (targetCase ? `แผนการพยาบาล: ${targetCase.patientName}` : "");
+
+            if (!topicText) {
+                showMessage("กรุณาเลือกแฟ้มประวัติผู้ป่วย หรือพิมพ์หัวข้อที่ต้องการสร้างมายแมพก่อนครับ", "error");
+                return;
+            }
+
+            const btn = document.getElementById("generateMindMapBtn");
+            const previewBox = document.getElementById("mindMapCanvasPreview");
+            btn.disabled = true;
+            btn.textContent = "กำลังสร้าง...";
+            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#0071E3] animate-pulse">กำลังจัดโครงสร้างมายแมพและเรียบเรียงข้อมูล...</div>`;
+
+            try {
+                let contextStr = "";
+                if (targetCase) {
+                    const fieldsSummary = (targetCase.fieldsSnapshot || []).slice(0, 25)
+                        .map(f => `- ${f.label}: ${f.answer}`)
+                        .join("\n");
+                    contextStr = `\nข้อมูลจากแฟ้มประวัติผู้ป่วย:\n- ชื่อผู้ป่วย: ${targetCase.patientName}\n- อาการ/วินิจฉัย: ${targetCase.symptoms}\n- การรักษาและยา: ${targetCase.treatment}\n- กิจกรรมวันนี้: ${targetCase.dailyAction}\n${fieldsSummary}`;
+                }
+
+                const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญในการสรุปข้อมูลเป็น Mind Map ทางการพยาบาลที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
+จงสรุปหัวข้อ "${topicText}" ${contextStr}
+ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map 6 กิ่งหลัก (เช่น 1. ข้อมูลทั่วไปและอาการสำคัญ 2. พยาธิสภาพและการวินิจฉัย 3. ผลตรวจทางห้องปฏิบัติการ/สัญญาณชีพ 4. แผนการรักษาและยา 5. ข้อวินิจฉัยและกิจกรรมการพยาบาล 6. การเฝ้าระวังและคำแนะนำก่อนกลับบ้าน)
+โดยแต่ละกิ่งให้มีจุดสรุปสั้นๆ 3-4 ข้อ ข้อละไม่เกิน 45 ตัวอักษร`;
+
+                const models = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+                let mapJson = null;
+                let lastErr = null;
+
+                for (const mName of models) {
+                    for (let idx = 0; idx < keys.length; idx++) {
+                        try {
+                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
+                            const res = await fetch(url, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                                    generationConfig: {
+                                        responseMimeType: "application/json",
+                                        responseSchema: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                centralTopic: { type: "STRING" },
+                                                subtitle: { type: "STRING" },
+                                                branches: {
+                                                    type: "ARRAY",
+                                                    items: {
+                                                        type: "OBJECT",
+                                                        properties: {
+                                                            title: { type: "STRING" },
+                                                            points: { type: "ARRAY", items: { type: "STRING" } }
+                                                        },
+                                                        required: ["title", "points"]
+                                                    }
+                                                }
+                                            },
+                                            required: ["centralTopic", "subtitle", "branches"]
+                                        }
+                                    }
+                                })
+                            });
+                            const data = await res.json();
+                            if (res.ok) {
+                                const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                                if (raw) {
+                                    mapJson = JSON.parse(raw);
+                                    break;
+                                }
+                            }
+                            lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                        } catch (e) {
+                            lastErr = e;
+                        }
+                    }
+                    if (mapJson) break;
+                }
+
+                if (!mapJson) throw lastErr || new Error("ไม่สามารถสร้างมายแมพได้ในขณะนี้");
+
+                currentMindMapData = mapJson;
+                currentMindMapTitle = (mapJson.centralTopic || "MedPlan_MindMap").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+                rerenderCurrentMindMap();
+                document.getElementById("mindMapExportBar")?.classList.remove("hidden");
+            } catch (err) {
+                previewBox.innerHTML = `<div class="p-4 rounded-2xl bg-[#FFEBEB] text-[#D70015] text-xs font-medium">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "สร้างมายแมพ";
+            }
+        };
+
+        window.downloadMindMapSvgForCanva = function() {
+            if (!currentMindMapSvgString) return;
+            const blob = new Blob([currentMindMapSvgString], { type: "image/svg+xml;charset=utf-8" });
+            triggerBlobDownload(blob, `${currentMindMapTitle}_Editable.svg`);
+            showMessage("ส่งออกไฟล์ <strong>.SVG</strong> เรียบร้อยแล้ว สามารถนำไปเปิดแก้ไขแยกชิ้นส่วนต่อใน Canva ได้ทันทีครับ", "success");
+        };
+
+        function renderMindMapToCanvas(callback) {
+            if (!currentMindMapSvgString) return;
+            const svgBlob = new Blob([currentMindMapSvgString], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = 2560;
+                canvas.height = 1680;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                callback(canvas);
+            };
+            img.src = url;
+        }
+
+        window.downloadMindMapPng = function() {
+            renderMindMapToCanvas(canvas => {
+                canvas.toBlob(pngBlob => {
+                    if (pngBlob) triggerBlobDownload(pngBlob, `${currentMindMapTitle}.png`);
+                }, "image/png");
+            });
+        };
+
+        window.downloadMindMapPdf = function() {
+            renderMindMapToCanvas(canvas => {
+                const imgData = canvas.toDataURL("image/jpeg", 0.95);
+                if (window.jspdf && window.jspdf.jsPDF) {
+                    const pdf = new window.jspdf.jsPDF({
+                        orientation: "landscape",
+                        unit: "px",
+                        format: [1280, 840]
+                    });
+                    pdf.addImage(imgData, "JPEG", 0, 0, 1280, 840);
+                    pdf.save(`${currentMindMapTitle}.pdf`);
+                } else {
+                    triggerBlobDownload(dataUrlToBlob(imgData), `${currentMindMapTitle}.jpg`);
+                }
+            });
+        };
+
+        function dataUrlToBlob(dataUrl) {
+            const parts = dataUrl.split(",");
+            const mime = parts[0].match(/:(.*?);/)[1];
+            const bstr = atob(parts[1]);
+            let n = bstr.length;
+            const u8arr = new Uint8Array(n);
+            while (n--) u8arr[n] = bstr.charCodeAt(n);
+            return new Blob([u8arr], { type: mime });
+        }
+
+        // ============================================================================
+        // แสดงผลลัพธ์ แก้ไขสด และดาวน์โหลดไฟล์ Word (.docx)
         // ============================================================================
         let currentFilter = "all";
 
         function renderResultsSection() {
             const sec = document.getElementById("resultSection");
+            if (!sec) return;
             sec.classList.remove("hidden");
 
             const meta = appState.extractedCaseMeta || {};
-            document.getElementById("summaryPlanBadge").textContent = appState.selectedPlanType;
-            document.getElementById("summaryPatientName").textContent = `ผู้ป่วย: ${meta.patientName || "ไม่ระบุชื่อ"}`;
-            document.getElementById("summaryTimestamp").textContent = `อัปเดตล่าสุด: ${new Date().toLocaleString("th-TH")}`;
+            const nowStr = new Date().toLocaleString("th-TH", { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+
+            document.getElementById("summaryPlanBadge").textContent = appState.selectedPlanType || "Long Plan";
+            document.getElementById("summaryPatientName").textContent = meta.patientName || "ข้อมูลสรุปเคสผู้ป่วย";
+            document.getElementById("summaryTimestamp").textContent = `อัปเดตล่าสุด: ${nowStr} น.`;
             document.getElementById("summarySymptoms").textContent = meta.symptoms || "-";
             document.getElementById("summaryTreatment").textContent = meta.treatment || "-";
             document.getElementById("summaryDailyAction").textContent = meta.dailyAction || "-";
 
             const recWrap = document.getElementById("careRecommendationBadgeWrap");
-            const rec = appState.careRecommendation || appState.acceptedCareRecommendation;
-            if (recWrap && rec && (rec.nursingCare || rec.medicationGuide)) {
+            if (appState.careRecommendation && recWrap) {
                 recWrap.classList.remove("hidden");
-                document.getElementById("careRecNursingText").textContent = rec.nursingCare || "-";
-                document.getElementById("careRecMedicationText").textContent = rec.medicationGuide || "-";
-                document.getElementById("careRecShortPreview").textContent = `${(rec.medicationGuide || rec.nursingCare || "").slice(0, 55)}...`;
+                document.getElementById("careRecNursingText").textContent = appState.careRecommendation.nursingCare || "-";
+                document.getElementById("careRecMedicationText").textContent = appState.careRecommendation.medicationGuide || "-";
+                document.getElementById("careRecShortPreview").textContent = (appState.careRecommendation.nursingCare || "แตะเพื่อดูแนวทางดูแล & ยาที่แนะนำ").slice(0, 65);
 
-                const isAccepted = Boolean(appState.acceptedCareRecommendation);
                 const acceptedBadge = document.getElementById("careRecAcceptedBadge");
                 const acceptBtn = document.getElementById("acceptCareRecommendationBtn");
-                if (acceptedBadge) acceptedBadge.classList.toggle("hidden", !isAccepted);
-                if (acceptBtn) {
-                    acceptBtn.textContent = isAccepted ? "✓ บันทึกคำแนะนำนี้เข้าแฟ้มประวัติแล้ว" : "✓ รับคำแนะนำนี้เข้าแฟ้มประวัติ";
-                    acceptBtn.className = isAccepted
-                        ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] border border-[#34C759]/30 transition"
-                        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] hover:bg-[#1E7533] text-white shadow-2xs transition";
+                if (appState.acceptedCareRecommendation) {
+                    acceptedBadge?.classList.remove("hidden");
+                    if (acceptBtn) {
+                        acceptBtn.textContent = "✓ บันทึกคำแนะนำนี้เข้าแฟ้มประวัติแล้ว";
+                        acceptBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] border border-[#34C759]/30 transition";
+                    }
+                } else {
+                    acceptedBadge?.classList.add("hidden");
+                    if (acceptBtn) {
+                        acceptBtn.textContent = "✓ รับคำแนะนำนี้เข้าแฟ้มประวัติ";
+                        acceptBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] hover:bg-[#1E7533] text-white shadow-2xs transition";
+                    }
                 }
             } else if (recWrap) {
                 recWrap.classList.add("hidden");
@@ -4827,383 +5407,8 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ระบบสร้าง Mind Map ธีมสีชมพู ลูกไม้ & ขนมเบเกอรี่ (ส่งออก SVG แก้ไขต่อใน Canva)
+        // ระบบแชทปรึกษาน้องเนิส (เต็มหน้าจอ เชื่อมแฟ้มประวัติผู้ป่วย และบันทึกกลับลงแฟ้มได้)
         // ============================================================================
-        let currentMindMapSvgString = "";
-        let currentMindMapTitle = "MedPlan_MindMap";
-
-        window.openMindMapModal = function(preselectedCaseId = "") {
-            if (!requireAuthAction()) return;
-            const sel = document.getElementById("mindMapCaseSelect");
-            const visibleCases = getVisibleCasesForCurrentUser();
-            if (sel) {
-                sel.innerHTML = `<option value="">-- พิมพ์หัวข้อเองด้านขวา --</option>` +
-                    visibleCases.map(c => `<option value="${c.id}">${escapeHtml(c.patientName)} (${escapeHtml(c.planType)})</option>`).join("");
-                const targetId = preselectedCaseId || appState.currentCaseId || "";
-                if (targetId && visibleCases.some(c => c.id === targetId)) {
-                    sel.value = targetId;
-                    onSelectMindMapCase();
-                }
-            }
-            openModalById("mindMapModal");
-        };
-
-        window.openMindMapWithCase = function(caseId) {
-            closeModalById("historyModal");
-            openMindMapModal(caseId);
-        };
-
-        window.onSelectMindMapCase = function() {
-            const sel = document.getElementById("mindMapCaseSelect");
-            const topicInp = document.getElementById("mindMapTopicInput");
-            if (!sel || !topicInp) return;
-            const target = appState.caseLogs.find(c => c.id === sel.value);
-            if (target) {
-                topicInp.value = `แผนการดูแลรักษาและพยาบาล: ${target.patientName} (${target.symptoms || target.planType})`;
-            }
-        };
-
-        function wrapMindMapLines(text, maxCharsPerLine = 26, maxLines = 4) {
-            const clean = stripEmojisAndStrangeWords(String(text || "-")).replace(/\s+/g, " ").trim();
-            if (!clean) return ["-"];
-            const words = clean.split(" ");
-            const lines = [];
-            let current = "";
-            for (const w of words) {
-                if ((current + " " + w).trim().length <= maxCharsPerLine) {
-                    current = (current + " " + w).trim();
-                } else {
-                    if (current) lines.push(current);
-                    if (w.length > maxCharsPerLine) {
-                        for (let i = 0; i < w.length; i += maxCharsPerLine) {
-                            lines.push(w.slice(i, i + maxCharsPerLine));
-                        }
-                        current = "";
-                    } else {
-                        current = w;
-                    }
-                }
-            }
-            if (current) lines.push(current);
-            if (lines.length > maxLines) {
-                const sliced = lines.slice(0, maxLines);
-                sliced[maxLines - 1] = sliced[maxLines - 1].slice(0, Math.max(4, maxCharsPerLine - 3)) + "...";
-                return sliced;
-            }
-            return lines;
-        }
-
-        function buildPinkBakeryLaceMindMapSvg(mapData) {
-            const W = 1280;
-            const H = 840;
-            const cx = W / 2;
-            const cy = H / 2;
-
-            const branches = (mapData.branches || []).slice(0, 6);
-            const nodePositions = [
-                { x: 240, y: 175, bakery: "cupcake" },
-                { x: 1040, y: 175, bakery: "macaron" },
-                { x: 215, y: 430, bakery: "strawberry_cake" },
-                { x: 1065, y: 430, bakery: "croissant" },
-                { x: 255, y: 685, bakery: "donut" },
-                { x: 1025, y: 685, bakery: "cookie" }
-            ];
-
-            // สร้างลวดลายขอบลูกไม้รอบเฟรม
-            let laceScallops = "";
-            for (let x = 36; x <= W - 36; x += 28) {
-                laceScallops += `<circle cx="${x}" cy="24" r="14" fill="none" stroke="#FF8FAB" stroke-width="2" stroke-dasharray="3 2"/>`;
-                laceScallops += `<circle cx="${x}" cy="24" r="4" fill="#FFB3C6"/>`;
-                laceScallops += `<circle cx="${x}" cy="${H - 24}" r="14" fill="none" stroke="#FF8FAB" stroke-width="2" stroke-dasharray="3 2"/>`;
-                laceScallops += `<circle cx="${x}" cy="${H - 24}" r="4" fill="#FFB3C6"/>`;
-            }
-            for (let y = 44; y <= H - 44; y += 28) {
-                laceScallops += `<circle cx="24" cy="${y}" r="14" fill="none" stroke="#FF8FAB" stroke-width="2" stroke-dasharray="3 2"/>`;
-                laceScallops += `<circle cx="24" cy="${y}" r="4" fill="#FFB3C6"/>`;
-                laceScallops += `<circle cx="${W - 24}" cy="${y}" r="14" fill="none" stroke="#FF8FAB" stroke-width="2" stroke-dasharray="3 2"/>`;
-                laceScallops += `<circle cx="${W - 24}" cy="${y}" r="4" fill="#FFB3C6"/>`;
-            }
-
-            function renderBakeryIcon(type, bx, by) {
-                if (type === "cupcake") {
-                    return `<g transform="translate(${bx},${by})">
-                        <path d="M-16 2 C-16 -10 -7 -16 0 -16 C7 -16 16 -10 16 2 Z" fill="#FF8FAB"/>
-                        <circle cx="0" cy="-19" r="4" fill="#FF4D6D"/>
-                        <polygon points="-13,2 13,2 9,18 -9,18" fill="#FFE5EC" stroke="#D6336C" stroke-width="1.8"/>
-                    </g>`;
-                }
-                if (type === "macaron") {
-                    return `<g transform="translate(${bx},${by})">
-                        <rect x="-18" y="-12" width="36" height="9" rx="4.5" fill="#FF8FAB"/>
-                        <rect x="-16" y="-3" width="32" height="5" rx="2.5" fill="#FFF0F5"/>
-                        <rect x="-18" y="2" width="36" height="9" rx="4.5" fill="#FFB3C6"/>
-                    </g>`;
-                }
-                if (type === "strawberry_cake") {
-                    return `<g transform="translate(${bx},${by})">
-                        <polygon points="-18,12 18,12 18,-4 -18,4" fill="#FFE5EC" stroke="#FF758F" stroke-width="1.8"/>
-                        <line x1="-18" y1="6" x2="18" y2="3" stroke="#FF8FAB" stroke-width="2.5"/>
-                        <circle cx="4" cy="-7" r="5" fill="#FF4D6D"/>
-                    </g>`;
-                }
-                if (type === "donut") {
-                    return `<g transform="translate(${bx},${by})">
-                        <circle cx="0" cy="0" r="16" fill="#F4A261"/>
-                        <circle cx="0" cy="0" r="14" fill="#FF8FAB"/>
-                        <circle cx="0" cy="0" r="5.5" fill="#FFFFFF"/>
-                        <circle cx="-7" cy="-6" r="1.5" fill="#FFFFFF"/>
-                        <circle cx="8" cy="-4" r="1.5" fill="#FFE5EC"/>
-                        <circle cx="4" cy="8" r="1.5" fill="#FFFFFF"/>
-                    </g>`;
-                }
-                return `<g transform="translate(${bx},${by})">
-                    <circle cx="0" cy="0" r="16" fill="#F7C59F" stroke="#D6336C" stroke-width="1.5"/>
-                    <circle cx="-5" cy="-5" r="2" fill="#8C4A27"/>
-                    <circle cx="6" cy="-3" r="2" fill="#8C4A27"/>
-                    <circle cx="-2" cy="6" r="2" fill="#8C4A27"/>
-                </g>`;
-            }
-
-            const centerTitleLines = wrapMindMapLines(mapData.centralTopic || "แผนการพยาบาล", 22, 3);
-            const centerSubtitleLines = wrapMindMapLines(mapData.subtitle || "Med Plan Bakery Studio", 26, 2);
-
-            let connectorsSvg = "";
-            let branchesSvg = "";
-
-            branches.forEach((br, idx) => {
-                const pos = nodePositions[idx] || nodePositions[0];
-                const ctrlX = (cx + pos.x) / 2;
-                const ctrlY = cy + (pos.y - cy) * 0.25;
-
-                // เส้นกิ่งลูกไม้สีชมพูโค้งมน
-                connectorsSvg += `
-                <g id="connector_${idx + 1}">
-                    <path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="#FF8FAB" stroke-width="5" stroke-linecap="round"/>
-                    <path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round"/>
-                </g>`;
-
-                const titleLines = wrapMindMapLines(br.title || `หัวข้อที่ ${idx + 1}`, 24, 2);
-                const items = (br.points || []).slice(0, 4);
-                const bulletLines = items.flatMap(pt => wrapMindMapLines("• " + pt, 30, 2)).slice(0, 6);
-
-                const cardW = 350;
-                const cardH = Math.max(136, 56 + titleLines.length * 20 + bulletLines.length * 18);
-                const rx = pos.x - cardW / 2;
-                const ry = pos.y - cardH / 2;
-
-                const titleSvg = titleLines.map((ln, li) =>
-                    `<text x="${pos.x}" y="${ry + 34 + li * 20}" text-anchor="middle" font-family="Anuphan, Inter, sans-serif" font-size="15" font-weight="700" fill="#B53358">${escapeXml(ln)}</text>`
-                ).join("");
-
-                const bulletsStartY = ry + 42 + titleLines.length * 20;
-                const bulletsSvg = bulletLines.map((ln, bi) =>
-                    `<text x="${rx + 22}" y="${bulletsStartY + bi * 18}" text-anchor="start" font-family="Anuphan, Inter, sans-serif" font-size="12.5" font-weight="500" fill="#3D2C33">${escapeXml(ln)}</text>`
-                ).join("");
-
-                branchesSvg += `
-                <g id="branch_card_${idx + 1}">
-                    <!-- กรอบลูกไม้ชั้นนอก -->
-                    <rect x="${rx - 5}" y="${ry - 5}" width="${cardW + 10}" height="${cardH + 10}" rx="28" fill="#FFF0F5" stroke="#FF8FAB" stroke-width="2" stroke-dasharray="6 4"/>
-                    <!-- การ์ดพื้นขาวชมพูพาสเทล -->
-                    <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="24" fill="#FFFFFF" stroke="#FFB3C6" stroke-width="2"/>
-                    <!-- แถบหัวข้อสีชมพูอ่อน -->
-                    <rect x="${rx + 12}" y="${ry + 12}" width="${cardW - 24}" height="${16 + titleLines.length * 20}" rx="14" fill="#FFE5EC"/>
-                    ${titleSvg}
-                    ${bulletsSvg}
-                    ${renderBakeryIcon(pos.bakery, rx + cardW - 26, ry + 14)}
-                </g>`;
-            });
-
-            const centerTextSvg = centerTitleLines.map((ln, i) =>
-                `<text x="${cx}" y="${cy - 12 + i * 22}" text-anchor="middle" font-family="Anuphan, Inter, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">${escapeXml(ln)}</text>`
-            ).join("");
-
-            const centerSubSvg = centerSubtitleLines.map((ln, i) =>
-                `<text x="${cx}" y="${cy + 34 + i * 16}" text-anchor="middle" font-family="Anuphan, Inter, sans-serif" font-size="12" font-weight="500" fill="#FFF0F5">${escapeXml(ln)}</text>`
-            ).join("");
-
-            return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-  <defs>
-    <linearGradient id="pinkBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF5F8"/>
-      <stop offset="50%" stop-color="#FFE5EC"/>
-      <stop offset="100%" stop-color="#FFD6E0"/>
-    </linearGradient>
-    <linearGradient id="centerCakeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FF758F"/>
-      <stop offset="100%" stop-color="#FF8FAB"/>
-    </linearGradient>
-  </defs>
-
-  <!-- พื้นหลังโทนชมพูพาสเทล -->
-  <rect x="0" y="0" width="${W}" height="${H}" fill="url(#pinkBgGrad)"/>
-  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="32" fill="#FFFFFF" fill-opacity="0.65" stroke="#FFB3C6" stroke-width="2.5"/>
-  <!-- กรอบลูกไม้รอบหน้ากระดาษ -->
-  <g id="lace_border">${laceScallops}</g>
-
-  <!-- เส้นเชื่อมโยงกิ่งก้าน -->
-  ${connectorsSvg}
-
-  <!-- การ์ดกิ่งย่อยทั้ง 6 กิ่ง -->
-  ${branchesSvg}
-
-  <!-- วงกลมลูกไม้ & เค้กตรงกลาง -->
-  <g id="central_topic_node">
-    <circle cx="${cx}" cy="${cy}" r="118" fill="#FFFFFF" stroke="#FF758F" stroke-width="3" stroke-dasharray="8 5"/>
-    <circle cx="${cx}" cy="${cy}" r="106" fill="url(#centerCakeGrad)" stroke="#FFFFFF" stroke-width="3"/>
-    <!-- ไอคอนเค้กสตรอว์เบอร์รีบนยอดวงกลมกลาง -->
-    <g transform="translate(${cx}, ${cy - 68})">
-      <path d="M-22 6 C-22 -8 -10 -15 0 -15 C10 -15 22 -8 22 6 Z" fill="#FFF0F5"/>
-      <circle cx="0" cy="-19" r="5.5" fill="#D6336C"/>
-      <rect x="-20" y="6" width="40" height="14" rx="4" fill="#FFE5EC" stroke="#D6336C" stroke-width="1.5"/>
-    </g>
-    ${centerTextSvg}
-    ${centerSubSvg}
-  </g>
-</svg>`;
-        }
-
-        window.generateBakeryMindMap = async function() {
-            if (!requireAuthAction()) return;
-            const keys = getActiveApiKeys();
-            if (keys.length === 0) {
-                openModalById("settingsModal");
-                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่าก่อนสร้างมายแมพครับ", "error");
-                return;
-            }
-
-            const topicInp = document.getElementById("mindMapTopicInput");
-            const selectedCaseId = document.getElementById("mindMapCaseSelect")?.value;
-            const targetCase = appState.caseLogs.find(c => c.id === selectedCaseId);
-            const topicText = (topicInp?.value || "").trim() || (targetCase ? `แผนการพยาบาล: ${targetCase.patientName}` : "");
-
-            if (!topicText) {
-                showMessage("กรุณาเลือกแฟ้มประวัติผู้ป่วย หรือพิมพ์หัวข้อที่ต้องการสร้าง Mind Map ก่อนครับ", "error");
-                return;
-            }
-
-            const btn = document.getElementById("generateMindMapBtn");
-            const previewBox = document.getElementById("mindMapCanvasPreview");
-            btn.disabled = true;
-            btn.textContent = "กำลังออกแบบ...";
-            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#B53358] animate-pulse">กำลังจัดโครงสร้าง Mind Map ธีมลูกไม้สีชมพู & ขนมเบเกอรี่...</div>`;
-
-            try {
-                let contextStr = "";
-                if (targetCase) {
-                    const fieldsSummary = (targetCase.fieldsSnapshot || []).slice(0, 25)
-                        .map(f => `- ${f.label}: ${f.answer}`)
-                        .join("\n");
-                    contextStr = `\nข้อมูลจากแฟ้มประวัติผู้ป่วย:\n- ชื่อผู้ป่วย: ${targetCase.patientName}\n- อาการ/วินิจฉัย: ${targetCase.symptoms}\n- การรักษาและยา: ${targetCase.treatment}\n- กิจกรรมวันนี้: ${targetCase.dailyAction}\n${fieldsSummary}`;
-                }
-
-                const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญในการสรุปข้อมูลเป็น Mind Map ทางการพยาบาลที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
-จงสรุปหัวข้อ "${topicText}" ${contextStr}
-ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map 6 กิ่งหลัก (เช่น 1. ข้อมูลทั่วไปและอาการสำคัญ 2. พยาธิสภาพและการวินิจฉัย 3. ผลตรวจทางห้องปฏิบัติการ/สัญญาณชีพ 4. แผนการรักษาและยา 5. ข้อวินิจฉัยและกิจกรรมการพยาบาล 6. การเฝ้าระวังและคำแนะนำก่อนกลับบ้าน)
-โดยแต่ละกิ่งให้มีจุดสรุปสั้นๆ 3-4 ข้อ ข้อละไม่เกิน 45 ตัวอักษร`;
-
-                const models = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
-                let mapJson = null;
-                let lastErr = null;
-
-                for (const mName of models) {
-                    for (let idx = 0; idx < keys.length; idx++) {
-                        try {
-                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
-                            const res = await fetch(url, {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({
-                                    contents: [{ role: "user", parts: [{ text: prompt }] }],
-                                    generationConfig: {
-                                        responseMimeType: "application/json",
-                                        responseSchema: {
-                                            type: "OBJECT",
-                                            properties: {
-                                                centralTopic: { type: "STRING" },
-                                                subtitle: { type: "STRING" },
-                                                branches: {
-                                                    type: "ARRAY",
-                                                    items: {
-                                                        type: "OBJECT",
-                                                        properties: {
-                                                            title: { type: "STRING" },
-                                                            points: { type: "ARRAY", items: { type: "STRING" } }
-                                                        },
-                                                        required: ["title", "points"]
-                                                    }
-                                                }
-                                            },
-                                            required: ["centralTopic", "subtitle", "branches"]
-                                        }
-                                    }
-                                })
-                            });
-                            const data = await res.json();
-                            if (res.ok) {
-                                const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                                if (raw) {
-                                    mapJson = JSON.parse(raw);
-                                    break;
-                                }
-                            }
-                            lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
-                        } catch (e) {
-                            lastErr = e;
-                        }
-                    }
-                    if (mapJson) break;
-                }
-
-                if (!mapJson) throw lastErr || new Error("ไม่สามารถสร้าง Mind Map ได้ในขณะนี้");
-
-                currentMindMapTitle = (mapJson.centralTopic || "MedPlan_MindMap").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
-                currentMindMapSvgString = buildPinkBakeryLaceMindMapSvg(mapJson);
-
-                previewBox.innerHTML = `<div class="w-full max-w-3xl rounded-2xl overflow-hidden shadow-md border border-[#FFB3C6] bg-white">${currentMindMapSvgString}</div>`;
-                document.getElementById("mindMapExportBar")?.classList.remove("hidden");
-            } catch (err) {
-                previewBox.innerHTML = `<div class="p-4 rounded-2xl bg-[#FFEBEB] text-[#D70015] text-xs font-medium">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "สร้างมายแมพ";
-            }
-        };
-
-        window.downloadMindMapSvgForCanva = function() {
-            if (!currentMindMapSvgString) return;
-            const blob = new Blob([currentMindMapSvgString], { type: "image/svg+xml;charset=utf-8" });
-            triggerBlobDownload(blob, `${currentMindMapTitle}_Canva_Editable.svg`);
-            showMessage("ดาวน์โหลดไฟล์ <strong>.SVG</strong> เรียบร้อยแล้ว! สามารถลากไฟล์นี้วางลงในหน้างาน <strong>Canva</strong> เพื่อแก้ข้อความและขยับองค์ประกอบแยกชิ้นได้ทันทีครับ", "success");
-        };
-
-        window.downloadMindMapPng = function() {
-            if (!currentMindMapSvgString) return;
-            const svgBlob = new Blob([currentMindMapSvgString], { type: "image/svg+xml;charset=utf-8" });
-            const url = URL.createObjectURL(svgBlob);
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement("canvas");
-                canvas.width = 2560;
-                canvas.height = 1680;
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                URL.revokeObjectURL(url);
-                canvas.toBlob(pngBlob => {
-                    if (pngBlob) triggerBlobDownload(pngBlob, `${currentMindMapTitle}_BakeryPink.png`);
-                }, "image/png");
-            };
-            img.src = url;
-        };
-
-        window.openCanvaImportHelper = function() {
-            if (currentMindMapSvgString) {
-                downloadMindMapSvgForCanva();
-            }
-            window.open("https://www.canva.com/create/mind-maps/", "_blank", "noopener,noreferrer");
-        };
-
         window.toggleNurseChat = function(forceOpen) {
             const win = document.getElementById("nurseChatWindow");
             if (!win) return;
@@ -5286,7 +5491,7 @@ ${refPromptText}
             await syncCasesAcrossDevices();
         };
 
-        document.getElementById("clearChatBtn").addEventListener("click", () => {
+        document.getElementById("clearChatBtn")?.addEventListener("click", () => {
             requestDeleteConfirmation(
                 "ยืนยันการล้างประวัติสนทนา",
                 "คุณต้องการลบประวัติข้อความสนทนาทั้งหมดในหน้านี้จริงๆ ใช่หรือไม่?",
@@ -5300,7 +5505,7 @@ ${refPromptText}
             );
         });
 
-        document.getElementById("chatFileInput").addEventListener("change", async e => {
+        document.getElementById("chatFileInput")?.addEventListener("change", async e => {
             const files = Array.from(e.target.files || []);
             for (const f of files) {
                 const mime = f.type || guessMimeType(f.name);
@@ -5352,8 +5557,8 @@ ${refPromptText}
             sendNurseChatMessage();
         };
 
-        document.getElementById("sendChatBtn").addEventListener("click", sendNurseChatMessage);
-        document.getElementById("chatInput").addEventListener("keydown", e => {
+        document.getElementById("sendChatBtn")?.addEventListener("click", sendNurseChatMessage);
+        document.getElementById("chatInput")?.addEventListener("keydown", e => {
             if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 sendNurseChatMessage();
@@ -5436,7 +5641,7 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
             try {
                 let replyText = null;
                 let lastErr = null;
-                const chatModels = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+                const chatModels = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
                 for (const mName of chatModels) {
                     for (let idx = 0; idx < keys.length; idx++) {
                         const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
