@@ -1098,10 +1098,14 @@
                     </div>
 
                     <div class="pt-2 border-t border-black/5 space-y-2">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F]">🔐 เปลี่ยนรหัสผ่านแอดมินบนเครื่องนี้:</label>
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F]">🔐 ตั้ง/เปลี่ยนรหัสผ่านแอดมิน (แปลงเป็น SHA-256 Hash อัตโนมัติ):</label>
                         <div class="flex gap-2">
-                            <input type="password" id="newAdminPasswordInput" placeholder="ตั้งรหัสผ่านแอดมินใหม่..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-black/10 text-xs">
+                            <input type="password" id="newAdminPasswordInput" placeholder="พิมพ์รหัสผ่านแอดมินใหม่..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-black/10 text-xs">
                             <button type="button" onclick="updateAdminPasswordLocal()" class="px-3 py-1.5 rounded-xl bg-[#FF9500] text-white text-xs font-semibold">บันทึกรหัส</button>
+                        </div>
+                        <div id="adminHashExportBox" class="hidden p-2.5 rounded-xl bg-[#F5F5F7] border border-black/10 space-y-1">
+                            <p class="text-[10px] text-[#86868B]">นำรหัส SHA-256 Hash ด้านล่างนี้ไปวางในตัวแปร <code>ADMIN_PASSWORD_SHA256_HASH</code> ในไฟล์ index.html (ไม่มีใครรู้รหัสจริงของคุณ):</p>
+                            <input type="text" id="adminHashOutputField" readonly class="w-full px-2 py-1 rounded bg-white border border-black/10 text-[10px] font-mono">
                         </div>
                     </div>
 
@@ -1196,7 +1200,8 @@
         // สถานะหลักของแอปพลิเคชัน — Private Restricted Google Drive Server Architecture
         // ============================================================================
         const defaultApiKey = "";
-        const ADMIN_PASSWORD_FALLBACK = "admin1234";
+        // ใส่ค่า SHA-256 Hash ของรหัสแอดมินที่นี่ (ไม่มีรหัสผ่านจริงฝังในโค้ดสาธารณะ)
+        const ADMIN_PASSWORD_SHA256_HASH = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
         let driveDbFolderId = localStorage.getItem("lp_server_drive_folder_id") || null;
@@ -2201,7 +2206,13 @@
             const h = await hashPassword(newPw);
             localStorage.setItem("lp_custom_admin_pw_hash", h);
             document.getElementById("newAdminPasswordInput").value = "";
-            showAuthInlineAlert("อัปเดตรหัสผ่านแอดมินใหม่เรียบร้อยแล้วครับ!", false);
+            const exportBox = document.getElementById("adminHashExportBox");
+            const outField = document.getElementById("adminHashOutputField");
+            if (exportBox && outField) {
+                exportBox.classList.remove("hidden");
+                outField.value = h;
+            }
+            showAuthInlineAlert("บันทึกรหัสผ่านแอดมินและแปลงเป็น SHA-256 Hash เรียบร้อยแล้วครับ!", false);
         };
 
         document.getElementById("submitAuthBtn").addEventListener("click", async () => {
@@ -2223,7 +2234,26 @@
 
                 if (safeUserKey === "admin") {
                     const inputHash = await hashPassword(password);
-                    const storedAdminHash = localStorage.getItem("lp_custom_admin_pw_hash") || await hashPassword(ADMIN_PASSWORD_FALLBACK);
+                    const storedAdminHash = localStorage.getItem("lp_custom_admin_pw_hash") || ADMIN_PASSWORD_SHA256_HASH;
+                    if (!storedAdminHash) {
+                        // กรณียังไม่เคยตั้งรหัสแอดมินบนเครื่องนี้ ให้ตั้งรหัสที่กรอกเป็นรหัสแอดมินทันที
+                        localStorage.setItem("lp_custom_admin_pw_hash", inputHash);
+                        appState.currentUser = {
+                            username: "admin",
+                            displayName: "แอดมินผู้ดูแลระบบ",
+                            ward: "ศูนย์ควบคุม Private Drive"
+                        };
+                        localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                        updateUserUI();
+                        const exportBox = document.getElementById("adminHashExportBox");
+                        const outField = document.getElementById("adminHashOutputField");
+                        if (exportBox && outField) {
+                            exportBox.classList.remove("hidden");
+                            outField.value = inputHash;
+                        }
+                        showAuthInlineAlert("ตั้งรหัสผ่านแอดมินเริ่มต้นสำเร็จ! คุณสามารถคัดลอกค่า SHA-256 Hash ด้านล่างไปวางในไฟล์ index.html เพื่อใช้ร่วมกันทุกเครื่องได้ครับ", false);
+                        return;
+                    }
                     if (inputHash !== storedAdminHash) {
                         throw new Error("รหัสผ่านแอดมินไม่ถูกต้อง");
                     }
@@ -3191,7 +3221,7 @@
                     : "";
 
                 const slotsInstruction = appState.isDocxTemplate && appState.slots.length > 0
-                    ? `รายการช่องกรอกทั้งหมดที่สแกนพบในไฟล์แบบฟอร์มต้นฉบับ (${appState.slots.length} จุด):\n${appState.slots.map(s => `${s.id}|${s.context}|${s.targetLocation}`).join("\n")}`
+                    ? `รายการช่องกรอกในแบบฟอร์ม (${appState.slots.length} จุด รูปแบบ id|หัวข้อ|ตำแหน่ง):\n${appState.slots.map(s => `${s.id}|${s.context.slice(0, 60)}|${s.targetLocation.slice(0, 45)}`).join("\n")}`
                     : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับอย่างละเอียดถี่ถ้วน แล้วสร้างรายการคำตอบให้ครบทุกช่องโดยไม่ตกหล่น (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
@@ -3286,8 +3316,8 @@ ${refPromptText}
 
         async function callGeminiStructuredWithRotation(keysList, primaryModel, parts) {
             const fallbackModels = primaryModel === "gemini-2.5-pro"
-                ? ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.0-flash"]
-                : ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.0-flash"];
+                ? ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+                : ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
             let lastError = null;
             for (const modelName of fallbackModels) {
@@ -3958,7 +3988,7 @@ ${refPromptText}
             try {
                 let replyText = null;
                 let lastErr = null;
-                const chatModels = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.0-flash"];
+                const chatModels = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
                 for (const mName of chatModels) {
                     for (let idx = 0; idx < keys.length; idx++) {
                         const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
@@ -4015,7 +4045,7 @@ ${refPromptText}
                 const img = new Image();
                 const url = URL.createObjectURL(file);
                 img.onload = () => {
-                    const maxDim = 1500;
+                    const maxDim = 1280;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -4032,7 +4062,7 @@ ${refPromptText}
                     }
                     ctx.drawImage(img, 0, 0, w, h);
                     URL.revokeObjectURL(url);
-                    resolve(canvas.toDataURL("image/jpeg", 0.82).split(",")[1]);
+                    resolve(canvas.toDataURL("image/jpeg", 0.78).split(",")[1]);
                 };
                 img.onerror = async () => {
                     URL.revokeObjectURL(url);
