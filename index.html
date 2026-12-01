@@ -208,9 +208,11 @@
     <header class="apple-nav sticky top-0 z-40">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 shrink-0">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0071E3] to-[#40A9FF] flex items-center justify-center text-white shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                <!-- โลโก้รูปเครื่องหมายพยาบาล -->
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.8" fill="rgba(255,255,255,0.12)"/>
+                        <path d="M12 7.5V16.5M7.5 12H16.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
                     </svg>
                 </div>
                 <span class="font-semibold text-[16px] sm:text-[17px] tracking-tight text-[#1D1D1F]">Med Plan Studio</span>
@@ -236,7 +238,11 @@
     <aside id="sideDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white shadow-2xl border-l border-black/10 flex flex-col side-drawer-panel side-drawer-closed">
         <div class="px-5 h-14 border-b border-black/5 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
-                <span class="text-lg">🐱</span>
+                <span class="w-6 h-6 rounded-lg bg-[#0071E3] text-white flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
                 <span class="font-bold text-sm text-[#1D1D1F]">เมนูหลัก Med Plan Studio</span>
             </div>
             <button type="button" onclick="toggleSideDrawer(false)" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]" title="ปิดเมนู">
@@ -266,7 +272,7 @@
                 </button>
 
                 <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span>🐱</span><span>ปรึกษาน้องเนิส (เต็มจอ)</span>
+                    <span>🩺</span><span>ปรึกษาน้องเนิส (เต็มจอ)</span>
                 </button>
 
                 <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-4 py-3 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
@@ -295,9 +301,11 @@
     <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งานทุกสิ่ง -->
     <section id="authGateLockScreen" class="flex-1 max-w-lg w-full mx-auto px-4 py-14 sm:py-20 flex flex-col items-center justify-center text-center">
         <div class="apple-card w-full p-7 sm:p-9 space-y-5 border border-black/10">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#30B0C7] text-white mx-auto flex items-center justify-center shadow-md">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            <!-- โลโก้เครื่องหมายพยาบาล -->
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white mx-auto flex items-center justify-center shadow-md">
+                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none">
+                    <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" stroke-width="1.8" fill="rgba(255,255,255,0.12)"/>
+                    <path d="M12 7V17M7 12H17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
                 </svg>
             </div>
             <div class="space-y-1.5">
@@ -308,10 +316,10 @@
             </div>
             <div class="pt-1">
                 <button type="button" onclick="openAuthModalWithMode('login')" class="apple-btn-primary w-full py-3.5 px-6 text-sm sm:text-base font-semibold">
-                    🔑 เข้าสู่ระบบเพื่อเริ่มใช้งาน
+                    เข้าสู่ระบบเพื่อเริ่มใช้งาน
                 </button>
             </div>
-            <p class="text-[11px] text-[#86868B]">หากยังไม่มีบัญชี กรุณาติดต่อแอดมินเพื่อขอรับชื่อผู้ใช้งานและรหัสผ่าน</p>
+            <p class="text-[11px] text-[#86868B]">หากยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลระบบเพื่อขอรับชื่อผู้ใช้งานและรหัสผ่าน</p>
         </div>
     </section>
 
@@ -321,7 +329,7 @@
         <!-- ส่วนหัวแนะนำ -->
         <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/5 shadow-xs text-xs font-medium text-[#86868B]">
-                <span>🔒 Med Plan Studio • ฐานข้อมูลกลางปลอดภัยสำหรับทีมพยาบาล</span>
+                <span>Med Plan Studio • ฐานข้อมูลกลางสำหรับบุคลากรทางการพยาบาล</span>
             </div>
             <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F] leading-[1.15]">
                 น้องเนิสพร้อมช่วย<br>
@@ -343,7 +351,7 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">👑 ศูนย์ควบคุม Google Drive ของแอดมิน</h3>
+                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">ศูนย์ควบคุม Google Drive ของผู้ดูแลระบบ</h3>
                             <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">● เชื่อมต่อแล้ว</span>
                         </div>
                         <p id="adminDriveEmailStatus" class="text-xs text-[#86868B] mt-0.5">เชื่อมต่อฐานข้อมูลกลางเรียบร้อยแล้ว</p>
@@ -351,10 +359,10 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="syncDriveNowBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] transition">
-                        ☁️ ซิงค์ข้อมูลทั้งหมดทันที
+                        ซิงค์ข้อมูลทั้งหมดทันที
                     </button>
                     <button type="button" id="refreshDriveTokenBtn" onclick="loginAdminViaGoogleOnly()" class="px-3 py-2 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
-                        🔄 รีเฟรชสิทธิ์
+                        รีเฟรชสิทธิ์
                     </button>
                 </div>
             </div>
@@ -362,13 +370,13 @@
             <div id="driveCloudBrowser" class="mt-5 pt-5 border-t border-black/5 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1.5">
-                        <label class="block text-xs font-semibold text-[#1D1D1F]">📄 เลือกไฟล์แบบฟอร์มต้นฉบับใน Drive:</label>
+                        <label class="block text-xs font-semibold text-[#1D1D1F]">เลือกไฟล์แบบฟอร์มต้นฉบับใน Drive:</label>
                         <select id="driveTemplateSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/10 text-xs sm:text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
                             <option value="">-- กำลังโหลดรายชื่อไฟล์... --</option>
                         </select>
                     </div>
                     <div class="space-y-1.5">
-                        <label class="block text-xs font-semibold text-[#1D1D1F]">📁 เลือกโฟลเดอร์รูปภาพ/PDF ข้อมูลเคสใน Drive:</label>
+                        <label class="block text-xs font-semibold text-[#1D1D1F]">เลือกโฟลเดอร์รูปภาพ/PDF ข้อมูลเคสใน Drive:</label>
                         <select id="driveFolderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/10 text-xs sm:text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
                             <option value="">-- กำลังโหลดรายชื่อโฟลเดอร์... --</option>
                         </select>
@@ -381,10 +389,10 @@
                     </label>
                     <div class="flex items-center gap-2">
                         <button type="button" id="refreshDriveListBtn" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
-                            🔄 รีเฟรช Drive
+                            รีเฟรช Drive
                         </button>
                         <button type="button" id="loadFromDriveCloudBtn" class="apple-btn-primary px-4 py-1.5 text-xs">
-                            ⬇️ ดึงไฟล์ที่เลือกเข้าสู่ระบบ
+                            ดึงไฟล์ที่เลือกเข้าสู่ระบบ
                         </button>
                     </div>
                 </div>
@@ -444,7 +452,7 @@
             <div id="templateSlotsInspector" class="hidden pt-1">
                 <details class="citation-box rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 p-3.5">
                     <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#0071E3] select-none">
-                        <span id="templateSlotsSummaryLabel">🔎 รายละเอียดช่องกรอกทั้งหมดที่ตรวจพบในแบบฟอร์ม (0 จุด)</span>
+                        <span id="templateSlotsSummaryLabel">รายละเอียดช่องกรอกทั้งหมดที่ตรวจพบในแบบฟอร์ม (0 จุด)</span>
                         <span class="px-2 py-0.5 rounded-full bg-white border border-[#0071E3]/20 text-[11px]">กดย่อ/ขยาย ▼</span>
                     </summary>
                     <div id="templateSlotsList" class="mt-3 space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs"></div>
@@ -466,7 +474,7 @@
             </div>
 
             <div class="p-4 rounded-2xl bg-[#E8F2FF]/50 border border-[#0071E3]/15 space-y-2.5">
-                <label class="block text-xs sm:text-sm font-semibold text-[#1D1D1F]">🔗 ทางเลือกที่ 1: วางลิงก์โฟลเดอร์ หรือลิงก์ไฟล์ Google Drive:</label>
+                <label class="block text-xs sm:text-sm font-semibold text-[#1D1D1F]">ทางเลือกที่ 1: วางลิงก์โฟลเดอร์ หรือลิงก์ไฟล์ Google Drive:</label>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/drive/folders/... หรือ https://drive.google.com/file/d/..." class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-black/10 focus:border-[#0071E3] focus:outline-none text-sm transition">
                     <button type="button" id="fetchDriveBtn" class="px-4 py-2.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-xs font-semibold text-white transition shrink-0 shadow-2xs">
@@ -474,12 +482,12 @@
                     </button>
                 </div>
                 <p class="text-[11px] text-[#86868B] leading-relaxed">
-                    ✨ รองรับทั้ง <strong>ลิงก์โฟลเดอร์</strong> และ <strong>ลิงก์ไฟล์เดี่ยว</strong> (ตั้งค่าแชร์เป็น <em>"ทุกคนที่มีลิงก์ / Anyone with the link"</em>) ระบบจะดึงไฟล์ทั้งหมดให้อัตโนมัติ
+                    รองรับทั้ง <strong>ลิงก์โฟลเดอร์</strong> และ <strong>ลิงก์ไฟล์เดี่ยว</strong> (ตั้งค่าแชร์เป็น <em>"ทุกคนที่มีลิงก์ / Anyone with the link"</em>) ระบบจะดึงไฟล์ทั้งหมดให้อัตโนมัติ
                 </p>
             </div>
 
             <div class="space-y-2">
-                <label class="block text-xs sm:text-sm font-semibold text-[#1D1D1F]">📎 ทางเลือกที่ 2: หรืออัปโหลดไฟล์จากเครื่อง / ถ่ายรูป (รองรับทุกรูปแบบ):</label>
+                <label class="block text-xs sm:text-sm font-semibold text-[#1D1D1F]">ทางเลือกที่ 2: หรืออัปโหลดไฟล์จากเครื่อง / ถ่ายรูป (รองรับทุกรูปแบบ):</label>
                 <div id="caseDropzone" class="apple-dropzone p-6 sm:p-7 text-center cursor-pointer relative">
                     <input type="file" id="caseFilesInput" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     <div class="space-y-2 pointer-events-none">
@@ -499,7 +507,7 @@
             <div class="p-4 rounded-2xl bg-[#F5F5F7] border border-black/5 space-y-2.5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <span class="text-xs sm:text-sm font-semibold text-[#1D1D1F]">🧠 ดึงฐานข้อมูลจากเคสที่เคยบันทึกไว้ (Short Plan / เคสเดิม)</span>
+                        <span class="text-xs sm:text-sm font-semibold text-[#1D1D1F]">ดึงฐานข้อมูลจากเคสที่เคยบันทึกไว้ (Short Plan / เคสเดิม)</span>
                         <p class="text-[11px] text-[#86868B]">นำข้อมูลอาการ การรักษา และผลวิเคราะห์จาก Short Plan มาช่วยเติม Long Plan ให้สมบูรณ์ยิ่งขึ้น</p>
                     </div>
                     <select id="referenceCaseSelect" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:max-w-[240px]">
@@ -511,7 +519,7 @@
             <div class="flex items-center justify-between p-4 rounded-2xl bg-[#F5F5F7]/80 border border-black/5">
                 <div class="pr-4">
                     <div class="flex items-center gap-2">
-                        <span class="text-sm font-semibold text-[#1D1D1F]">✨ เพิ่มความคมชัดลายมืออัตโนมัติ</span>
+                        <span class="text-sm font-semibold text-[#1D1D1F]">เพิ่มความคมชัดลายมืออัตโนมัติ</span>
                         <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#0071E3]/10 text-[#0071E3]">แนะนำ</span>
                     </div>
                     <p class="text-xs text-[#86868B] mt-0.5">ปรับ Contrast และ Sharpness ของเส้นปากกา/ดินสอใน RAM ก่อนส่งให้ AI อ่าน</p>
@@ -537,19 +545,19 @@
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                     <div class="inline-flex p-1 rounded-full bg-[#F5F5F7] border border-black/5">
                         <button type="button" data-plantype="Short Plan" class="plantype-pill px-3 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                            📝 Short Plan
+                            Short Plan
                         </button>
                         <button type="button" data-plantype="Long Plan" class="plantype-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
-                            📑 Long Plan
+                            Long Plan
                         </button>
                     </div>
 
                     <div class="inline-flex p-1 rounded-full bg-[#F5F5F7] border border-black/5">
                         <button type="button" data-model="gemini-3-flash-preview" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
-                            ⚡ Flash
+                            Flash
                         </button>
                         <button type="button" data-model="gemini-2.5-pro" class="model-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                            🧠 Pro
+                            Pro
                         </button>
                     </div>
                 </div>
@@ -625,15 +633,15 @@
                 </summary>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs mt-3.5">
                     <div class="p-3 rounded-xl bg-white border border-black/5">
-                        <p class="text-[#86868B] font-medium mb-1">🩺 อาการสำคัญ / การวินิจฉัย</p>
+                        <p class="text-[#86868B] font-medium mb-1">อาการสำคัญ / การวินิจฉัย</p>
                         <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summarySymptoms">-</p>
                     </div>
                     <div class="p-3 rounded-xl bg-white border border-black/5">
-                        <p class="text-[#86868B] font-medium mb-1">💊 การรักษาและยาที่ได้รับ</p>
+                        <p class="text-[#86868B] font-medium mb-1">การรักษาและยาที่ได้รับ</p>
                         <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summaryTreatment">-</p>
                     </div>
                     <div class="p-3 rounded-xl bg-white border border-black/5">
-                        <p class="text-[#86868B] font-medium mb-1">📋 สิ่งที่ดำเนินการวันนี้</p>
+                        <p class="text-[#86868B] font-medium mb-1">สิ่งที่ดำเนินการวันนี้</p>
                         <p class="text-[#1D1D1F] font-semibold leading-relaxed" id="summaryDailyAction">-</p>
                     </div>
                 </div>
@@ -645,7 +653,7 @@
                     <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
                         <div class="flex items-center gap-2">
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FF9500] text-white shadow-2xs">
-                                💡 คำแนะนำการดูแลรักษา & ขนาดยา
+                                คำแนะนำการดูแลรักษา & ขนาดยา
                             </span>
                             <span id="careRecShortPreview" class="text-xs font-medium text-[#1D1D1F] truncate max-w-[200px] sm:max-w-xs">แตะเพื่อดูแนวทางดูแล & ยาที่แนะนำ</span>
                         </div>
@@ -657,11 +665,11 @@
                     <div class="mt-3 pt-3 border-t border-[#FF9500]/15 space-y-2.5 text-xs">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="p-3 rounded-xl bg-white border border-black/5 space-y-1">
-                                <p class="font-bold text-[#B25E00]">🩺 การดูแลรักษา & การพยาบาลที่ควรทำ:</p>
+                                <p class="font-bold text-[#B25E00]">การดูแลรักษา & การพยาบาลที่ควรทำ:</p>
                                 <p id="careRecNursingText" class="text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">-</p>
                             </div>
                             <div class="p-3 rounded-xl bg-white border border-black/5 space-y-1">
-                                <p class="font-bold text-[#0071E3]">💊 ยา & ขนาดยาที่ควรได้รับ (Dosage):</p>
+                                <p class="font-bold text-[#0071E3]">ยา & ขนาดยาที่ควรได้รับ (Dosage):</p>
                                 <p id="careRecMedicationText" class="text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">-</p>
                             </div>
                         </div>
@@ -677,7 +685,7 @@
 
             <div id="driveSavedBanner" class="hidden p-4 rounded-2xl bg-[#E8F2FF] border border-[#0071E3]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 text-xs sm:text-sm text-[#0071E3] font-medium">
-                    <span>☁️ บันทึกไฟล์ลง Google Drive เรียบร้อยแล้ว!</span>
+                    <span>บันทึกไฟล์ลง Google Drive เรียบร้อยแล้ว!</span>
                 </div>
                 <a id="openDriveFileLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition text-center">
                     เปิดดูไฟล์ใน Google Drive ↗
@@ -706,7 +714,7 @@
                         <p id="inlineSaveStatusHint" class="text-[11px] text-[#248A3D] font-medium">✓ ซิงค์กับแฟ้มประวัติเคสผู้ป่วยอัตโนมัติ</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="saveCurrentCaseToHistory(true)" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">💾 บันทึกเข้าแฟ้มทันที</button>
+                        <button type="button" onclick="saveCurrentCaseToHistory(true)" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">บันทึกเข้าแฟ้มทันที</button>
                         <button type="button" id="filterAllBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white">ทั้งหมด</button>
                         <button type="button" id="filterRedBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FFEBEB] text-[#D70015]">เฉพาะจุดสีแดง</button>
                     </div>
@@ -733,63 +741,43 @@
     <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (แสดงเฉพาะเมื่อเข้าสู่ระบบแล้ว) -->
     <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-2.5 pr-4 py-2 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FFE5B4] to-[#FFD280] p-1 border border-[#FFB347] flex items-center justify-center shadow-2xs relative">
-                <svg viewBox="0 0 64 64" class="w-full h-full">
-                    <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5"/>
-                    <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="2.5"/>
-                    <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
-                    <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
-                    <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
-                    <circle cx="25" cy="36" r="2.8" fill="#1D1D1F"/>
-                    <circle cx="39" cy="36" r="2.8" fill="#1D1D1F"/>
-                    <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                    <ellipse cx="44" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                    <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
-                    <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="1.8"/>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white flex items-center justify-center shadow-2xs relative">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
                 </svg>
                 <span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#34C759] ring-2 ring-white"></span>
             </div>
             <div class="text-left">
                 <p class="text-xs font-bold text-[#1D1D1F] leading-tight">ปรึกษาน้องเนิส</p>
-                <p class="text-[10px] text-[#86868B]">AI ผู้ช่วยพยาบาล</p>
+                <p class="text-[10px] text-[#86868B]">ผู้ช่วยทางการพยาบาล</p>
             </div>
         </button>
     </div>
 
-    <!-- หน้าต่างแชทน้องเนิส แบบเต็มหน้าจอ (Full-Screen Modern Consultation UI) -->
+    <!-- หน้าต่างแชทน้องเนิส แบบเต็มหน้าจอ (Full-Screen Formal Consultation UI) -->
     <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-[#F5F5F7] flex flex-col overflow-hidden">
         <!-- แถบด้านบนของห้องปรึกษาน้องเนิส -->
         <div class="px-4 sm:px-6 h-16 bg-white/95 backdrop-blur-xl border-b border-black/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#30B0C7] p-1 shadow-xs flex items-center justify-center shrink-0">
-                    <svg viewBox="0 0 64 64" class="w-full h-full">
-                        <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5" stroke-linejoin="round"/>
-                        <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
-                        <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
-                        <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
-                        <circle cx="25" cy="36" r="2.8" fill="#1D1D1F"/>
-                        <circle cx="39" cy="36" r="2.8" fill="#1D1D1F"/>
-                        <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                        <ellipse cx="44" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                        <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
-                        <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white shadow-xs flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-sm sm:text-base text-[#1D1D1F] truncate">น้องเนิส — ห้องปรึกษาเคสผู้ป่วย</h3>
+                        <h3 class="font-bold text-sm sm:text-base text-[#1D1D1F] truncate">น้องเนิส — ระบบปรึกษาทางการพยาบาล</h3>
                         <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
                     </div>
-                    <p id="nurseChatActiveContextSubtitle" class="text-[11px] text-[#86868B] truncate">เลือกแฟ้มประวัติคนไข้ด้านล่างเพื่อดึงข้อมูลมาถามต่อได้ทันที</p>
+                    <p id="nurseChatActiveContextSubtitle" class="text-[11px] text-[#86868B] truncate">เลือกแฟ้มประวัติผู้ป่วยด้านล่างเพื่อดึงข้อมูลประกอบการปรึกษา</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition" title="ล้างประวัติแชท">
-                    ล้างแชท
+                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition" title="ล้างประวัติสนทนา">
+                    ล้างประวัติสนทนา
                 </button>
-                <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition" title="ปิดหน้าต่างแชท">
+                <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition" title="ปิดหน้าต่าง">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -801,45 +789,37 @@
         <div class="bg-white border-b border-black/5 px-4 sm:px-6 py-2.5 shrink-0">
             <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-center gap-2 flex-1 min-w-0">
-                    <span class="text-xs font-semibold text-[#0071E3] shrink-0">📂 แฟ้มคนไข้ที่ปรึกษา:</span>
+                    <span class="text-xs font-semibold text-[#0071E3] shrink-0">แฟ้มผู้ป่วย:</span>
                     <select id="nurseChatCaseSelect" onchange="onSelectNurseChatCase()" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-                        <option value="">-- เลือกคนไข้จากแฟ้มประวัติเพื่อดึงข้อมูลมาถามต่อ --</option>
+                        <option value="">-- เลือกผู้ป่วยจากแฟ้มประวัติเพื่อดึงข้อมูลประกอบการถาม --</option>
                     </select>
                 </div>
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
-                    <button type="button" onclick="sendQuickPrompt('ช่วยวิเคราะห์และสรุปอาการ ยา และสิ่งที่ต้องเฝ้าระวังเป็นพิเศษสำหรับคนไข้รายนี้')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] whitespace-nowrap transition shrink-0">
-                        🩺 วิเคราะห์เคสนี้
+                    <button type="button" onclick="sendQuickPrompt('กรุณาวิเคราะห์และสรุปอาการสำคัญ การรักษา ยาที่ได้รับ และสิ่งที่ต้องเฝ้าระวังสำหรับผู้ป่วยรายนี้')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] whitespace-nowrap transition shrink-0">
+                        วิเคราะห์เคสนี้
                     </button>
-                    <button type="button" onclick="sendQuickPrompt('อธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละจุดควรตรวจสอบอะไรบ้าง')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] whitespace-nowrap transition shrink-0">
-                        🔴 จุดสีแดง
+                    <button type="button" onclick="sendQuickPrompt('กรุณาอธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละรายการมีประเด็นใดที่ควรตรวจสอบเพิ่มเติม')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] whitespace-nowrap transition shrink-0">
+                        ตรวจสอบจุดสีแดง
                     </button>
-                    <button type="button" onclick="sendQuickPrompt('วางแผนข้อวินิจฉัยการพยาบาลและกิจกรรมการพยาบาลที่สำคัญสำหรับคนไข้รายนี้')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] whitespace-nowrap transition shrink-0">
-                        📋 แผนการพยาบาล
+                    <button type="button" onclick="sendQuickPrompt('กรุณาวางแผนข้อวินิจฉัยการพยาบาลและกิจกรรมการพยาบาลที่สำคัญสำหรับผู้ป่วยรายนี้เรียงตามลำดับความสำคัญ')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] whitespace-nowrap transition shrink-0">
+                        แผนการพยาบาล
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- พื้นที่ข้อความแชท (จัดกึ่งกลางให้อ่านสบายตาเต็มจอ) -->
+        <!-- พื้นที่ข้อความแชท -->
         <div id="chatMessagesBox" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
             <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-4">
                 <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-2xl bg-white border border-black/10 p-1 shrink-0 mt-0.5 shadow-2xs">
-                        <svg viewBox="0 0 64 64" class="w-full h-full">
-                            <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="3"/>
-                            <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="3"/>
-                            <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
-                            <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
-                            <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
-                            <circle cx="25" cy="36" r="3" fill="#1D1D1F"/>
-                            <circle cx="39" cy="36" r="3" fill="#1D1D1F"/>
-                            <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
-                            <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="2"/>
+                    <div class="w-8 h-8 rounded-2xl bg-[#0071E3] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
                         </svg>
                     </div>
                     <div class="bg-white rounded-3xl rounded-tl-md px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%]">
-                        สวัสดีค่า! <strong>น้องเนิส</strong> พร้อมให้คำปรึกษาแล้วค่ะ 🐱✨<br>
-                        เลือกชื่อคนไข้จากแถบ <strong>📂 แฟ้มคนไข้ที่ปรึกษา</strong> ด้านบนเพื่อดึงข้อมูลทั้งหมดมาถามต่อได้เลยนะคะ และสามารถกดปุ่ม <strong>📥 บันทึกคำปรึกษาลงแฟ้มประวัติ</strong> ใต้คำตอบของน้องเนิสได้ทันทีค่ะ!
+                        สวัสดีค่ะ น้องเนิสพร้อมให้บริการข้อมูลและคำปรึกษาทางการพยาบาลค่ะ<br>
+                        ท่านสามารถเลือกชื่อผู้ป่วยจากรายการ <strong>แฟ้มผู้ป่วย</strong> ด้านบนเพื่อดึงข้อมูลประกอบการซักถาม และสามารถกดปุ่ม <strong>บันทึกคำปรึกษานี้ไว้ในแฟ้มประวัติผู้ป่วย</strong> ใต้คำตอบได้ทันทีค่ะ
                     </div>
                 </div>
             </div>
@@ -853,13 +833,13 @@
         <!-- ช่องพิมพ์ข้อความด้านล่าง -->
         <div class="p-3 sm:p-4 bg-white border-t border-black/10 shrink-0">
             <div class="max-w-3xl mx-auto flex items-end gap-2">
-                <label class="p-2.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบไฟล์หรือรูปภาพให้น้องเนิสช่วยดู">
+                <label class="p-2.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบเอกสารหรือภาพถ่ายประกอบคำถาม">
                     <input type="file" id="chatFileInput" multiple class="hidden">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
                     </svg>
                 </label>
-                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถามปรึกษาน้องเนิสตรงนี้..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm resize-none max-h-28"></textarea>
+                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถามหรือรายละเอียดที่ต้องการปรึกษา..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm resize-none max-h-28"></textarea>
                 <button type="button" id="sendChatBtn" class="px-4 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs sm:text-sm font-semibold shadow-xs transition shrink-0 flex items-center gap-1.5">
                     <span>ส่ง</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -870,12 +850,35 @@
         </div>
     </div>
 
+    <!-- โมดัลยืนยันการลบข้อมูล (Confirm Delete Modal) -->
+    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-black/10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-[#FFEBEB] text-[#D70015] mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <h3 id="confirmDeleteTitle" class="text-base sm:text-lg font-bold text-[#1D1D1F]">ยืนยันการลบข้อมูล</h3>
+                <p id="confirmDeleteMessage" class="text-xs sm:text-sm text-[#86868B] leading-relaxed">คุณต้องการลบรายการนี้จริงๆ ใช่หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="cancelDeleteActionBtn" class="py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
+                    ยกเลิก
+                </button>
+                <button type="button" id="confirmDeleteActionBtn" class="py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold bg-[#D70015] hover:bg-[#B80012] text-white shadow-xs transition">
+                    ยืนยันการลบ
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- โมดัลเครื่องคำนวณทางการพยาบาล -->
     <div id="nurseCalcModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/10">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-lg font-bold text-[#1D1D1F]">🧮 เครื่องคำนวณทางการพยาบาล</h3>
+                    <h3 class="text-lg font-bold text-[#1D1D1F]">เครื่องคำนวณทางการพยาบาล</h3>
                     <p class="text-[11px] text-[#86868B]">คำนวณขนาดยาเด็กตามน้ำหนักตัว & อัตราหยดสารน้ำ IV</p>
                 </div>
                 <button type="button" onclick="closeNurseCalcModal()" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
@@ -884,7 +887,7 @@
             </div>
 
             <div class="p-3.5 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 space-y-2.5">
-                <p class="text-xs font-bold text-[#0071E3]">💊 1. คำนวณขนาดยาตามน้ำหนักตัว (mg/kg/day)</p>
+                <p class="text-xs font-bold text-[#0071E3]">1. คำนวณขนาดยาตามน้ำหนักตัว (mg/kg/day)</p>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="text-[10px] text-[#86868B] block">น้ำหนัก (kg)</label>
@@ -905,7 +908,7 @@
             </div>
 
             <div class="p-3.5 rounded-2xl bg-[#E8F8EE]/60 border border-[#34C759]/20 space-y-2.5">
-                <p class="text-xs font-bold text-[#248A3D]">💧 2. คำนวณอัตราหยดสารน้ำ IV (gtt/min)</p>
+                <p class="text-xs font-bold text-[#248A3D]">2. คำนวณอัตราหยดสารน้ำ IV (gtt/min)</p>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="text-[10px] text-[#86868B] block">ปริมาณ (mL)</label>
@@ -984,38 +987,38 @@
 
             <div class="grid grid-cols-4 gap-1.5 sm:gap-2 p-2.5 sm:p-3.5 bg-[#FFF9F0] border-b border-black/5 text-center shrink-0">
                 <div class="p-1.5 sm:p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
-                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">💰 เงินทุนวอร์ด</span>
+                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">เงินทุนวอร์ด</span>
                     <strong id="tycoonMoneyText" class="text-xs sm:text-base font-bold text-[#248A3D] tabular-nums">฿500</strong>
                 </div>
                 <div class="p-1.5 sm:p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
-                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">❤️ รักษาหาย</span>
+                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">รักษาหาย</span>
                     <strong id="tycoonCuredText" class="text-xs sm:text-base font-bold text-[#0071E3] tabular-nums">0 เคส</strong>
                 </div>
                 <div class="p-1.5 sm:p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
-                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">⚠️ เคสหลุด/ช้า</span>
+                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">เคสหลุด/ช้า</span>
                     <strong id="tycoonMissedText" class="text-xs sm:text-base font-bold text-[#D70015] tabular-nums">0 เคส</strong>
                 </div>
                 <div class="p-1.5 sm:p-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
-                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">⭐ ระดับวอร์ด</span>
-                    <strong id="tycoonRepText" class="text-xs sm:text-sm font-bold text-[#FF9500] truncate block">Lv.1 คลินิกเหมียว</strong>
+                    <span class="text-[9px] sm:text-[10px] text-[#86868B] block">ระดับวอร์ด</span>
+                    <strong id="tycoonRepText" class="text-xs sm:text-sm font-bold text-[#FF9500] truncate block">Lv.1 คลินิก</strong>
                 </div>
             </div>
 
             <div class="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 bg-[#F5F5F7]/40">
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
-                        <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F]">🛏️ เตียงผู้ป่วย (รีบกดดูแลก่อนแถบเวลาสีส้มจะหมด!)</h4>
+                        <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F]">เตียงผู้ป่วย (รีบกดดูแลก่อนแถบเวลาสีส้มจะหมด)</h4>
                         <span id="tycoonAutoRateText" class="text-[11px] font-medium text-[#248A3D]">+฿0 / วินาที</span>
                     </div>
                     <div id="tycoonBedsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
                 </div>
 
                 <div class="pt-2 border-t border-black/5">
-                    <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F] mb-2">🛠️ ร้านอัปเกรดอุปกรณ์ & ทีมแพทย์พยาบาล</h4>
+                    <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F] mb-2">ร้านอัปเกรดอุปกรณ์ & ทีมแพทย์พยาบาล</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <button type="button" id="upgBedBtn" onclick="buyTycoonUpgrade('bed')" class="p-2.5 sm:p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
                             <div>
-                                <p class="text-xs font-bold text-[#1D1D1F]">🛏️ ขยายเตียงผู้ป่วย (+1 เตียง)</p>
+                                <p class="text-xs font-bold text-[#1D1D1F]">ขยายเตียงผู้ป่วย (+1 เตียง)</p>
                                 <p id="upgBedDesc" class="text-[10px] text-[#86868B]">ปัจจุบันมี 2 / 6 เตียง</p>
                             </div>
                             <span id="upgBedCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3] shrink-0">฿400</span>
@@ -1023,7 +1026,7 @@
 
                         <button type="button" id="upgMedBtn" onclick="buyTycoonUpgrade('med')" class="p-2.5 sm:p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
                             <div>
-                                <p class="text-xs font-bold text-[#1D1D1F]">💉 อัปเกรดชุดตรวจ & ยา (รักษาแรงขึ้น)</p>
+                                <p class="text-xs font-bold text-[#1D1D1F]">อัปเกรดชุดตรวจ & ยา (รักษาแรงขึ้น)</p>
                                 <p id="upgMedDesc" class="text-[10px] text-[#86868B]">Lv.1 • คลิกดูแลแรงขึ้น</p>
                             </div>
                             <span id="upgMedCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3] shrink-0">฿350</span>
@@ -1031,15 +1034,15 @@
 
                         <button type="button" id="upgCatBtn" onclick="buyTycoonUpgrade('cat')" class="p-2.5 sm:p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
                             <div>
-                                <p class="text-xs font-bold text-[#1D1D1F]">🐱 จ้างผู้ช่วยพยาบาลเหมียว (ดูแลออโต้)</p>
-                                <p id="upgCatDesc" class="text-[10px] text-[#86868B]">0 ตัว • ช่วยดูแลคนไข้อัตโนมัติ</p>
+                                <p class="text-xs font-bold text-[#1D1D1F]">จ้างผู้ช่วยพยาบาล (ดูแลออโต้)</p>
+                                <p id="upgCatDesc" class="text-[10px] text-[#86868B]">0 คน • ช่วยดูแลคนไข้อัตโนมัติ</p>
                             </div>
                             <span id="upgCatCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3] shrink-0">฿700</span>
                         </button>
 
                         <button type="button" id="upgVipBtn" onclick="buyTycoonUpgrade('vip')" class="p-2.5 sm:p-3 rounded-2xl bg-white hover:bg-[#F5F9FF] border border-black/10 text-left flex items-center justify-between transition shadow-2xs">
                             <div>
-                                <p class="text-xs font-bold text-[#1D1D1F]">✨ ปรับปรุงห้องพิเศษ VIP (ค่ารักษา x1.5)</p>
+                                <p class="text-xs font-bold text-[#1D1D1F]">ปรับปรุงห้องพิเศษ VIP (ค่ารักษา x1.5)</p>
                                 <p id="upgVipDesc" class="text-[10px] text-[#86868B]">Lv.1 • เพิ่มรายได้ต่อเคส</p>
                             </div>
                             <span id="upgVipCost" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#E8F2FF] text-[#0071E3] shrink-0">฿900</span>
@@ -1061,21 +1064,21 @@
             </div>
             <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔑 Gemini API Key</label>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">Gemini API Key</label>
                     <p class="text-[11px] text-[#86868B] mb-1.5">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#0071E3] underline font-medium">aistudio.google.com/apikey</a> (คั่นหลายอันด้วย <code>,</code> เพื่อสลับคีย์อัตโนมัติได้)</p>
                     <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div class="pt-2 border-t border-black/5 space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👑 อีเมล Google ของแอดมินคนเดียว</label>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">อีเมล Google ของผู้ดูแลระบบ</label>
                         <input type="email" id="adminGoogleEmailInput" placeholder="admin@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID</label>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">Google OAuth Client ID</label>
                         <input type="text" id="googleClientIdInput" placeholder="474632297309-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔄 ลิงก์ตัวกลางซิงค์ข้ามเครื่อง (Apps Script Web App URL)</label>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">ลิงก์ตัวกลางซิงค์ข้ามเครื่อง (Apps Script Web App URL)</label>
                         <input type="url" id="driveAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                 </div>
@@ -1111,7 +1114,7 @@
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">● ออนไลน์</span>
                 </div>
                 <div class="pt-2 border-t border-black/5 space-y-2">
-                    <label class="block text-xs font-semibold text-[#1D1D1F]">🏥 อัปเดตหอผู้ป่วย / วอร์ดปัจจุบัน:</label>
+                    <label class="block text-xs font-semibold text-[#1D1D1F]">อัปเดตหอผู้ป่วย / วอร์ดปัจจุบัน:</label>
                     <div class="flex gap-2">
                         <input type="text" id="updateWardInput" placeholder="เช่น กุมารเวชกรรม 2" class="flex-1 px-3 py-2 rounded-xl bg-white border border-black/10 text-xs focus:border-[#0071E3] focus:outline-none">
                         <button type="button" id="saveUpdatedWardBtn" class="px-3.5 py-2 rounded-xl bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition">บันทึกวอร์ด</button>
@@ -1120,7 +1123,7 @@
 
                 <!-- แผงควบคุมสำหรับแอดมิน -->
                 <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-3">
-                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: เจนบัญชีให้เพื่อน & จัดการรายชื่อสมาชิก</p>
+                    <p class="text-xs font-bold text-[#B25E00]">เมนูผู้ดูแลระบบ: สร้างบัญชีผู้ใช้งาน & จัดการรายชื่อสมาชิก</p>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewUsername" placeholder="ตั้ง Username (เช่น nurse01)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewPassword" placeholder="ตั้งรหัสผ่าน (เช่น 123456)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
@@ -1130,29 +1133,29 @@
                         <input type="text" id="adminNewWard" placeholder="วอร์ด (เช่น กุมารฯ 2)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
                     <button type="button" id="adminCreateAccountBtn" class="w-full py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition">
-                        ➕ เจนบัญชี & รหัสเข้าใช้งานข้ามเครื่อง
+                        สร้างบัญชี & รหัสเข้าใช้งานข้ามเครื่อง
                     </button>
                     <div id="adminGeneratedTokenBox" class="hidden p-3 rounded-xl bg-[#E8F8EE] border border-[#34C759]/30 space-y-1.5 text-xs">
-                        <p class="font-bold text-[#1B6B32]">✅ เจนบัญชีสำเร็จ! ส่งข้อความด้านล่างให้เพื่อนล็อกอินได้เลย:</p>
+                        <p class="font-bold text-[#1B6B32]">สร้างบัญชีสำเร็จ! ส่งข้อมูลด้านล่างให้ผู้ใช้งาน:</p>
                         <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
-                        <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกชื่อผู้ใช้ & รหัสส่งให้เพื่อน</button>
+                        <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">คัดลอกชื่อผู้ใช้ & รหัส</button>
                     </div>
 
                     <!-- รายชื่อบัญชีทั้งหมดที่แอดมินสร้างไว้ (ดูและลบได้) -->
                     <div class="pt-2 border-t border-black/10 space-y-2">
                         <div class="flex items-center justify-between">
-                            <p class="text-xs font-bold text-[#1D1D1F]">👥 รายชื่อบัญชีผู้ใช้งานที่สร้างไว้ (<span id="adminUsersCountText">0</span> บัญชี)</p>
-                            <button type="button" onclick="refreshAdminUsersList()" class="text-[11px] font-semibold text-[#0071E3] hover:underline">🔄 รีเฟรชรายชื่อ</button>
+                            <p class="text-xs font-bold text-[#1D1D1F]">รายชื่อบัญชีผู้ใช้งานที่สร้างไว้ (<span id="adminUsersCountText">0</span> บัญชี)</p>
+                            <button type="button" onclick="refreshAdminUsersList()" class="text-[11px] font-semibold text-[#0071E3] hover:underline">รีเฟรชรายชื่อ</button>
                         </div>
                         <div id="adminManagedUsersList" class="space-y-2 max-h-52 overflow-y-auto pr-0.5"></div>
                     </div>
 
                     <div class="pt-1 flex flex-wrap gap-2">
                         <button type="button" onclick="closeModalById('authModal'); openCaseHistoryModal();" class="flex-1 py-2 px-3 rounded-xl bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition">
-                            🗂️ ดู / แก้ไข / ลบแฟ้มประวัติทั้งหมด
+                            ดู / แก้ไข / ลบแฟ้มประวัติทั้งหมด
                         </button>
                         <button type="button" onclick="adminClearAllCasesConfirm()" class="py-2 px-3 rounded-xl bg-[#FFEBEB] text-[#D70015] text-xs font-semibold hover:bg-[#FFD6D6] transition">
-                            🗑️ ล้างเคสทั้งหมด
+                            ล้างเคสทั้งหมด
                         </button>
                     </div>
                 </div>
@@ -1165,13 +1168,13 @@
             <!-- หน้าล็อกอินผู้ใช้งานทั่วไป -->
             <div id="authFormContainer" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👤 ชื่อผู้ใช้งาน (Username ที่ได้รับจากแอดมิน)</label>
-                    <input type="text" id="authUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอก Username ที่ได้รับจากแอดมิน" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">ชื่อผู้ใช้งาน (Username ที่ได้รับจากผู้ดูแลระบบ)</label>
+                    <input type="text" id="authUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอก Username ที่ได้รับ" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน / รหัสเชิญจากแอดมิน (MP-...)</label>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">รหัสผ่าน / รหัสเชิญ (MP-...)</label>
                     <div class="relative flex items-center">
-                        <input type="password" id="authPasswordInput" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วางรหัสที่แอดมินส่งให้ตรงนี้" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                        <input type="password" id="authPasswordInput" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วางรหัสที่ได้รับตรงนี้" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                         <button type="button" id="togglePasswordVisBtn" onclick="toggleAuthPasswordVisibility()" class="absolute right-2.5 p-1.5 rounded-lg text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/5 transition" title="แสดง/ซ่อนรหัสผ่าน">
                             <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -1185,10 +1188,10 @@
                 </div>
 
                 <div class="pt-1 flex flex-col gap-2">
-                    <button type="button" id="submitAuthBtn" class="apple-btn-primary w-full py-2.5 text-sm font-semibold">🔑 เข้าสู่ระบบผู้ใช้งาน</button>
+                    <button type="button" id="submitAuthBtn" class="apple-btn-primary w-full py-2.5 text-sm font-semibold">เข้าสู่ระบบผู้ใช้งาน</button>
                     <button type="button" id="forgotPasswordBtn" class="text-xs text-[#86868B] hover:text-[#0071E3] transition text-center py-1">ยังไม่มีรหัสผ่าน / ลืมรหัสผ่าน?</button>
                     <div id="forgotPasswordAlert" class="hidden p-3 rounded-2xl bg-[#FFF4E5] border border-[#FF9500]/25 text-xs text-[#B25E00] leading-relaxed">
-                        <strong>📩 ติดต่อแอดมิน:</strong> กรุณาทักแชทติดต่อ<strong>แอดมินผู้ดูแลระบบ</strong> เพื่อขอรับชื่อผู้ใช้งานและรหัสเชิญใหม่ครับ
+                        <strong>ติดต่อผู้ดูแลระบบ:</strong> กรุณาติดต่อ<strong>ผู้ดูแลระบบ</strong> เพื่อขอรับชื่อผู้ใช้งานและรหัสผ่านใหม่ครับ
                     </div>
                 </div>
             </div>
@@ -1200,15 +1203,15 @@
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
                 <div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ แฟ้มประวัติเคสผู้ป่วย</h3>
+                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">แฟ้มประวัติเคสผู้ป่วย</h3>
                     <p id="historyUserSubtitle" class="text-xs text-[#86868B]">รวมเคสที่ชื่อเดียวกันไว้ในเล่มเดียว พร้อมเวลาอัปเดตล่าสุด สรุปข้อมูลแบบย่อได้ และแหล่งอ้างอิงครบถ้วน</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="syncHistoryCloudBtn" onclick="manualSyncCaseHistory()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
-                        🔄 ซิงค์แฟ้มประวัติ
+                        ซิงค์แฟ้มประวัติ
                     </button>
                     <button type="button" id="adminClearAllHistoryBtn" onclick="adminClearAllCasesConfirm()" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
-                        🗑️ ล้างทั้งหมด
+                        ล้างทั้งหมด
                     </button>
                     <button type="button" id="closeHistoryModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -1221,7 +1224,7 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Require Login Gate & Full-Screen Nurse AI
+        // สถานะหลักของแอปพลิเคชัน — Formal Nurse AI & Confirm-Before-Delete
         // ============================================================================
         const defaultApiKey = "";
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
@@ -1230,6 +1233,7 @@
         let driveDbFolderId = localStorage.getItem("lp_server_drive_folder_id") || null;
         let driveDbFileId = localStorage.getItem("lp_server_drive_file_id") || null;
         let googleTokenClient = null;
+        let pendingDeleteAction = null;
 
         localStorage.removeItem("lp_custom_admin_pw_hash");
 
@@ -1274,6 +1278,32 @@
         }
 
         // ============================================================================
+        // ระบบยืนยันการลบข้อมูลก่อนกดลบทุกอย่าง
+        // ============================================================================
+        window.requestDeleteConfirmation = function(title, message, onConfirmFn) {
+            const titleEl = document.getElementById("confirmDeleteTitle");
+            const msgEl = document.getElementById("confirmDeleteMessage");
+            if (titleEl) titleEl.textContent = title || "ยืนยันการลบข้อมูล";
+            if (msgEl) msgEl.textContent = message || "คุณต้องการลบรายการนี้จริงๆ ใช่หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้";
+            pendingDeleteAction = onConfirmFn;
+            openModalById("confirmDeleteModal");
+        };
+
+        document.getElementById("cancelDeleteActionBtn")?.addEventListener("click", () => {
+            pendingDeleteAction = null;
+            closeModalById("confirmDeleteModal");
+        });
+
+        document.getElementById("confirmDeleteActionBtn")?.addEventListener("click", async () => {
+            const actionToRun = pendingDeleteAction;
+            pendingDeleteAction = null;
+            closeModalById("confirmDeleteModal");
+            if (typeof actionToRun === "function") {
+                await actionToRun();
+            }
+        });
+
+        // ============================================================================
         // ระบบบังคับเข้าสู่ระบบก่อนการกระทำทุกสิ่ง
         // ============================================================================
         window.requireAuthAction = function(actionFn) {
@@ -1292,7 +1322,7 @@
         // ระบบล็อกการเลื่อนหน้าจอพื้นหลังเมื่อมีป๊อปอัพเปิดอยู่
         // ============================================================================
         function updateBodyScrollLock() {
-            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal"];
+            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal", "confirmDeleteModal"];
             const anyModalOpen = modalIds.some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains("hidden");
@@ -1338,8 +1368,16 @@
             return `วันเวลาปัจจุบันจริงของเครื่องผู้ใช้งานคือ: ${thaiFullDate} เวลา ${thaiTime} น. (ค.ศ. ${now.getFullYear()} / พ.ศ. ${now.getFullYear() + 543}) ให้ยึดวันเวลาปัจจุบันนี้เป็นหลักเสมอ ห้ามใช้ปีเก่าในอดีตเป็นวันปัจจุบันเด็ดขาด`;
         }
 
+        function stripEmojisAndStrangeWords(text) {
+            let cleaned = String(text || "");
+            cleaned = cleaned.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "");
+            cleaned = cleaned.replace(/(เมี๊ยว~?|เหมียว~?|งับ~?|จ้า~?|นะจ๊ะ)/g, "");
+            return cleaned.replace(/[ \t]{2,}/g, " ").trim();
+        }
+
         function formatChatMarkdown(rawText) {
-            let safe = escapeHtml(rawText || "");
+            const cleaned = stripEmojisAndStrangeWords(rawText || "");
+            let safe = escapeHtml(cleaned);
             safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
             return safe;
         }
@@ -1403,10 +1441,10 @@
             box.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "border-[#FF3B30]/20", "bg-[#E8F8EE]", "text-[#248A3D]", "border-[#34C759]/20");
             if (isError) {
                 box.classList.add("bg-[#FFEBEB]", "text-[#D70015]", "border-[#FF3B30]/20");
-                box.innerHTML = `⚠️ ${msg}`;
+                box.innerHTML = `${msg}`;
             } else {
                 box.classList.add("bg-[#E8F8EE]", "text-[#248A3D]", "border-[#34C759]/20");
-                box.innerHTML = `✅ ${msg}`;
+                box.innerHTML = `${msg}`;
             }
         }
 
@@ -1431,13 +1469,13 @@
 
             if (type === "error") {
                 banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]", "border-[#FF3B30]/20");
-                iconEl.textContent = "⚠️";
+                iconEl.textContent = "!";
             } else if (type === "success") {
                 banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]", "border-[#34C759]/20");
-                iconEl.textContent = "✅";
+                iconEl.textContent = "✓";
             } else {
                 banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]", "border-[#0071E3]/20");
-                iconEl.textContent = "ℹ️";
+                iconEl.textContent = "i";
             }
             textEl.innerHTML = htmlText;
         }
@@ -1613,7 +1651,7 @@
                             username: "admin",
                             role: "admin",
                             verifiedGoogleEmail: verifiedEmail,
-                            displayName: "แอดมิน",
+                            displayName: "ผู้ดูแลระบบ",
                             ward: "ศูนย์ควบคุมหลัก"
                         };
                         localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
@@ -1623,7 +1661,7 @@
                         updateUserUI();
                         await loadDriveBrowserLists();
                         closeModalById("authModal");
-                        showMessage("เข้าสู่ระบบแอดมินเรียบร้อยแล้วครับ", "success");
+                        showMessage("เข้าสู่ระบบผู้ดูแลระบบเรียบร้อยแล้วครับ", "success");
                     } catch (e) {
                         appState.currentUser = null;
                         localStorage.removeItem("lp_current_user");
@@ -1653,11 +1691,11 @@
                 sessionStorage.removeItem("lp_google_access_token");
                 localStorage.removeItem("lp_admin_drive_bridge_token");
                 updateDriveConnectionUI();
-                throw new Error("ปฏิเสธการเข้าถึง: บัญชีนี้ไม่ใช่บัญชีแอดมินที่ได้รับอนุญาต");
+                throw new Error("ปฏิเสธการเข้าถึง: บัญชีนี้ไม่ใช่บัญชีผู้ดูแลระบบที่ได้รับอนุญาต");
             }
 
             const statusEl = document.getElementById("adminDriveEmailStatus");
-            if (statusEl) statusEl.textContent = "✅ เชื่อมต่อฐานข้อมูลกลางเรียบร้อยแล้ว";
+            if (statusEl) statusEl.textContent = "เชื่อมต่อฐานข้อมูลกลางเรียบร้อยแล้ว";
             return email;
         }
 
@@ -1829,10 +1867,10 @@
 
         window.manualSyncCaseHistory = async function() {
             const btn = document.getElementById("syncHistoryCloudBtn");
-            if (btn) btn.textContent = "⏳ กำลังซิงค์...";
+            if (btn) btn.textContent = "กำลังซิงค์...";
             await syncCasesAcrossDevices();
             renderCaseHistoryModal();
-            if (btn) btn.textContent = "🔄 ซิงค์แฟ้มประวัติ";
+            if (btn) btn.textContent = "ซิงค์แฟ้มประวัติ";
             const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
             showMessage(`ซิงค์แฟ้มประวัติเคสผู้ป่วยข้ามเครื่องเรียบร้อยแล้ว (อัปเดตเมื่อ ${nowStr} น.)!`, "success");
         };
@@ -2071,16 +2109,16 @@
                             <span class="text-xs font-bold text-[#1D1D1F] truncate">${escapeHtml(u.displayName || u.username)}</span>
                             <span class="px-1.5 py-0.5 rounded-md bg-[#E8F2FF] text-[#0071E3] text-[10px] font-mono">@${escapeHtml(u.username)}</span>
                         </div>
-                        <p class="text-[10px] text-[#86868B] mt-0.5">🏥 วอร์ด: ${escapeHtml(u.ward || "ทั่วไป")} • สร้างเมื่อ: ${escapeHtml(createdStr)}</p>
+                        <p class="text-[10px] text-[#86868B] mt-0.5">วอร์ด: ${escapeHtml(u.ward || "ทั่วไป")} • สร้างเมื่อ: ${escapeHtml(createdStr)}</p>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         ${u.inviteCode ? `
-                            <button type="button" onclick="copyStoredUserInviteCode('${safeKey}')" class="px-2 py-1 rounded-lg bg-[#E8F8EE] hover:bg-[#D5F2E0] text-[#1B6B32] text-[10px] font-semibold transition" title="คัดลอกรหัสเชิญส่งให้เพื่อน">
-                                📋 คัดลอกรหัส
+                            <button type="button" onclick="copyStoredUserInviteCode('${safeKey}')" class="px-2 py-1 rounded-lg bg-[#E8F8EE] hover:bg-[#D5F2E0] text-[#1B6B32] text-[10px] font-semibold transition" title="คัดลอกรหัสเชิญ">
+                                คัดลอกรหัส
                             </button>
                         ` : ""}
                         <button type="button" onclick="adminDeleteUserAccount('${safeKey}')" class="px-2 py-1 rounded-lg bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] text-[10px] font-semibold transition" title="ลบบัญชีผู้ใช้งานนี้">
-                            🗑️ ลบ
+                            ลบ
                         </button>
                     </div>
                 </div>`;
@@ -2106,22 +2144,28 @@
             showAuthInlineAlert("อัปเดตรายชื่อบัญชีล่าสุดเรียบร้อยแล้วครับ", false);
         };
 
-        window.adminDeleteUserAccount = async function(safeKey) {
+        window.adminDeleteUserAccount = function(safeKey) {
             if (!isCurrentUserAdmin()) return;
             const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
             const targetUser = localUsers[safeKey];
             const labelName = targetUser ? `${targetUser.displayName || targetUser.username} (@${targetUser.username})` : safeKey;
 
-            const deletedUsersList = JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]");
-            if (!deletedUsersList.includes(safeKey)) deletedUsersList.push(safeKey);
-            localStorage.setItem("lp_deleted_user_keys", JSON.stringify(deletedUsersList));
+            requestDeleteConfirmation(
+                "ยืนยันการลบบัญชีผู้ใช้งาน",
+                `คุณต้องการลบบัญชี "${labelName}" ออกจากระบบจริงๆ ใช่หรือไม่? บัญชีนี้จะไม่สามารถเข้าสู่ระบบได้อีก`,
+                async () => {
+                    const deletedUsersList = JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]");
+                    if (!deletedUsersList.includes(safeKey)) deletedUsersList.push(safeKey);
+                    localStorage.setItem("lp_deleted_user_keys", JSON.stringify(deletedUsersList));
 
-            delete localUsers[safeKey];
-            localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
-            renderAdminManagedUsersList();
+                    delete localUsers[safeKey];
+                    localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+                    renderAdminManagedUsersList();
 
-            await syncCasesAcrossDevices();
-            showAuthInlineAlert(`ลบบัญชี "${escapeHtml(labelName)}" ออกจากระบบเรียบร้อยแล้วครับ`, false);
+                    await syncCasesAcrossDevices();
+                    showAuthInlineAlert(`ลบบัญชี "${escapeHtml(labelName)}" ออกจากระบบเรียบร้อยแล้วครับ`, false);
+                }
+            );
         };
 
         function updateDriveConnectionUI() {
@@ -2134,7 +2178,7 @@
             const connected = Boolean(appState.googleAccessToken);
             const tag = document.getElementById("driveConnTag");
             if (tag) {
-                tag.textContent = connected ? "● เชื่อมต่อแล้ว" : "⚠️ กดรีเฟรชสิทธิ์";
+                tag.textContent = connected ? "● เชื่อมต่อแล้ว" : "กรุณารีเฟรชสิทธิ์";
                 tag.className = connected
                     ? "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]"
                     : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]";
@@ -2280,32 +2324,32 @@
                 mainApp?.classList.remove("hidden");
                 chatFloatingTrigger?.classList.remove("hidden");
 
-                label.textContent = isAdmin ? `👑 แอดมิน` : `👩‍⚕️ ${u.displayName || u.username}`;
+                label.textContent = isAdmin ? `ผู้ดูแลระบบ` : `${u.displayName || u.username}`;
                 if (drawerUserLabel) drawerUserLabel.textContent = `${u.displayName || u.username} (${u.ward ? `วอร์ด${u.ward}` : "ออนไลน์"})`;
                 profileView.classList.remove("hidden");
                 authForm.classList.add("hidden");
                 if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
                 if (adminClearBtn) adminClearBtn.classList.toggle("hidden", !isAdmin);
                 if (isAdmin) renderAdminManagedUsersList();
-                document.getElementById("authModalTitle").textContent = isAdmin ? "👑 แอดมิน" : "โปรไฟล์ผู้ใช้งาน";
+                document.getElementById("authModalTitle").textContent = isAdmin ? "ผู้ดูแลระบบ" : "โปรไฟล์ผู้ใช้งาน";
                 document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username}`;
-                document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
+                document.getElementById("profileDisplayWard").textContent = `วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
                 document.getElementById("updateWardInput").value = u.ward || "";
                 document.getElementById("historyUserSubtitle").textContent = isAdmin
-                    ? `👑 โหมดแอดมิน: แสดงแฟ้มประวัติทั้งหมด ${visibleCases.length} เคส แก้ไขหรือลบได้ทุกช่อง`
+                    ? `โหมดผู้ดูแลระบบ: แสดงแฟ้มประวัติทั้งหมด ${visibleCases.length} เคส แก้ไขหรือลบได้ทุกช่อง`
                     : `แฟ้มประวัติเคสผู้ป่วยในทีม (${visibleCases.length} เคส) • ซิงค์ข้ามเครื่องอัตโนมัติ`;
             } else {
                 gateScreen?.classList.remove("hidden");
                 mainApp?.classList.add("hidden");
                 chatFloatingTrigger?.classList.add("hidden");
 
-                label.textContent = "🔑 เข้าสู่ระบบ";
+                label.textContent = "เข้าสู่ระบบ";
                 if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ";
                 profileView.classList.add("hidden");
                 if (adminPanel) adminPanel.classList.add("hidden");
                 if (adminClearBtn) adminClearBtn.classList.add("hidden");
                 authForm.classList.remove("hidden");
-                document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบผู้ใช้งาน";
+                document.getElementById("authModalTitle").textContent = "เข้าสู่ระบบผู้ใช้งาน";
             }
 
             if (refSelect) {
@@ -2317,7 +2361,7 @@
 
             if (chatCaseSelect) {
                 const prevChatCase = chatCaseSelect.value || appState.chatSelectedCaseId || appState.currentCaseId || "";
-                chatCaseSelect.innerHTML = `<option value="">-- เลือกคนไข้จากแฟ้มประวัติเพื่อดึงข้อมูลมาถามต่อ --</option>` +
+                chatCaseSelect.innerHTML = `<option value="">-- เลือกผู้ป่วยจากแฟ้มประวัติเพื่อดึงข้อมูลประกอบการถาม --</option>` +
                     visibleCases.map(c => `<option value="${c.id}">${c.patientName} (${c.planType} • อัปเดต ${c.dateStr})</option>`).join("");
                 if (prevChatCase && visibleCases.some(c => c.id === prevChatCase)) {
                     chatCaseSelect.value = prevChatCase;
@@ -2362,14 +2406,14 @@
             const username = document.getElementById("authUsernameInput").value.trim();
             const password = document.getElementById("authPasswordInput").value.trim();
             if (!username || !password) {
-                showAuthInlineAlert("กรุณากรอกชื่อผู้ใช้งาน (Username) และรหัสเชิญที่ได้รับจากแอดมินครับ");
+                showAuthInlineAlert("กรุณากรอกชื่อผู้ใช้งาน (Username) และรหัสเชิญที่ได้รับจากผู้ดูแลระบบครับ");
                 return;
             }
 
             const btn = document.getElementById("submitAuthBtn");
             const origText = btn.textContent;
             btn.disabled = true;
-            btn.textContent = "⏳ กำลังตรวจสอบบัญชี...";
+            btn.textContent = "กำลังตรวจสอบบัญชี...";
 
             try {
                 const safeUserKey = normalizeUserKey(username);
@@ -2380,7 +2424,7 @@
 
                 const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
                 if (deletedUsersSet.has(safeUserKey)) {
-                    throw new Error("บัญชีผู้ใช้งานนี้ถูกแอดมินลบออกจากระบบแล้ว กรุณาติดต่อแอดมินครับ");
+                    throw new Error("บัญชีผู้ใช้งานนี้ถูกลบออกจากระบบแล้ว กรุณาติดต่อผู้ดูแลระบบครับ");
                 }
 
                 const decodedToken = decodePortableAccessCode(password);
@@ -2413,7 +2457,7 @@
                     await syncCasesAcrossDevices();
                     const latestDeletedUsers = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
                     if (latestDeletedUsers.has(safeUserKey)) {
-                        throw new Error("บัญชีผู้ใช้งานนี้ถูกแอดมินลบออกจากระบบแล้ว ไม่สามารถเข้าสู่ระบบได้ครับ");
+                        throw new Error("บัญชีผู้ใช้งานนี้ถูกลบออกจากระบบแล้ว ไม่สามารถเข้าสู่ระบบได้ครับ");
                     }
 
                     const userRec = {
@@ -2435,17 +2479,17 @@
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                     updateUserUI();
                     closeModalById("authModal");
-                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName}`, "success");
+                    showMessage(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับคุณ ${appState.currentUser.displayName}`, "success");
                     return;
                 }
 
                 const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
                 if (!existingUser) {
-                    throw new Error("ไม่พบบัญชีนี้ หรือบัญชีอาจถูกลบแล้ว กรุณากรอกชื่อผู้ใช้และวางรหัสเชิญ (MP-...) ที่แอดมินเจนให้ครับ");
+                    throw new Error("ไม่พบบัญชีนี้ หรือบัญชีอาจถูกลบแล้ว กรุณากรอกชื่อผู้ใช้และวางรหัสเชิญ (MP-...) ที่ผู้ดูแลระบบสร้างให้ครับ");
                 }
                 if (existingUser.pwHash !== pwHash) {
-                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสเชิญที่แอดมินส่งให้ครับ");
+                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสเชิญที่ได้รับครับ");
                 }
                 appState.currentUser = {
                     username: existingUser.username,
@@ -2457,7 +2501,7 @@
                 await syncCasesAcrossDevices();
                 updateUserUI();
                 closeModalById("authModal");
-                showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName}`, "success");
+                showMessage(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับคุณ ${appState.currentUser.displayName}`, "success");
             } catch (err) {
                 showAuthInlineAlert(err.message, true);
             } finally {
@@ -2474,7 +2518,7 @@
             const newWard = document.getElementById("adminNewWard").value.trim() || "ทั่วไป";
 
             if (!newUsername || !newPassword) {
-                showAuthInlineAlert("กรุณากรอก Username และ รหัสผ่านใหม่ ให้ครบก่อนกดเจนบัญชีครับ");
+                showAuthInlineAlert("กรุณากรอก Username และ รหัสผ่านใหม่ ให้ครบก่อนกดสร้างบัญชีครับ");
                 return;
             }
             if (normalizeUserKey(newUsername) === "admin") {
@@ -2484,7 +2528,7 @@
 
             const btn = document.getElementById("adminCreateAccountBtn");
             btn.disabled = true;
-            btn.textContent = "⏳ กำลังเจนบัญชี...";
+            btn.textContent = "กำลังสร้างบัญชี...";
             try {
                 if (appState.googleAccessToken) {
                     await ensureDriveDatabaseFolderAndFile();
@@ -2531,12 +2575,12 @@
                 document.getElementById("adminNewPassword").value = "";
                 document.getElementById("adminNewDisplayName").value = "";
                 document.getElementById("adminNewWard").value = "";
-                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ!`, false);
+                showAuthInlineAlert(`สร้างบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ!`, false);
             } catch (e) {
-                showAuthInlineAlert(`เจนบัญชีไม่สำเร็จ: ${e.message}`);
+                showAuthInlineAlert(`สร้างบัญชีไม่สำเร็จ: ${e.message}`);
             } finally {
                 btn.disabled = false;
-                btn.textContent = "➕ เจนบัญชี & รหัสเข้าใช้งานข้ามเครื่อง";
+                btn.textContent = "สร้างบัญชี & รหัสเข้าใช้งานข้ามเครื่อง";
             }
         });
 
@@ -2549,7 +2593,7 @@
                 ta.select();
                 document.execCommand("copy");
             }
-            showAuthInlineAlert("คัดลอกชื่อผู้ใช้และรหัสเข้าใช้งานเรียบร้อยแล้ว ส่งให้เพื่อนทางแชทได้เลยครับ!", false);
+            showAuthInlineAlert("คัดลอกชื่อผู้ใช้และรหัสเข้าใช้งานเรียบร้อยแล้วครับ", false);
         };
 
         document.getElementById("saveUpdatedWardBtn").addEventListener("click", async () => {
@@ -2661,13 +2705,13 @@
                     tycoonState.cured += 1;
                     tycoonState.beds[idx] = spawnRandomPatient();
                     const speech = document.getElementById("tycoonMascotSpeech");
-                    if (speech) speech.textContent = `เยี่ยมเลย! รับค่ารักษา +฿${reward} เมี๊ยว~`;
+                    if (speech) speech.textContent = `รักษาสำเร็จ รับค่ารักษา +฿${reward}`;
                 } else if (bed.patience <= 0) {
                     tycoonState.money = Math.max(0, tycoonState.money - 80);
                     tycoonState.missed = (tycoonState.missed || 0) + 1;
                     tycoonState.beds[idx] = spawnRandomPatient();
                     const speech = document.getElementById("tycoonMascotSpeech");
-                    if (speech) speech.textContent = `คนไข้รอนานเกินไป โดนหัก -฿80 รีบหน่อยนะคะ!`;
+                    if (speech) speech.textContent = `ผู้ป่วยรอนานเกินกำหนด โดนหัก -฿80`;
                 }
             });
 
@@ -2690,7 +2734,7 @@
                 tycoonState.cured += 1;
                 tycoonState.beds[idx] = spawnRandomPatient();
                 const speech = document.getElementById("tycoonMascotSpeech");
-                if (speech) speech.textContent = `รักษาหายแล้ว! ได้รับ +฿${reward} ค่า~ 🎉`;
+                if (speech) speech.textContent = `รักษาหายแล้ว ได้รับ +฿${reward}`;
             }
             saveTycoonState();
             renderTycoonUI();
@@ -2728,9 +2772,9 @@
             document.getElementById("tycoonCuredText").textContent = `${tycoonState.cured} เคส`;
             document.getElementById("tycoonMissedText").textContent = `${tycoonState.missed || 0} เคส`;
             const lv = Math.floor(tycoonState.cured / 5) + 1;
-            const rankName = lv >= 8 ? "รพ.ศูนย์เหมียว" : lv >= 4 ? "วอร์ดดีเด่น" : "คลินิกเหมียว";
+            const rankName = lv >= 8 ? "รพ.ศูนย์" : lv >= 4 ? "วอร์ดดีเด่น" : "คลินิก";
             document.getElementById("tycoonRepText").textContent = `Lv.${lv} ${rankName}`;
-            document.getElementById("tycoonAutoRateText").textContent = `ผู้ช่วยเหมียว ${tycoonState.catNurses} ตัว • พลังดูแล +${35 + (tycoonState.medLevel - 1) * 22}/คลิก`;
+            document.getElementById("tycoonAutoRateText").textContent = `ผู้ช่วยพยาบาล ${tycoonState.catNurses} คน • พลังดูแล +${35 + (tycoonState.medLevel - 1) * 22}/คลิก`;
 
             const bedCost = 400 + (tycoonState.bedsCount - 2) * 350;
             document.getElementById("upgBedDesc").textContent = `ปัจจุบันมี ${tycoonState.bedsCount} / 6 เตียง`;
@@ -2741,7 +2785,7 @@
             document.getElementById("upgMedCost").textContent = `฿${medCost}`;
 
             const catCost = 700 + tycoonState.catNurses * 550;
-            document.getElementById("upgCatDesc").textContent = `${tycoonState.catNurses} ตัว • ช่วยดูแลคนไข้อัตโนมัติ`;
+            document.getElementById("upgCatDesc").textContent = `${tycoonState.catNurses} คน • ช่วยดูแลคนไข้อัตโนมัติ`;
             document.getElementById("upgCatCost").textContent = `฿${catCost}`;
 
             const vipCost = 900 * tycoonState.vipLevel;
@@ -2767,7 +2811,7 @@
                     <div class="space-y-1">
                         <div class="flex justify-between text-[10px]">
                             <span class="text-[#0071E3] font-semibold">ความคืบหน้ารักษา ${healPct}%</span>
-                            <span class="${patPct < 35 ? 'text-[#FF3B30] font-bold' : 'text-[#FF9500]'}">⏳ เวลาอดทน ${patPct}%</span>
+                            <span class="${patPct < 35 ? 'text-[#FF3B30] font-bold' : 'text-[#FF9500]'}">เวลาอดทน ${patPct}%</span>
                         </div>
                         <div class="w-full h-1.5 bg-[#E5E5EA] rounded-full overflow-hidden">
                             <div class="h-full bg-[#34C759] transition-all" style="width:${healPct}%"></div>
@@ -2777,7 +2821,7 @@
                         </div>
                     </div>
                     <button type="button" onclick="treatTycoonBed(${idx})" class="w-full py-1.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold transition active:scale-95">
-                        💉 ตรวจวัด V/S & ให้การพยาบาล
+                        ตรวจวัด V/S & ให้การพยาบาล
                     </button>
                 </div>`;
             }).join("");
@@ -2855,17 +2899,24 @@
         document.getElementById("removeDocxBtn").addEventListener("click", e => {
             e.stopPropagation();
             if (!requireAuthAction()) return;
-            appState.templateFile = null;
-            appState.isDocxTemplate = false;
-            appState.templateMediaPart = null;
-            appState.templateTextPart = null;
-            appState.docxZip = null;
-            appState.documentXmlDoc = null;
-            appState.slots = [];
-            document.getElementById("docxEmptyState").classList.remove("hidden");
-            document.getElementById("docxLoadedState").classList.add("hidden");
-            document.getElementById("docxBadge").classList.add("hidden");
-            document.getElementById("templateSlotsInspector").classList.add("hidden");
+            const fName = appState.templateFile?.name || "ไฟล์แบบฟอร์มต้นฉบับ";
+            requestDeleteConfirmation(
+                "ยืนยันการลบไฟล์แบบฟอร์ม",
+                `คุณต้องการนำไฟล์แบบฟอร์ม "${fName}" ออกจากระบบจริงๆ ใช่หรือไม่?`,
+                () => {
+                    appState.templateFile = null;
+                    appState.isDocxTemplate = false;
+                    appState.templateMediaPart = null;
+                    appState.templateTextPart = null;
+                    appState.docxZip = null;
+                    appState.documentXmlDoc = null;
+                    appState.slots = [];
+                    document.getElementById("docxEmptyState").classList.remove("hidden");
+                    document.getElementById("docxLoadedState").classList.add("hidden");
+                    document.getElementById("docxBadge").classList.add("hidden");
+                    document.getElementById("templateSlotsInspector").classList.add("hidden");
+                }
+            );
         });
 
         function renderTemplateSlotsInspector() {
@@ -2880,7 +2931,7 @@
             }
 
             inspector.classList.remove("hidden");
-            summaryLabel.textContent = `🔎 ตรวจพบช่องกรอกทั้งหมด ${appState.slots.length} จุดในแบบฟอร์ม (แสดงตำแหน่งเติมคำตอบ)`;
+            summaryLabel.textContent = `ตรวจพบช่องกรอกทั้งหมด ${appState.slots.length} จุดในแบบฟอร์ม (แสดงตำแหน่งเติมคำตอบ)`;
             listEl.innerHTML = appState.slots.map((s, i) => `
                 <div class="p-2 rounded-xl bg-white border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <div class="min-w-0">
@@ -3092,8 +3143,15 @@
 
         window.removeCaseFile = function(id) {
             if (!requireAuthAction()) return;
-            appState.caseFiles = appState.caseFiles.filter(f => f.id !== id);
-            renderCaseFilesGrid();
+            const target = appState.caseFiles.find(f => f.id === id);
+            requestDeleteConfirmation(
+                "ยืนยันการลบไฟล์ข้อมูลเคส",
+                `คุณต้องการลบไฟล์ "${target?.name || "รายการนี้"}" ออกจากรายการจริงๆ ใช่หรือไม่?`,
+                () => {
+                    appState.caseFiles = appState.caseFiles.filter(f => f.id !== id);
+                    renderCaseFilesGrid();
+                }
+            );
         };
 
         function renderCaseFilesGrid() {
@@ -3119,7 +3177,7 @@
                     </div>
                     <div class="pt-1.5 px-0.5">
                         <p class="text-[11px] font-medium text-[#1D1D1F] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
-                        <span class="text-[9px] text-[#86868B]">${item.source === "drive" ? "☁️ Google Drive" : "📎 ในเครื่อง"}</span>
+                        <span class="text-[9px] text-[#86868B]">${item.source === "drive" ? "Google Drive" : "ในเครื่อง"}</span>
                     </div>
                 </div>
             `).join("");
@@ -3136,9 +3194,9 @@
             const btn = document.getElementById("fetchDriveBtn");
             const origText = btn.textContent;
             btn.disabled = true;
-            btn.textContent = "⏳ กำลังดึงไฟล์...";
+            btn.textContent = "กำลังดึงไฟล์...";
             document.getElementById("progressSection").classList.remove("hidden");
-            appendLog("🔗 กำลังเชื่อมต่อและตรวจสอบลิงก์ Google Drive...");
+            appendLog("กำลังเชื่อมต่อและตรวจสอบลิงก์ Google Drive...");
 
             try {
                 const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
@@ -3155,7 +3213,7 @@
                 }
                 renderCaseFilesGrid();
             } catch (err) {
-                appendLog(`❌ Error: ${err.message}`);
+                appendLog(`Error: ${err.message}`);
                 showMessage(`ดึงไฟล์จากลิงก์ไม่สำเร็จ: ${err.message}<br><span class="text-xs">คำแนะนำ: ตรวจสอบว่าเปิดแชร์ไฟล์/โฟลเดอร์เป็น <strong>"ทุกคนที่มีลิงก์ (Anyone with the link)"</strong> แล้ว</span>`, "error");
             } finally {
                 btn.disabled = false;
@@ -3225,7 +3283,7 @@
                 throw new Error("ไม่พบไฟล์ในโฟลเดอร์นี้ กรุณาตรวจสอบสิทธิ์การแชร์ 'ทุกคนที่มีลิงก์'");
             }
 
-            appendLog(`📂 พบไฟล์ทั้งหมด ${items.length} รายการในโฟลเดอร์ กำลังดาวน์โหลดทีละไฟล์...`);
+            appendLog(`พบไฟล์ทั้งหมด ${items.length} รายการในโฟลเดอร์ กำลังดาวน์โหลดทีละไฟล์...`);
             let loadedCount = 0;
 
             for (const item of items) {
@@ -3244,10 +3302,10 @@
                             source: "drive"
                         });
                         loadedCount++;
-                        appendLog(`✅ ดึงสำเร็จ (${loadedCount}/${items.length}): ${item.name}`);
+                        appendLog(`ดึงสำเร็จ (${loadedCount}/${items.length}): ${item.name}`);
                     }
                 } catch (e) {
-                    appendLog(`⚠️ ข้ามไฟล์ ${item.name}: ${e.message}`);
+                    appendLog(`ข้ามไฟล์ ${item.name}: ${e.message}`);
                 }
             }
 
@@ -3302,7 +3360,7 @@
                 previewUrl: finalMime.startsWith("image/") ? URL.createObjectURL(fileObj) : null,
                 source: "drive"
             });
-            appendLog(`✅ ดึงไฟล์เดี่ยวสำเร็จ: ${fileName}`);
+            appendLog(`ดึงไฟล์เดี่ยวสำเร็จ: ${fileName}`);
             showMessage(`ดึงไฟล์ "${fileName}" จาก Google Drive สำเร็จ!`, "success");
         }
 
@@ -3361,7 +3419,7 @@
             document.getElementById("driveSavedBanner")?.classList.add("hidden");
             document.getElementById("logContainer").innerHTML = "";
             setProgress(10, "กำลังเตรียมไฟล์และปรับขนาดให้ประหยัด Token...");
-            appendLog("🚀 เริ่มต้นประมวลผลแบบประหยัด Token & สลับโมเดลอัตโนมัติ");
+            appendLog("เริ่มต้นประมวลผลข้อมูลผู้ป่วย...");
 
             try {
                 const enhanceEnabled = document.getElementById("enhanceToggle").checked;
@@ -3379,7 +3437,7 @@
                 for (let i = 0; i < appState.caseFiles.length; i++) {
                     const item = appState.caseFiles[i];
                     const lowerName = item.name.toLowerCase();
-                    appendLog(`📄 เตรียมไฟล์ (${i + 1}/${appState.caseFiles.length}): ${item.name}`);
+                    appendLog(`เตรียมไฟล์ (${i + 1}/${appState.caseFiles.length}): ${item.name}`);
 
                     if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
                         const txt = await item.fileObj.text();
@@ -3412,7 +3470,7 @@
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
 ${getRealTimeThaiContext()}
-จงตรวจดูแบบฟอร์มทุกช่องอย่างละเอียด และวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น:
+จงตรวจดูแบบฟอร์มทุกช่องอย่างละเอียด และวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น (ห้ามใส่อิโมจิหรือคำพูดเล่นในข้อความใดๆ ทั้งสิ้น):
 ${slotsInstruction}
 ${refPromptText}
 
@@ -3429,35 +3487,37 @@ ${refPromptText}
 
                 contentParts.push({ text: prompt });
 
-                setProgress(50, "🤖 กำลังให้ Gemini AI วิเคราะห์ข้อมูลและสร้างคำแนะนำการดูแลรักษา...");
+                setProgress(50, "กำลังวิเคราะห์ข้อมูลและสร้างคำแนะนำการดูแลรักษา...");
 
                 const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel, contentParts);
 
-                setProgress(80, "✍️ กำลังเขียนคำตอบลงในไฟล์ Word (.docx)...");
-                appendLog("✍️ กำลังจัดเรียงคำตอบลงแบบฟอร์มต้นฉบับและสร้างไฟล์สรุป...");
+                setProgress(80, "กำลังเขียนคำตอบลงในไฟล์ Word (.docx)...");
+                appendLog("กำลังจัดเรียงคำตอบลงแบบฟอร์มต้นฉบับและสร้างไฟล์สรุป...");
 
                 appState.filledResults = (aiJson.fields || []).map((f, i) => {
                     const matchedSlot = appState.slots.find(s => s.id === f.id) || appState.slots[i];
                     return {
                         id: f.id || `slot_${i + 1}`,
-                        label: f.label || (matchedSlot?.context || `หัวข้อที่ ${i + 1}`),
-                        targetLocation: f.targetLocation || (matchedSlot?.targetLocation || `จุดที่ ${i + 1} ในแบบฟอร์ม`),
-                        answer: f.answer || "-",
+                        label: stripEmojisAndStrangeWords(f.label || (matchedSlot?.context || `หัวข้อที่ ${i + 1}`)),
+                        targetLocation: stripEmojisAndStrangeWords(f.targetLocation || (matchedSlot?.targetLocation || `จุดที่ ${i + 1} ในแบบฟอร์ม`)),
+                        answer: stripEmojisAndStrangeWords(f.answer || "-"),
                         uncertain: Boolean(f.uncertain),
-                        citation: f.citation || "เอกสารข้อมูลเคสที่แนบ"
+                        citation: stripEmojisAndStrangeWords(f.citation || "เอกสารข้อมูลเคสที่แนบ")
                     };
                 });
 
-                appState.extractedCaseMeta = aiJson.caseSummary || {
-                    patientName: "ไม่ระบุชื่อผู้ป่วย",
-                    symptoms: "-",
-                    treatment: "-",
-                    dailyAction: "-"
+                const rawMeta = aiJson.caseSummary || {};
+                appState.extractedCaseMeta = {
+                    patientName: stripEmojisAndStrangeWords(rawMeta.patientName || "ไม่ระบุชื่อผู้ป่วย"),
+                    symptoms: stripEmojisAndStrangeWords(rawMeta.symptoms || "-"),
+                    treatment: stripEmojisAndStrangeWords(rawMeta.treatment || "-"),
+                    dailyAction: stripEmojisAndStrangeWords(rawMeta.dailyAction || "-")
                 };
 
-                appState.careRecommendation = aiJson.careRecommendation || {
-                    nursingCare: "ประเมินสัญญาณชีพอย่างต่อเนื่อง ดูแลความสุขสบายและเฝ้าระวังภาวะแทรกซ้อน",
-                    medicationGuide: "รับประทานยาตามแผนการรักษาของแพทย์อย่างเคร่งครัด"
+                const rawRec = aiJson.careRecommendation || {};
+                appState.careRecommendation = {
+                    nursingCare: stripEmojisAndStrangeWords(rawRec.nursingCare || "ประเมินสัญญาณชีพอย่างต่อเนื่อง ดูแลความสุขสบายและเฝ้าระวังภาวะแทรกซ้อน"),
+                    medicationGuide: stripEmojisAndStrangeWords(rawRec.medicationGuide || "รับประทานยาตามแผนการรักษาของแพทย์อย่างเคร่งครัด")
                 };
                 appState.acceptedCareRecommendation = null;
 
@@ -3465,8 +3525,8 @@ ${refPromptText}
                 await saveCurrentCaseToHistory();
 
                 if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck")?.checked) {
-                    setProgress(92, "☁️ กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Google Drive...");
-                    appendLog("☁️ กำลังอัปโหลดไฟล์ผลลัพธ์ลงโฟลเดอร์ฐานข้อมูล Google Drive...");
+                    setProgress(92, "กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Google Drive...");
+                    appendLog("กำลังอัปโหลดไฟล์ผลลัพธ์ลงโฟลเดอร์ฐานข้อมูล Google Drive...");
                     const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
                     const patientSafe = (appState.extractedCaseMeta?.patientName || "Patient").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
                     const targetFolder = appState.selectedDriveFolderId || driveDbFolderId;
@@ -3484,11 +3544,11 @@ ${refPromptText}
                     }
                 }
 
-                setProgress(100, "✅ ประมวลผลเสร็จสมบูรณ์ 100%!");
-                appendLog("🎉 สำเร็จ! ข้อมูลทั้งหมดถูกบันทึกเข้าแฟ้มประวัติเรียบร้อยแล้ว");
+                setProgress(100, "ประมวลผลเสร็จสมบูรณ์ 100%");
+                appendLog("สำเร็จ! ข้อมูลทั้งหมดถูกบันทึกเข้าแฟ้มประวัติเรียบร้อยแล้ว");
                 renderResultsSection();
             } catch (err) {
-                appendLog(`❌ Error: ${err.message}`);
+                appendLog(`Error: ${err.message}`);
                 showMessage(`เกิดข้อผิดพลาดระหว่างประมวลผล: ${err.message}`, "error");
             } finally {
                 appState.isProcessing = false;
@@ -3518,7 +3578,7 @@ ${refPromptText}
                 for (let idx = 0; idx < keysList.length; idx++) {
                     const apiKey = keysList[idx];
                     try {
-                        appendLog(`🤖 กำลังส่งข้อมูลไปยังโมเดล ${modelName} (คีย์ที่ ${idx + 1})...`);
+                        appendLog(`กำลังส่งข้อมูลไปยังโมเดล ${modelName} (คีย์ที่ ${idx + 1})...`);
                         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
                         const payload = {
                             contents: [{ role: "user", parts }],
@@ -3577,7 +3637,7 @@ ${refPromptText}
                             const errMsg = data.error?.message || `HTTP ${res.status}`;
                             lastError = new Error(errMsg);
                             if (res.status === 429 || res.status === 403 || res.status === 404 || res.status === 503) {
-                                appendLog(`⚠️ โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ติดโควต้าหรือชั่วคราว กำลังสลับช่องทางสำรองอัตโนมัติ...`);
+                                appendLog(`โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ติดโควต้าหรือชั่วคราว กำลังสลับช่องทางสำรองอัตโนมัติ...`);
                                 continue;
                             }
                             throw lastError;
@@ -3590,7 +3650,7 @@ ${refPromptText}
                     }
                 }
             }
-            throw new Error(`${lastError?.message || "โควต้า API เต็มชั่วคราว"} — แนะนำให้รอประมาณ 45 วินาทีแล้วกดเริ่มใหม่อีกครั้ง หรือเพิ่มคีย์สำรองในตั้งค่า ⚙️ ครับ`);
+            throw new Error(`${lastError?.message || "โควต้า API เต็มชั่วคราว"} — แนะนำให้รอประมาณ 45 วินาทีแล้วกดเริ่มใหม่อีกครั้ง หรือเพิ่มคีย์สำรองในตั้งค่าครับ`);
         }
 
         async function rebuildDocxOutputs() {
@@ -3777,7 +3837,7 @@ ${refPromptText}
                     <td class="py-3 px-4 align-top space-y-1">
                         <div class="font-medium text-[#1D1D1F]">${escapeHtml(item.label)}</div>
                         <div class="inline-block px-2 py-0.5 rounded-md bg-[#F5F9FF] border border-[#0071E3]/15 text-[10px] text-[#0071E3] font-medium">
-                            📍 เติมลง: ${escapeHtml(item.targetLocation || "ช่องที่ระบุในแบบฟอร์ม")}
+                            เติมลง: ${escapeHtml(item.targetLocation || "ช่องที่ระบุในแบบฟอร์ม")}
                         </div>
                     </td>
                     <td class="py-3 px-4 align-top space-y-1.5">
@@ -3786,7 +3846,7 @@ ${refPromptText}
                         </div>
                         <details class="citation-box text-[11px] text-[#86868B]">
                             <summary class="cursor-pointer inline-flex items-center gap-1 text-[#0071E3] hover:underline select-none">
-                                <span>📎 แหล่งอ้างอิง</span>
+                                <span>แหล่งอ้างอิง</span>
                             </summary>
                             <p class="mt-1 p-2 rounded-lg bg-[#F5F5F7] text-[#1D1D1F]">${escapeHtml(item.citation)}</p>
                         </details>
@@ -3807,7 +3867,7 @@ ${refPromptText}
             if (!target) return;
             target.answer = newText.trim() || "-";
             const hint = document.getElementById("inlineSaveStatusHint");
-            if (hint) hint.textContent = "⏳ กำลังบันทึกการแก้ไขเข้าแฟ้มประวัติ...";
+            if (hint) hint.textContent = "กำลังบันทึกการแก้ไขเข้าแฟ้มประวัติ...";
             clearTimeout(inlineSyncTimer);
             inlineSyncTimer = setTimeout(() => {
                 handleInlineAnswerEdit(id, newText);
@@ -4023,7 +4083,7 @@ ${refPromptText}
             updateUserUI();
             renderCaseHistoryModal();
             await syncCasesAcrossDevices();
-            showMessage(`👑 บันทึกการแก้ไขข้อมูลผู้ป่วย "${escapeHtml(target.patientName)}" ลงแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
+            showMessage(`บันทึกการแก้ไขข้อมูลผู้ป่วย "${escapeHtml(target.patientName)}" ลงแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
         };
 
         window.restoreCaseFromHistory = async function(caseId) {
@@ -4055,32 +4115,45 @@ ${refPromptText}
             showMessage(`เปิดข้อมูลทั้งหมดของเคส <strong>"${escapeHtml(target.patientName)}"</strong> เรียบร้อยแล้ว สามารถแก้ไขหรือดาวน์โหลดไฟล์ Word ได้ทันทีครับ`, "success");
         };
 
-        window.deleteCaseFromHistory = async function(caseId) {
-            const deletedList = JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]");
-            if (!deletedList.includes(caseId)) deletedList.push(caseId);
-            localStorage.setItem("lp_deleted_case_ids", JSON.stringify(deletedList));
+        window.deleteCaseFromHistory = function(caseId) {
+            const target = appState.caseLogs.find(c => c.id === caseId);
+            requestDeleteConfirmation(
+                "ยืนยันการลบแฟ้มประวัติผู้ป่วย",
+                `คุณต้องการลบแฟ้มประวัติของ "${target?.patientName || "ผู้ป่วยรายนี้"}" ออกจากระบบจริงๆ ใช่หรือไม่?`,
+                async () => {
+                    const deletedList = JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]");
+                    if (!deletedList.includes(caseId)) deletedList.push(caseId);
+                    localStorage.setItem("lp_deleted_case_ids", JSON.stringify(deletedList));
 
-            appState.caseLogs = appState.caseLogs.filter(c => c.id !== caseId);
-            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-            updateUserUI();
-            renderCaseHistoryModal();
-            await syncCasesAcrossDevices();
+                    appState.caseLogs = appState.caseLogs.filter(c => c.id !== caseId);
+                    localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                    updateUserUI();
+                    renderCaseHistoryModal();
+                    await syncCasesAcrossDevices();
+                }
+            );
         };
 
-        window.adminClearAllCasesConfirm = async function() {
+        window.adminClearAllCasesConfirm = function() {
             if (!isCurrentUserAdmin()) return;
-            const deletedList = JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]");
-            appState.caseLogs.forEach(c => {
-                if (c.id && !deletedList.includes(c.id)) deletedList.push(c.id);
-            });
-            localStorage.setItem("lp_deleted_case_ids", JSON.stringify(deletedList));
-            appState.caseLogs = [];
-            localStorage.setItem("lp_case_logs", "[]");
+            requestDeleteConfirmation(
+                "ยืนยันการล้างแฟ้มประวัติทั้งหมด",
+                `คุณต้องการลบแฟ้มประวัติผู้ป่วยทั้งหมด (${appState.caseLogs.length} เคส) ออกจากระบบจริงๆ ใช่หรือไม่?`,
+                async () => {
+                    const deletedList = JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]");
+                    appState.caseLogs.forEach(c => {
+                        if (c.id && !deletedList.includes(c.id)) deletedList.push(c.id);
+                    });
+                    localStorage.setItem("lp_deleted_case_ids", JSON.stringify(deletedList));
+                    appState.caseLogs = [];
+                    localStorage.setItem("lp_case_logs", "[]");
 
-            updateUserUI();
-            renderCaseHistoryModal();
-            await syncCasesAcrossDevices();
-            showMessage("👑 ล้างแฟ้มประวัติเคสทั้งหมดออกจากระบบเรียบร้อยแล้วครับ", "success");
+                    updateUserUI();
+                    renderCaseHistoryModal();
+                    await syncCasesAcrossDevices();
+                    showMessage("ล้างแฟ้มประวัติเคสทั้งหมดออกจากระบบเรียบร้อยแล้วครับ", "success");
+                }
+            );
         };
 
         function renderCaseHistoryModal() {
@@ -4104,7 +4177,7 @@ ${refPromptText}
                     return `
                     <div class="p-4 rounded-2xl bg-[#FFF9F0] border-2 border-[#FF9500]/40 shadow-sm space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-[#B25E00]">👑 โหมดแอดมิน: แก้ไขข้อมูลผู้ป่วยในแฟ้มประวัติ</span>
+                            <span class="text-xs font-bold text-[#B25E00]">โหมดผู้ดูแลระบบ: แก้ไขข้อมูลผู้ป่วยในแฟ้มประวัติ</span>
                             <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="text-xs text-[#86868B] hover:text-[#1D1D1F]">ยกเลิก</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -4126,7 +4199,7 @@ ${refPromptText}
                             </div>
                         </div>
                         <div class="p-2.5 rounded-xl bg-[#E8F8EE]/60 border border-[#34C759]/30 space-y-2 text-xs">
-                            <p class="font-bold text-[#1B6B32]">💡 คำแนะนำการรักษาที่เลือกไว้:</p>
+                            <p class="font-bold text-[#1B6B32]">คำแนะนำการรักษาที่เลือกไว้:</p>
                             <div>
                                 <label class="block text-[10px] text-[#86868B] mb-0.5">แนวทางการดูแลรักษา & การพยาบาล</label>
                                 <textarea id="editCaseRecNursing_${c.id}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-black/10 text-xs">${escapeHtml(selectedRec?.nursingCare || "")}</textarea>
@@ -4147,7 +4220,7 @@ ${refPromptText}
                         </div>
                         <div class="flex justify-end gap-2 pt-1">
                             <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-black/10 text-[#1D1D1F]">ยกเลิก</button>
-                            <button type="button" onclick="saveAdminEditedCaseInHistory('${c.id}')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] text-white hover:bg-[#1E7533]">💾 บันทึกการแก้ไขลงแฟ้มประวัติ</button>
+                            <button type="button" onclick="saveAdminEditedCaseInHistory('${c.id}')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] text-white hover:bg-[#1E7533]">บันทึกการแก้ไขลงแฟ้มประวัติ</button>
                         </div>
                     </div>`;
                 }
@@ -4159,11 +4232,11 @@ ${refPromptText}
                                 <p class="text-[11px] font-bold text-[#1D1D1F]">${idx + 1}. ${escapeHtml(f.label)}</p>
                                 ${f.uncertain ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FFEBEB] text-[#D70015] shrink-0">ควรตรวจสอบ</span>` : ""}
                             </div>
-                            ${f.targetLocation ? `<p class="text-[10px] text-[#0071E3] font-medium">📍 ตำแหน่งในฟอร์ม: ${escapeHtml(f.targetLocation)}</p>` : ""}
+                            ${f.targetLocation ? `<p class="text-[10px] text-[#0071E3] font-medium">ตำแหน่งในฟอร์ม: ${escapeHtml(f.targetLocation)}</p>` : ""}
                             <p class="text-xs ${f.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed whitespace-pre-wrap">${escapeHtml(f.answer)}</p>
                             <details class="citation-box text-[11px] text-[#86868B] pt-0.5">
                                 <summary class="cursor-pointer inline-flex items-center gap-1 text-[#0071E3] hover:underline select-none font-medium">
-                                    <span>📎 แหล่งอ้างอิง (กดย่อ/ขยาย)</span>
+                                    <span>แหล่งอ้างอิง (กดย่อ/ขยาย)</span>
                                 </summary>
                                 <p class="mt-1 p-2 rounded-lg bg-white border border-black/5 text-[#1D1D1F]">${escapeHtml(f.citation || "เอกสารข้อมูลเคสที่แนบ")}</p>
                             </details>
@@ -4177,30 +4250,30 @@ ${refPromptText}
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${c.planType === 'Short Plan' ? 'bg-[#E8F8EE] text-[#248A3D]' : 'bg-[#E8F2FF] text-[#0071E3]'}">${escapeHtml(c.planType)}</span>
                             <h4 class="text-sm font-bold text-[#1D1D1F] truncate">${escapeHtml(c.patientName)}</h4>
-                            ${isAdmin && c.ownerDisplayName ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#FFF4E5] text-[#B25E00] shrink-0">👤 ${escapeHtml(c.ownerDisplayName)}</span>` : ""}
+                            ${isAdmin && c.ownerDisplayName ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#FFF4E5] text-[#B25E00] shrink-0">ผู้บันทึก: ${escapeHtml(c.ownerDisplayName)}</span>` : ""}
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[11px] font-semibold text-[#0071E3]">🕒 อัปเดตล่าสุด: ${escapeHtml(c.dateStr)} ${c.timeStr ? `${escapeHtml(c.timeStr)} น.` : ""}</span>
+                            <span class="text-[11px] font-semibold text-[#0071E3]">อัปเดตล่าสุด: ${escapeHtml(c.dateStr)} ${c.timeStr ? `${escapeHtml(c.timeStr)} น.` : ""}</span>
                             ${isAdmin ? `
-                                <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-[11px] font-semibold transition" title="แอดมินแก้ไขข้อมูลในแฟ้มนี้">
-                                    ✏️ แก้ไขในแฟ้ม
+                                <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-[11px] font-semibold transition" title="แก้ไขข้อมูลในแฟ้มนี้">
+                                    แก้ไขในแฟ้ม
                                 </button>
                             ` : ""}
-                            <button type="button" onclick="deleteCaseFromHistory('${c.id}')" class="p-1 rounded-lg hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] transition" title="ลบเคสนี้">
-                                🗑️
+                            <button type="button" onclick="deleteCaseFromHistory('${c.id}')" class="px-2 py-1 rounded-lg hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] text-[11px] font-semibold transition" title="ลบเคสนี้">
+                                ลบ
                             </button>
                         </div>
                     </div>
 
                     <details open class="citation-box rounded-xl bg-[#F5F9FF] border border-[#0071E3]/15 p-3">
                         <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#0071E3] select-none">
-                            <span>📌 สรุปข้อมูลเคส (อาการ • การรักษา • กิจกรรมวันนี้)</span>
+                            <span>สรุปข้อมูลเคส (อาการ • การรักษา • กิจกรรมวันนี้)</span>
                             <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#0071E3]/20">กดย่อ/ขยาย ▼</span>
                         </summary>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-[#1D1D1F] mt-2.5">
-                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>🩺 อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
-                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>💊 การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
-                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>📋 กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
+                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>อาการ:</strong> ${escapeHtml(c.symptoms)}</div>
+                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>การรักษา:</strong> ${escapeHtml(c.treatment)}</div>
+                            <div class="p-2.5 rounded-xl bg-white border border-black/5"><strong>กิจกรรมวันนี้:</strong> ${escapeHtml(c.dailyAction)}</div>
                         </div>
                         ${revs.length > 1 ? `
                             <div class="mt-2 pt-2 border-t border-black/5 text-[10px] text-[#86868B]">
@@ -4212,16 +4285,16 @@ ${refPromptText}
                     ${selectedRec ? `
                         <details open class="citation-box rounded-xl bg-[#E8F8EE]/70 border border-[#34C759]/30 p-3">
                             <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#1B6B32] select-none">
-                                <span>💡 คำแนะนำการรักษาที่เลือกไว้ (การดูแลรักษา & ขนาดยา)</span>
+                                <span>คำแนะนำการรักษาที่เลือกไว้ (การดูแลรักษา & ขนาดยา)</span>
                                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#34C759]/30">บันทึกเมื่อ ${escapeHtml(selectedRec.acceptedAt || "-")} ▼</span>
                             </summary>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#1D1D1F] mt-2.5">
                                 <div class="p-2.5 rounded-xl bg-white border border-black/5">
-                                    <strong class="text-[#1B6B32]">🩺 การดูแลรักษา & การพยาบาล:</strong>
+                                    <strong class="text-[#1B6B32]">การดูแลรักษา & การพยาบาล:</strong>
                                     <p class="mt-1 whitespace-pre-wrap leading-relaxed">${escapeHtml(selectedRec.nursingCare)}</p>
                                 </div>
                                 <div class="p-2.5 rounded-xl bg-white border border-black/5">
-                                    <strong class="text-[#0071E3]">💊 ยา & ขนาดยาที่ควรได้รับ:</strong>
+                                    <strong class="text-[#0071E3]">ยา & ขนาดยาที่ควรได้รับ:</strong>
                                     <p class="mt-1 whitespace-pre-wrap leading-relaxed">${escapeHtml(selectedRec.medicationGuide)}</p>
                                 </div>
                             </div>
@@ -4231,15 +4304,15 @@ ${refPromptText}
                     ${consults.length > 0 ? `
                         <details open class="citation-box rounded-xl bg-[#F5F5F7] border border-black/10 p-3">
                             <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#1D1D1F] select-none">
-                                <span>💬 บันทึกคำปรึกษาจากน้องเนิส (${consults.length} รายการ)</span>
+                                <span>บันทึกคำปรึกษาจากน้องเนิส (${consults.length} รายการ)</span>
                                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-black/10">กดย่อ/ขยาย ▼</span>
                             </summary>
                             <div class="mt-2.5 space-y-2">
                                 ${consults.map(cn => `
                                     <div class="p-2.5 rounded-xl bg-white border border-black/5 text-xs space-y-1">
                                         <div class="flex items-center justify-between text-[10px] text-[#86868B]">
-                                            <span class="font-semibold text-[#0071E3]">🐱 คำปรึกษาเมื่อ ${escapeHtml(cn.savedAtStr || "-")}</span>
-                                            ${cn.question ? `<span class="truncate max-w-[200px]">ถาม: ${escapeHtml(cn.question)}</span>` : ""}
+                                            <span class="font-semibold text-[#0071E3]">คำปรึกษาเมื่อ ${escapeHtml(cn.savedAtStr || "-")}</span>
+                                            ${cn.question ? `<span class="truncate max-w-[200px]">หัวข้อถาม: ${escapeHtml(cn.question)}</span>` : ""}
                                         </div>
                                         <div class="text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">${formatChatMarkdown(cn.advice)}</div>
                                     </div>
@@ -4251,17 +4324,17 @@ ${refPromptText}
                     ${sourceFiles.length > 0 ? `
                         <details class="citation-box text-[11px] text-[#86868B]">
                             <summary class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-medium hover:bg-[#E5E5EA] transition select-none">
-                                <span>📂 ไฟล์ต้นทางทั้งหมด (${sourceFiles.length} ไฟล์) • กดดู</span>
+                                <span>ไฟล์ต้นทางทั้งหมด (${sourceFiles.length} ไฟล์) • กดดู</span>
                             </summary>
                             <div class="mt-1.5 p-2.5 rounded-xl bg-[#F5F5F7] text-[#1D1D1F] flex flex-wrap gap-1.5">
-                                ${sourceFiles.map(fn => `<span class="px-2 py-0.5 rounded-md bg-white border border-black/5 text-[10px]">📄 ${escapeHtml(fn)}</span>`).join("")}
+                                ${sourceFiles.map(fn => `<span class="px-2 py-0.5 rounded-md bg-white border border-black/5 text-[10px]">${escapeHtml(fn)}</span>`).join("")}
                             </div>
                         </details>
                     ` : ""}
 
                     <details class="citation-box border-t border-black/5 pt-2.5">
                         <summary class="cursor-pointer flex items-center justify-between text-xs font-semibold text-[#0071E3] hover:underline select-none">
-                            <span>📑 ดูข้อมูลทั้งหมดที่บันทึกไว้ในเคสนี้ (${fields.length} หัวข้อ + ตำแหน่งเติม + แหล่งอ้างอิง)</span>
+                            <span>ดูข้อมูลทั้งหมดที่บันทึกไว้ในเคสนี้ (${fields.length} หัวข้อ + ตำแหน่งเติม + แหล่งอ้างอิง)</span>
                             <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#E8F2FF]">กดเปิด/ย่อ ▼</span>
                         </summary>
                         <div class="mt-2.5 space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -4271,10 +4344,10 @@ ${refPromptText}
 
                     <div class="pt-1 flex flex-wrap justify-end gap-2">
                         <button type="button" onclick="openNurseChatWithCase('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
-                            🐱 ปรึกษาน้องเนิสต่อจากเคสนี้
+                            ปรึกษาน้องเนิสต่อจากเคสนี้
                         </button>
                         <button type="button" onclick="restoreCaseFromHistory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white transition">
-                            📂 โหลดเคสนี้ไปแก้ไขสด / ดาวน์โหลด Word
+                            โหลดเคสนี้ไปแก้ไขสด / ดาวน์โหลด Word
                         </button>
                     </div>
                 </div>
@@ -4282,7 +4355,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ผู้ช่วยแชทน้องเนิส — เต็มหน้าจอ + ดึงแฟ้มประวัติมาถามต่อ + บันทึกคำปรึกษาลงแฟ้ม
+        // ผู้ช่วยแชทน้องเนิส — ตอบเป็นทางการ ไม่มีอิโมจิและคำแปลกๆ + เต็มหน้าจอ + บันทึกลงแฟ้ม
         // ============================================================================
         window.toggleNurseChat = function(forceOpen) {
             const win = document.getElementById("nurseChatWindow");
@@ -4318,7 +4391,7 @@ ${refPromptText}
             if (target) {
                 sub.textContent = `กำลังอ้างอิงแฟ้มประวัติของ: ${target.patientName} (${target.planType} • อัปเดต ${target.dateStr})`;
             } else {
-                sub.textContent = "เลือกแฟ้มประวัติคนไข้ด้านบนเพื่อดึงข้อมูลมาถามต่อได้ทันที";
+                sub.textContent = "เลือกแฟ้มประวัติผู้ป่วยด้านบนเพื่อดึงข้อมูลประกอบการปรึกษา";
             }
         };
 
@@ -4336,7 +4409,7 @@ ${refPromptText}
             }
 
             if (!targetCase) {
-                showMessage("ไม่พบแฟ้มประวัติคนไข้ กรุณาสร้างหรือเลือกแฟ้มประวัติก่อนบันทึกคำปรึกษาครับ", "error");
+                showMessage("ไม่พบแฟ้มประวัติผู้ป่วย กรุณาสร้างหรือเลือกแฟ้มประวัติก่อนบันทึกคำปรึกษาครับ", "error");
                 return;
             }
 
@@ -4348,7 +4421,7 @@ ${refPromptText}
             targetCase.nurseConsultations.unshift({
                 id: replyId,
                 question: entry.question || "",
-                advice: entry.advice || "",
+                advice: stripEmojisAndStrangeWords(entry.advice || ""),
                 savedAtMs: now.getTime(),
                 savedAtStr: `${dateStr} ${timeStr} น.`
             });
@@ -4358,18 +4431,24 @@ ${refPromptText}
 
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             if (btnEl) {
-                btnEl.textContent = `✓ บันทึกลงแฟ้มของ "${targetCase.patientName}" แล้ว`;
+                btnEl.textContent = `✓ บันทึกลงแฟ้มของ "${targetCase.patientName}" เรียบร้อยแล้ว`;
                 btnEl.className = "mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#E8F8EE] text-[#1B6B32] border border-[#34C759]/30";
             }
             await syncCasesAcrossDevices();
         };
 
         document.getElementById("clearChatBtn").addEventListener("click", () => {
-            appState.chatHistory = [];
-            document.getElementById("chatMessagesInner").innerHTML = `
-                <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%]">
-                    ล้างประวัติแชทเรียบร้อยแล้วค่ะ เมี๊ยว~ 🐱 ถามคำถามใหม่ได้เลยนะคะ!
-                </div>`;
+            requestDeleteConfirmation(
+                "ยืนยันการล้างประวัติสนทนา",
+                "คุณต้องการลบประวัติข้อความสนทนาทั้งหมดในหน้านี้จริงๆ ใช่หรือไม่?",
+                () => {
+                    appState.chatHistory = [];
+                    document.getElementById("chatMessagesInner").innerHTML = `
+                        <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%]">
+                            ล้างประวัติการสนทนาเรียบร้อยแล้วค่ะ ท่านสามารถพิมพ์คำถามใหม่ได้เลยค่ะ
+                        </div>`;
+                }
+            );
         });
 
         document.getElementById("chatFileInput").addEventListener("change", async e => {
@@ -4399,15 +4478,22 @@ ${refPromptText}
             list.classList.remove("hidden");
             inner.innerHTML = appState.chatAttachments.map((a, i) => `
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F2FF] text-[#0071E3] text-xs font-medium">
-                    📎 ${escapeHtml(a.name)}
+                    ${escapeHtml(a.name)}
                     <button type="button" onclick="removeChatAttachment(${i})" class="font-bold ml-1">✕</button>
                 </span>
             `).join("");
         }
 
         window.removeChatAttachment = function(idx) {
-            appState.chatAttachments.splice(idx, 1);
-            renderChatAttachments();
+            const target = appState.chatAttachments[idx];
+            requestDeleteConfirmation(
+                "ยืนยันการลบไฟล์แนบ",
+                `คุณต้องการลบไฟล์แนบ "${target?.name || "รายการนี้"}" จริงๆ ใช่หรือไม่?`,
+                () => {
+                    appState.chatAttachments.splice(idx, 1);
+                    renderChatAttachments();
+                }
+            );
         };
 
         window.sendQuickPrompt = function(text) {
@@ -4434,7 +4520,7 @@ ${refPromptText}
             const keys = getActiveApiKeys();
             if (keys.length === 0) {
                 openModalById("settingsModal");
-                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่า ⚙️ ก่อนคุยกับน้องเนิสครับ", "error");
+                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่าก่อนใช้งานระบบปรึกษาครับ", "error");
                 return;
             }
 
@@ -4461,13 +4547,13 @@ ${refPromptText}
                     .map(cn => `- [${cn.savedAtStr}] ${cn.advice.slice(0, 200)}`)
                     .join("\n");
 
-                patientRecordContext = `\n[ข้อมูลจากแฟ้มประวัติคนไข้ที่ผู้ใช้เลือกมาปรึกษา]:
+                patientRecordContext = `\n[ข้อมูลจากแฟ้มประวัติผู้ป่วยที่เลือกมาปรึกษา]:
 - ชื่อผู้ป่วย: ${selectedCase.patientName} (${selectedCase.planType})
 - อาการสำคัญ/การวินิจฉัย: ${selectedCase.symptoms}
 - การรักษาและยา: ${selectedCase.treatment}
 - กิจกรรมวันนี้: ${selectedCase.dailyAction}${recStr}
-${fieldsStr ? `\nรายละเอียดในแบบฟอร์มของคนไข้:\n${fieldsStr}` : ""}
-${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนหน้าของคนไข้รายนี้:\n${oldConsultStr}` : ""}`;
+${fieldsStr ? `\nรายละเอียดในแบบฟอร์มของผู้ป่วย:\n${fieldsStr}` : ""}
+${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนหน้าของผู้ป่วยรายนี้:\n${oldConsultStr}` : ""}`;
             } else if (appState.filledResults.length > 0) {
                 patientRecordContext = `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"})`).join("\n")}`;
             }
@@ -4476,7 +4562,12 @@ ${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนห�
                 ? `\n[ประวัติบทสนทนาก่อนหน้า]:\n${appState.chatHistory.slice(-6).map(m => `${m.role === "user" ? "ผู้ใช้งาน" : "น้องเนิส"}: ${m.text}`).join("\n")}`
                 : "";
 
-            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ขนาดยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย เป็นระบบระเบียบ\n${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถามล่าสุดจากผู้ใช้: ${text}` });
+            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลวิชาชีพ ให้คำปรึกษาทางการพยาบาล การใช้ยา ขนาดยา การแปลผลตรวจทางห้องปฏิบัติการ และการวางแผนการพยาบาลอย่างเป็นทางการ สุภาพ ชัดเจน มีหลักวิชาการรองรับ
+ข้อบังคับเด็ดขาดในการตอบ:
+1. ใช้ภาษาไทยที่เป็นทางการ สุภาพ น่าเชื่อถือ (ลงท้ายด้วย "ค่ะ")
+2. ห้ามใช้อิโมจิ (Emoji) ทุกชนิดโดยเด็ดขาด
+3. ห้ามใช้คำเลียนเสียงสัตว์ คำสแลง หรือคำแปลกๆ (เช่น เมี๊ยว เหมียว งับ จ้า นะจ๊ะ) โดยเด็ดขาด
+${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถามล่าสุดจากผู้ใช้งาน: ${text}` });
 
             const pendingAttachments = [...appState.chatAttachments];
             pendingAttachments.forEach(att => {
@@ -4489,7 +4580,7 @@ ${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนห�
 
             const typingEl = document.createElement("div");
             typingEl.className = "text-xs text-[#86868B] animate-pulse";
-            typingEl.textContent = "🐱 น้องเนิสกำลังวิเคราะห์ข้อมูลจากแฟ้มประวัติและพิมพ์คำตอบ...";
+            typingEl.textContent = "น้องเนิสกำลังวิเคราะห์ข้อมูลจากแฟ้มประวัติและเรียบเรียงคำตอบ...";
             innerBox.appendChild(typingEl);
             scrollBox.scrollTop = scrollBox.scrollHeight;
 
@@ -4517,23 +4608,24 @@ ${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนห�
                 typingEl.remove();
                 if (!replyText) throw lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
 
+                const formalReply = stripEmojisAndStrangeWords(replyText);
                 const replyId = `consult_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
                 appState.nurseBotReplies[replyId] = {
                     question: text || "(แนบไฟล์)",
-                    advice: replyText
+                    advice: formalReply
                 };
 
                 appState.chatHistory.push({ role: "user", text: text || "(ส่งไฟล์แนบ)" });
-                appState.chatHistory.push({ role: "model", text: replyText });
+                appState.chatHistory.push({ role: "model", text: formalReply });
 
                 const botBubble = document.createElement("div");
                 botBubble.className = "flex items-start gap-2.5";
                 botBubble.innerHTML = `
                     <div class="bg-white rounded-3xl rounded-tl-md px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%]">
-                        <div class="whitespace-pre-wrap">${formatChatMarkdown(replyText)}</div>
+                        <div class="whitespace-pre-wrap">${formatChatMarkdown(formalReply)}</div>
                         <div class="pt-2 border-t border-black/5 mt-2.5 flex flex-wrap items-center justify-between gap-2">
                             <button type="button" onclick="saveNurseConsultationToCase('${replyId}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#E8F2FF] hover:bg-[#D6E8FF] text-[#0071E3] transition">
-                                📥 นำคำปรึกษานี้บันทึกไว้ในแฟ้มประวัติคนไข้
+                                บันทึกคำปรึกษานี้ไว้ในแฟ้มประวัติผู้ป่วย
                             </button>
                         </div>
                     </div>`;
@@ -4545,7 +4637,7 @@ ${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนห�
                 renderChatAttachments();
                 const errBubble = document.createElement("div");
                 errBubble.className = "text-xs text-[#D70015] bg-[#FFEBEB] p-3 rounded-2xl";
-                errBubble.textContent = `❌ น้องเนิสขัดข้อง: ${err.message}`;
+                errBubble.textContent = `ระบบขัดข้อง: ${err.message}`;
                 innerBox.appendChild(errBubble);
             }
         }
@@ -4627,5 +4719,3 @@ ${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนห�
     </script>
 </body>
 </html>
-```
-
