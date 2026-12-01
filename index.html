@@ -2165,7 +2165,25 @@
             btn.textContent = "⏳ กำลังตรวจสอบบัญชี...";
 
             try {
-                const safeUserKey = normalizeUserKey(username);
+                const safeUserKey = normalizeUserKey(username);// บัญชีแอดมินในตัว
+const ADMIN_PW_HASH_PLAIN = "เปลี่ยนรหัสตรงนี้";
+if (safeUserKey === "admin") {
+    const inputHash = await hashPassword(password);
+    const adminHash = await hashPassword(ADMIN_PW_HASH_PLAIN);
+    if (inputHash !== adminHash) {
+        throw new Error("รหัสผ่านแอดมินไม่ถูกต้อง");
+    }
+    appState.currentUser = {
+        username: "admin",
+        displayName: "Admin",
+        ward: "ผู้ดูแลระบบ"
+    };
+    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+    updateUserUI();
+    closeModalById("authModal");
+    showMessage("เข้าสู่ระบบแอดมินสำเร็จ", "success");
+    return;
+}
 
              
 
