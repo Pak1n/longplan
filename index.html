@@ -1157,6 +1157,7 @@
         // สถานะหลักของแอปพลิเคชัน การซิงค์คลาวด์ และตัวช่วย UI
         // ============================================================================
         const defaultApiKey = "";
+        const ADMIN_PASSWORD_DEFAULT = "admin1234"; // เปลี่ยนรหัสแอดมินได้ตรงนี้ครับ
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
         const GLOBAL_SYNC_BLOB_URL = "https://jsonblob.com/api/jsonBlob/1348291045672189952";
@@ -1479,7 +1480,6 @@
         }
 
         async function readGlobalCloudState() {
-            return null;
             const results = [];
             const channelKeys = getSyncChannelKeys();
             const blobUrl = getActiveBlobEndpoint();
@@ -1541,7 +1541,6 @@
         }
 
         async function writeGlobalCloudState(mutatorFn) {
-            return;
             const current = (await readGlobalCloudState()) || { users: {}, cases: [], deletedIds: [], updatedAt: Date.now() };
             const updated = mutatorFn({
                 users: { ...(current.users || {}) },
@@ -2166,27 +2165,24 @@
 
             try {
                 const safeUserKey = normalizeUserKey(username);
-                // บัญชีแอดมินในตัว
-const ADMIN_PW_HASH_PLAIN = "เปลี่ยนรหัสตรงนี้";
-if (safeUserKey === "admin") {
-    const inputHash = await hashPassword(password);
-    const adminHash = await hashPassword(ADMIN_PW_HASH_PLAIN);
-    if (inputHash !== adminHash) {
-        throw new Error("รหัสผ่านแอดมินไม่ถูกต้อง");
-    }
-    appState.currentUser = {
-        username: "admin",
-        displayName: "Admin",
-        ward: "ผู้ดูแลระบบ"
-    };
-    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-    updateUserUI();
-    closeModalById("authModal");
-    showMessage("เข้าสู่ระบบแอดมินสำเร็จ", "success");
-    return;
-}
 
-             
+                if (safeUserKey === "admin") {
+                    const inputHash = await hashPassword(password);
+                    const adminHash = await hashPassword(ADMIN_PASSWORD_DEFAULT);
+                    if (inputHash !== adminHash) {
+                        throw new Error("รหัสผ่านแอดมินไม่ถูกต้อง");
+                    }
+                    appState.currentUser = {
+                        username: "admin",
+                        displayName: "แอดมินผู้ดูแลระบบ",
+                        ward: "ศูนย์ควบคุม Med Plan"
+                    };
+                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                    await syncCasesAcrossDevices();
+                    updateUserUI();
+                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถสร้างบัญชีและจัดการประวัติเคสทั้งหมดได้ในระบบครับ", "success");
+                    return;
+                }
 
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken && normalizeUserKey(decodedToken.u) === safeUserKey) {
