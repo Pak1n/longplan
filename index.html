@@ -4091,10 +4091,10 @@
                     ? `\nฐานข้อมูลอ้างอิงจากเคสเดิม (${refCase.planType} - ${refCase.patientName}):\n- อาการ: ${refCase.symptoms}\n- การรักษา: ${refCase.treatment}\n- รายละเอียด: ${refCase.dailyAction}${refDetailsSnippet}`
                     : "";
 
-                const limitedSlots = appState.slots.slice(0, 250);
+            const limitedSlots = appState.slots.slice(0, 120);
                 const slotsInstruction = appState.isDocxTemplate && limitedSlots.length > 0
-                    ? `รายการช่องกรอกในแบบฟอร์ม (${limitedSlots.length} จุด รูปแบบ id|หัวข้อ):\n${limitedSlots.map(s => `${s.id}|${s.context.slice(0, 50)}`).join("\n")}`
-                    : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับอย่างละเอียดถี่ถ้วน แล้วสร้างรายการคำตอบให้ครบทุกช่องโดยไม่ตกหล่น (ใช้ id เป็น "slot_1", "slot_2", ...)`;
+                    ? `รายการช่องกรอกในแบบฟอร์ม (${limitedSlots.length} จุด รูปแบบ id|หัวข้อ):\n${limitedSlots.map(s => `${s.id}|${s.context.slice(0, 45)}`).join("\n")}`
+                    : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับ แล้วสร้างรายการคำตอบให้ครบ (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
@@ -4257,11 +4257,19 @@ ${refPromptText}
                             }
                         };
 
-                        const res = await fetch(url, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(payload)
-                        });
+                    const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 35000);
+                        let res;
+                        try {
+                            res = await fetch(url, {
+                                method: "POST",
+                                signal: controller.signal,
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(payload)
+                            });
+                        } finally {
+                            clearTimeout(timeoutId);
+                        }
 
                         const data = await res.json();
                         if (!res.ok) {
