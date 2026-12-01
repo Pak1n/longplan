@@ -2165,7 +2165,8 @@
             btn.textContent = "⏳ กำลังตรวจสอบบัญชี...";
 
             try {
-                const safeUserKey = normalizeUserKey(username);// บัญชีแอดมินในตัว
+                const safeUserKey = normalizeUserKey(username);
+                // บัญชีแอดมินในตัว
 const ADMIN_PW_HASH_PLAIN = "เปลี่ยนรหัสตรงนี้";
 if (safeUserKey === "admin") {
     const inputHash = await hashPassword(password);
