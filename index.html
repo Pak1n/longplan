@@ -189,7 +189,7 @@
         @keyframes pulse-subtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
         .animate-pulse-subtle { animation: pulse-subtle 2s ease-in-out infinite; }
 
-        @keyframes cake-bounce { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }
+        @keyframes cake-bounce { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-2.5px) scale(1.06); } }
         .animate-cake-bounce { animation: cake-bounce 1.4s ease-in-out infinite; }
 
         @keyframes frosting-shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
@@ -249,7 +249,7 @@
         </div>
     </header>
 
-    <!-- แถบเมนูเลื่อนด้านข้าง (Slide-over Side Drawer) -->
+    <!-- แถบเมนูเลื่อนด้านข้าง (Slide-over Side Drawer พร้อมภาพประกอบเวกเตอร์น่ารักๆ แทนอิโมจิ) -->
     <div id="sideDrawerBackdrop" onclick="toggleSideDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/35"></div>
     <aside id="sideDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white shadow-2xl border-l border-black/10 flex flex-col side-drawer-panel side-drawer-closed">
         <div class="px-5 h-14 border-b border-black/5 flex items-center justify-between shrink-0">
@@ -278,28 +278,77 @@
             </button>
 
             <div class="pt-1 space-y-1.5">
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openCaseHistoryModal())" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
-                    <span class="flex items-center gap-2.5"><span>แฟ้มประวัติเคสผู้ป่วย</span></span>
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openCaseHistoryModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <!-- รูปแฟ้มพยาบาลพาสเทลน่ารัก -->
+                        <span class="w-7 h-7 rounded-xl bg-[#E8F2FF] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                <path d="M3 7C3 5.89543 3.89543 5 5 5H9.5L11.5 7H19C20.1046 7 21 7.89543 21 9V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17V7Z" fill="#60A5FA" stroke="#0071E3" stroke-width="1.5"/>
+                                <path d="M12 10.5V15.5M9.5 13H14.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span>แฟ้มประวัติเคสผู้ป่วย</span>
+                    </span>
                     <span id="savedCasesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0071E3] text-white">0</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseCalcModal())" class="w-full px-4 py-3 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseCalcModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
+                    <!-- รูปเม็ดยา & หยดสารน้ำพาสเทลน่ารัก -->
+                    <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="9" width="16" height="6" rx="3" transform="rotate(-35 12 12)" fill="#34C759" stroke="#1B6B32" stroke-width="1.4"/>
+                            <path d="M9.5 14.5L14.5 9.5" stroke="#FFFFFF" stroke-width="1.5"/>
+                        </svg>
+                    </span>
                     <span>คำนวณยาเด็ก & IV Drop</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                    <!-- รูปหน้าน้องเนิสพยาบาลน่ารัก -->
+                    <span class="w-7 h-7 rounded-xl bg-[#FFE5EC] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
+                            <path d="M11 11L13 6H23L25 11H11Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.5"/>
+                            <path d="M18 7.2V9.8M16.7 8.5H19.3" stroke="#FF4D6D" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="18" cy="20" r="9" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="1.4"/>
+                            <circle cx="15" cy="19" r="1.3" fill="#1D1D1F"/>
+                            <circle cx="21" cy="19" r="1.3" fill="#1D1D1F"/>
+                            <ellipse cx="13" cy="21.5" rx="1.6" ry="0.9" fill="#FF8FAB"/>
+                            <ellipse cx="23" cy="21.5" rx="1.6" ry="0.9" fill="#FF8FAB"/>
+                            <path d="M16 23C17 24.2 19 24.2 20 23" stroke="#1D1D1F" stroke-width="1.4" stroke-linecap="round"/>
+                        </svg>
+                    </span>
                     <span>ปรึกษาน้องเนิส (เต็มจอ)</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-4 py-3 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
+                    <!-- รูปหัวใจพยาบาลพาสเทลน่ารัก -->
+                    <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.5 6.1 4.5 8.6 4.5C10.2 4.5 11.4 5.3 12 6.4C12.6 5.3 13.8 4.5 15.4 4.5C17.9 4.5 20 6.5 20 9.2C20 15.2 12 20.5 12 20.5Z" fill="#FF9500" stroke="#B25E00" stroke-width="1.4"/>
+                            <path d="M12 9V14M9.5 11.5H14.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
                     <span>เกมพยาบาลไทคูน</span>
                 </button>
 
-                <button type="button" id="themeToggleBtn" onclick="toggleDayNightTheme()" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
-                    <span class="flex items-center gap-2.5"><span id="themeToggleIcon">🌙</span><span id="themeToggleText">โหมดกลางคืน (Dark Mode)</span></span>
+                <button type="button" id="themeToggleBtn" onclick="toggleDayNightTheme()" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5">
+                        <span id="themeToggleIcon" class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs text-[#0071E3]">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                            </svg>
+                        </span>
+                        <span id="themeToggleText">โหมดกลางคืน (Dark Mode)</span>
+                    </span>
                 </button>
 
-                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); requireAuthAction(() => openModalById('settingsModal'))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); requireAuthAction(() => openModalById('settingsModal'))" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                    <span class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs text-[#86868B]">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path stroke-linecap="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                        </svg>
+                    </span>
                     <span>ตั้งค่า API Key & ระบบซิงค์</span>
                 </button>
             </div>
@@ -313,13 +362,33 @@
         </div>
     </aside>
 
-    <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งานทุกสิ่ง -->
-    <section id="authGateLockScreen" class="flex-1 max-w-lg w-full mx-auto px-4 py-14 sm:py-20 flex flex-col items-center justify-center text-center">
+    <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งานทุกสิ่ง (พร้อมภาพประกอบพยาบาลพาสเทลสุดน่ารัก) -->
+    <section id="authGateLockScreen" class="flex-1 max-w-lg w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center justify-center text-center">
         <div class="apple-card w-full p-7 sm:p-9 space-y-5 border border-black/10">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white mx-auto flex items-center justify-center shadow-md">
-                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none">
-                    <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" stroke-width="1.8" fill="rgba(255,255,255,0.12)"/>
-                    <path d="M12 7V17M7 12H17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- ภาพประกอบเวกเตอร์น้องพยาบาลพาสเทลน่ารัก -->
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-b from-[#E8F2FF] to-[#FFF5F8] border border-[#0071E3]/15 mx-auto flex items-center justify-center shadow-sm animate-float-nurse">
+                <svg viewBox="0 0 80 80" class="w-20 h-20">
+                    <!-- หมวกพยาบาล -->
+                    <path d="M24 22 L28 11 H52 L56 22 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M40 13.5 V19.5 M37 16.5 H43" stroke="#FF4D6D" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- ผมบ๊อบน่ารัก -->
+                    <path d="M21 36 C21 23 59 23 59 36 C61 45 58 51 54 51 H26 C22 51 19 45 21 36 Z" fill="#5C4742"/>
+                    <!-- ใบหน้า -->
+                    <ellipse cx="40" cy="39" rx="15" ry="13.5" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="1.8"/>
+                    <!-- ดวงตากลมโต -->
+                    <circle cx="34.5" cy="38" r="2.2" fill="#1D1D1F"/>
+                    <circle cx="45.5" cy="38" r="2.2" fill="#1D1D1F"/>
+                    <circle cx="35.2" cy="37.2" r="0.8" fill="#FFFFFF"/>
+                    <circle cx="46.2" cy="37.2" r="0.8" fill="#FFFFFF"/>
+                    <!-- แก้มชมพู -->
+                    <ellipse cx="30" cy="41.5" rx="2.6" ry="1.4" fill="#FF8FAB" opacity="0.75"/>
+                    <ellipse cx="50" cy="41.5" rx="2.6" ry="1.4" fill="#FF8FAB" opacity="0.75"/>
+                    <!-- รอยยิ้ม -->
+                    <path d="M36.5 43.5 Q40 46.5 43.5 43.5" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- ชุดพยาบาล & หูฟังแพทย์ -->
+                    <path d="M24 54 Q40 50 56 54 L61 72 H19 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
+                    <path d="M33 53 C33 63 47 63 47 53" fill="none" stroke="#FF4D6D" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="40" cy="64" r="2.6" fill="#0071E3"/>
                 </svg>
             </div>
             <div class="space-y-1.5">
@@ -340,15 +409,35 @@
     <!-- เนื้อหาหลัก (ปลดล็อกเมื่อเข้าสู่ระบบแล้วเท่านั้น) -->
     <main id="authenticatedMainApp" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
 
-        <!-- ส่วนหัวแนะนำ -->
+        <!-- ส่วนหัวแนะนำพร้อมภาพมาสคอตพยาบาลสุดน่ารัก -->
         <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/5 shadow-xs text-xs font-medium text-[#86868B]">
+                <span class="w-4 h-4 rounded-full bg-[#FFE5EC] flex items-center justify-center">
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none">
+                        <path d="M8 2V14M2 8H14" stroke="#FF4D6D" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
                 <span>Med Plan Studio • ฐานข้อมูลกลางสำหรับบุคลากรทางการพยาบาล</span>
             </div>
-            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F] leading-[1.15]">
-                น้องเนิสพร้อมช่วย<br>
-                <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ในคลิกเดียว</span>
-            </h1>
+            <div class="flex items-center justify-center gap-3">
+                <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-gradient-to-b from-[#E8F2FF] to-[#FFF5F8] border border-[#0071E3]/15 items-center justify-center shadow-xs animate-float-nurse shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-12 h-12">
+                        <path d="M18 18 L22 9 H42 L46 18 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
+                        <path d="M32 11 V16 M29.5 13.5 H34.5" stroke="#FF4D6D" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="32" cy="33" r="14" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="1.8"/>
+                        <circle cx="27" cy="32" r="2" fill="#1D1D1F"/>
+                        <circle cx="37" cy="32" r="2" fill="#1D1D1F"/>
+                        <ellipse cx="23.5" cy="35.5" rx="2.4" ry="1.3" fill="#FF8FAB" opacity="0.8"/>
+                        <ellipse cx="40.5" cy="35.5" rx="2.4" ry="1.3" fill="#FF8FAB" opacity="0.8"/>
+                        <path d="M29 37 Q32 40 35 37" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M18 48 Q32 45 46 48 L50 60 H14 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.8"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F] leading-[1.15]">
+                    น้องเนิสพร้อมช่วย<br>
+                    <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ในคลิกเดียว</span>
+                </h1>
+            </div>
             <p class="text-[15px] sm:text-[17px] text-[#86868B] font-normal leading-relaxed">
                 อัปโหลดแบบฟอร์มและภาพถ่ายลายมือจากชาร์ตผู้ป่วย ประมวลผลผ่าน AI แล้วบันทึกลงแฟ้มประวัติอัตโนมัติพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
             </p>
@@ -521,7 +610,7 @@
                 </div>
             </div>
 
-            <!-- กล่องแสดงไฟล์ข้อมูลเคสที่อัปโหลด (จำกัดความสูงและเลื่อนดูได้ ไม่ทำให้หน้าค้างแม้มี 50+ ไฟล์) -->
+            <!-- กล่องแสดงไฟล์ข้อมูลเคสที่อัปโหลด -->
             <div id="previewGridWrap" class="hidden space-y-2">
                 <div class="flex items-center justify-between text-xs text-[#86868B]">
                     <span id="previewSummaryInfo">รายการไฟล์ข้อมูลเคสที่พร้อมวิเคราะห์</span>
@@ -603,14 +692,17 @@
                 <div class="p-3.5 rounded-2xl bg-[#FFF5F8] border border-[#FFCCD5] space-y-2 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold">
                         <div class="flex items-center gap-2 text-[#B53358]">
-                            <!-- ไอคอนขนมเค้กสีชมพูอ่อนน่ารักๆ -->
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-[#FFCCD5] shadow-2xs animate-cake-bounce">
-                                <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
-                                    <circle cx="16" cy="6" r="2.2" fill="#FF4D6D"/>
-                                    <path d="M16 3.5C16.8 2 18.2 2 18.8 2.8" stroke="#2B9348" stroke-width="1.5" stroke-linecap="round"/>
-                                    <path d="M7 14C7 11.5 11 9.5 16 9.5C21 9.5 25 11.5 25 14V16.5C23.5 17.5 22 16 20.5 16.5C19 17 17.5 15.5 16 16.5C14.5 15.5 13 17 11.5 16.5C10 16 8.5 17.5 7 16.5V14Z" fill="#FF8FAB"/>
-                                    <rect x="6.5" y="16" width="19" height="9" rx="2.5" fill="#FFE5EC" stroke="#FF8FAB" stroke-width="1.4"/>
-                                    <path d="M6.5 20.5H25.5" stroke="#FF8FAB" stroke-width="1.4" stroke-dasharray="2 2"/>
+                            <!-- รูปขนมเค้กสตรอว์เบอร์รีสีชมพูอ่อนน่ารักๆ -->
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white border border-[#FFCCD5] shadow-2xs animate-cake-bounce">
+                                <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
+                                    <!-- สตรอว์เบอร์รีด้านบน -->
+                                    <path d="M18 5.5C16.2 5.5 15 6.8 15.4 8.5C15.8 10.2 17.5 11.2 18 11.2C18.5 11.2 20.2 10.2 20.6 8.5C21 6.8 19.8 5.5 18 5.5Z" fill="#FF4D6D"/>
+                                    <path d="M16.5 5.5L18 4.2L19.5 5.5" stroke="#2B9348" stroke-width="1.4" stroke-linecap="round"/>
+                                    <!-- ครีมฟรอสติ้งสีชมพูพาสเทล -->
+                                    <path d="M8 16.5C8 13.5 12.5 11.2 18 11.2C23.5 11.2 28 13.5 28 16.5V19.2C26.2 20.2 24.5 18.6 22.8 19.2C21.1 19.8 19.5 18.2 18 19.2C16.5 18.2 14.9 19.8 13.2 19.2C11.5 18.6 9.8 20.2 8 19.2V16.5Z" fill="#FF8FAB"/>
+                                    <!-- เนื้อเค้กสีชมพูอ่อน -->
+                                    <rect x="7.5" y="18.8" width="21" height="10" rx="3" fill="#FFE5EC" stroke="#FF8FAB" stroke-width="1.5"/>
+                                    <path d="M7.5 23.8H28.5" stroke="#FF8FAB" stroke-width="1.5" stroke-dasharray="2.5 2"/>
                                 </svg>
                             </span>
                             <span id="progressStatusText" class="animate-pulse-subtle">กำลังเตรียมข้อมูล...</span>
@@ -625,7 +717,7 @@
                     </div>
                 </div>
 
-                <!-- กล่องแสดงสถานะด้านล่างขนาดกะทัดรัดไม่รกหน้าจอ -->
+                <!-- กล่องแสดงสถานะด้านล่างขนาดกะทัดรัด -->
                 <div id="logContainer" class="px-3 py-2 rounded-xl bg-[#1D1D1F]/90 text-[#F5F5F7] font-mono text-[10px] leading-relaxed max-h-20 overflow-y-auto space-y-0.5"></div>
             </div>
         </section>
@@ -695,13 +787,18 @@
                 </div>
             </details>
 
-            <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา พร้อมปุ่มกดรับเข้าแฟ้มประวัติ -->
+            <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา (พร้อมรูปกระปุกยาพาสเทลน่ารัก) -->
             <div id="careRecommendationBadgeWrap" class="hidden">
                 <details class="citation-box rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/30 p-3.5">
                     <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
                         <div class="flex items-center gap-2">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FF9500] text-white shadow-2xs">
-                                คำแนะนำการดูแลรักษา & ขนาดยา
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FF9500] text-white shadow-2xs">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none">
+                                    <rect x="5" y="6" width="10" height="11" rx="2" fill="#FFFFFF"/>
+                                    <rect x="6" y="3" width="8" height="2.5" rx="1" fill="#FFE5B4"/>
+                                    <path d="M10 9.5V13.5M8 11.5H12" stroke="#FF9500" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                                <span>คำแนะนำการดูแลรักษา & ขนาดยา</span>
                             </span>
                             <span id="careRecShortPreview" class="text-xs font-medium text-[#1D1D1F] truncate max-w-[200px] sm:max-w-xs">แตะเพื่อดูแนวทางดูแล & ยาที่แนะนำ</span>
                         </div>
@@ -786,12 +883,20 @@
 
     </main>
 
-    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส -->
+    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (พร้อมรูปหน้าน้องพยาบาลสุดน่ารักแทนอิโมจิ) -->
     <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
-        <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-2.5 pr-4 py-2 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white flex items-center justify-center shadow-2xs relative">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+        <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#E8F2FF] to-[#FFF5F8] border border-[#0071E3]/20 flex items-center justify-center shadow-2xs relative">
+                <svg viewBox="0 0 64 64" class="w-9 h-9">
+                    <path d="M18 18 L22 9 H42 L46 18 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.2"/>
+                    <path d="M32 11 V16 M29.5 13.5 H34.5" stroke="#FF4D6D" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="32" cy="34" r="14.5" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="1.8"/>
+                    <circle cx="27" cy="33" r="2.1" fill="#1D1D1F"/>
+                    <circle cx="37" cy="33" r="2.1" fill="#1D1D1F"/>
+                    <ellipse cx="23.5" cy="36.5" rx="2.5" ry="1.4" fill="#FF8FAB" opacity="0.8"/>
+                    <ellipse cx="40.5" cy="36.5" rx="2.5" ry="1.4" fill="#FF8FAB" opacity="0.8"/>
+                    <path d="M29 38.5 Q32 41.5 35 38.5" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M18 49 Q32 46 46 49 L50 61 H14 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.8"/>
                 </svg>
                 <span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#34C759] ring-2 ring-white"></span>
             </div>
@@ -806,9 +911,17 @@
     <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-[#F5F5F7] flex flex-col overflow-hidden">
         <div class="px-4 sm:px-6 h-16 bg-white/95 border-b border-black/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white shadow-xs flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-b from-[#E8F2FF] to-[#FFF5F8] border border-[#0071E3]/15 shadow-xs flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-9 h-9">
+                        <path d="M18 18 L22 9 H42 L46 18 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.2"/>
+                        <path d="M32 11 V16 M29.5 13.5 H34.5" stroke="#FF4D6D" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="32" cy="34" r="14.5" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="1.8"/>
+                        <circle cx="27" cy="33" r="2.1" fill="#1D1D1F"/>
+                        <circle cx="37" cy="33" r="2.1" fill="#1D1D1F"/>
+                        <ellipse cx="23.5" cy="36.5" rx="2.5" ry="1.4" fill="#FF8FAB" opacity="0.8"/>
+                        <ellipse cx="40.5" cy="36.5" rx="2.5" ry="1.4" fill="#FF8FAB" opacity="0.8"/>
+                        <path d="M29 38.5 Q32 41.5 35 38.5" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M18 49 Q32 46 46 49 L50 61 H14 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.8"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
@@ -857,9 +970,14 @@
         <div id="chatMessagesBox" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
             <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-4">
                 <div class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-2xl bg-[#0071E3] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-b from-[#E8F2FF] to-[#FFF5F8] border border-[#0071E3]/15 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                        <svg viewBox="0 0 64 64" class="w-7 h-7">
+                            <path d="M18 18 L22 9 H42 L46 18 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.4"/>
+                            <path d="M32 11 V16 M29.5 13.5 H34.5" stroke="#FF4D6D" stroke-width="2.4" stroke-linecap="round"/>
+                            <circle cx="32" cy="35" r="15" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="2"/>
+                            <circle cx="27" cy="34" r="2.2" fill="#1D1D1F"/>
+                            <circle cx="37" cy="34" r="2.2" fill="#1D1D1F"/>
+                            <path d="M29 40 Q32 43 35 40" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>
                         </svg>
                     </div>
                     <div class="bg-white rounded-3xl rounded-tl-md px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%]">
@@ -982,10 +1100,14 @@
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
             <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-[#FF9500] to-[#FF5E3A] text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">🏥</span>
+                    <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                     <div>
                         <h3 class="text-sm sm:text-lg font-bold leading-tight">เกมพยาบาลไทคูน (Nurse Tycoon)</h3>
-                        <p class="text-[11px] text-white/90">ระวังหลอดอดทนคนไข้หมด! รีบตรวจรักษา & จ่ายยาก่อนเคสฉุกเฉินจะวิกฤต</p>
+                        <p class="text-[11px] text-white/90">ระวังหลอดอดทนคนไข้หมด รีบตรวจรักษา & จ่ายยาก่อนเคสฉุกเฉินจะวิกฤต</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeNurseTycoonModal()" class="p-1.5 rounded-full hover:bg-white/20 text-white transition">
@@ -1010,6 +1132,8 @@
                         <ellipse cx="40" cy="34" rx="22" ry="18" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="1.8"/>
                         <circle cx="32" cy="32" r="2.8" fill="#1D1D1F"/>
                         <circle cx="48" cy="32" r="2.8" fill="#1D1D1F"/>
+                        <ellipse cx="26" cy="37" rx="3.2" ry="1.8" fill="#FF8FAB" opacity="0.75"/>
+                        <ellipse cx="54" cy="37" rx="3.2" ry="1.8" fill="#FF8FAB" opacity="0.75"/>
                         <path d="M35 41 Q40 45 45 41" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
                         <path d="M22 52 Q40 48 58 52 L63 78 L17 78 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
                     </g>
@@ -1258,7 +1382,7 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Smooth UI, Cute Pink Cake Progress, Accurate Form Fill
+        // สถานะหลักของแอปพลิเคชัน — Smooth UI, Cute Illustrations & Pink Cake Progress
         // ============================================================================
         const defaultApiKey = "";
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
@@ -1570,7 +1694,11 @@
             const isDark = document.documentElement.classList.contains("dark");
             const icon = document.getElementById("themeToggleIcon");
             const text = document.getElementById("themeToggleText");
-            if (icon) icon.textContent = isDark ? "☀️" : "🌙";
+            if (icon) {
+                icon.innerHTML = isDark
+                    ? `<svg class="w-4 h-4 text-[#FF9500]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`
+                    : `<svg class="w-4 h-4 text-[#0071E3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+            }
             if (text) text.textContent = isDark ? "โหมดกลางวัน (Light Mode)" : "โหมดกลางคืน (Dark Mode)";
         }
 
@@ -2660,7 +2788,7 @@
         });
 
         // ============================================================================
-        // มินิเกมพยาบาลไทคูน (Nurse Tycoon)
+        // มินิเกมพยาบาลไทคูน (Nurse Tycoon พร้อมภาพประกอบเวกเตอร์น่ารักแทนอิโมจิ)
         // ============================================================================
         const tycoonState = JSON.parse(localStorage.getItem("lp_nurse_tycoon_v2") || "null") || {
             money: 500,
@@ -2674,12 +2802,12 @@
         };
 
         const PATIENT_CASES_POOL = [
-            { emoji: "🤒", name: "น้องต้นกล้า", symptom: "ไข้สูง 39.8°C • เช็ดตัวลดไข้ด่วน", baseReward: 190, maxHp: 120, drainRate: 5.5, urgent: false },
-            { emoji: "🤧", name: "คุณยายสมศรี", symptom: "หอบเหนื่อย • พ่นยาขยายหลอดลม", baseReward: 240, maxHp: 140, drainRate: 6.2, urgent: false },
-            { emoji: "🚑", name: "เคสฉุกเฉิน ER!", symptom: "ช็อกความดันตก • เปิดเส้นให้สารน้ำ IV", baseReward: 420, maxHp: 180, drainRate: 8.5, urgent: true },
-            { emoji: "🤕", name: "พี่บอส", symptom: "แผลฉีกขาด • ล้างแผลปลอดเชื้อ", baseReward: 260, maxHp: 130, drainRate: 5.8, urgent: false },
-            { emoji: "🤢", name: "น้องมะลิ", symptom: "ขาดน้ำรุนแรง • ประเมิน I/O & ให้ ORS", baseReward: 290, maxHp: 150, drainRate: 6.5, urgent: false },
-            { emoji: "🚨", name: "เคสวิกฤต PICU!", symptom: "SpO2 88% • ให้ออกซิเจน & เฝ้าระวังใกล้ชิด", baseReward: 500, maxHp: 210, drainRate: 9.2, urgent: true }
+            { badgeBg: "#FFE5EC", badgeColor: "#D6336C", tag: "ไข้สูง", name: "น้องต้นกล้า", symptom: "ไข้สูง 39.8°C • เช็ดตัวลดไข้ด่วน", baseReward: 190, maxHp: 120, drainRate: 5.5, urgent: false },
+            { badgeBg: "#E8F2FF", badgeColor: "#0071E3", tag: "ทางเดินหายใจ", name: "คุณยายสมศรี", symptom: "หอบเหนื่อย • พ่นยาขยายหลอดลม", baseReward: 240, maxHp: 140, drainRate: 6.2, urgent: false },
+            { badgeBg: "#FFEBEB", badgeColor: "#D70015", tag: "ฉุกเฉิน ER", name: "เคสฉุกเฉิน ER", symptom: "ช็อกความดันตก • เปิดเส้นให้สารน้ำ IV", baseReward: 420, maxHp: 180, drainRate: 8.5, urgent: true },
+            { badgeBg: "#FFF4E5", badgeColor: "#B25E00", tag: "ทำแผล", name: "พี่บอส", symptom: "แผลฉีกขาด • ล้างแผลปลอดเชื้อ", baseReward: 260, maxHp: 130, drainRate: 5.8, urgent: false },
+            { badgeBg: "#E8F8EE", badgeColor: "#1B6B32", tag: "สารน้ำ I/O", name: "น้องมะลิ", symptom: "ขาดน้ำรุนแรง • ประเมิน I/O & ให้ ORS", baseReward: 290, maxHp: 150, drainRate: 6.5, urgent: false },
+            { badgeBg: "#FFEBEB", badgeColor: "#D70015", tag: "วิกฤต PICU", name: "เคสวิกฤต PICU", symptom: "SpO2 88% • ให้ออกซิเจน & เฝ้าระวังใกล้ชิด", baseReward: 500, maxHp: 210, drainRate: 9.2, urgent: true }
         ];
 
         let tycoonTimer = null;
@@ -2843,9 +2971,13 @@
                 const patPct = Math.max(0, Math.round(bed.patience ?? 100));
                 return `
                 <div class="p-3 rounded-2xl bg-white border ${bed.urgent ? 'border-[#FF3B30]/40 bg-[#FFEBEB]/30' : 'border-black/10'} shadow-2xs space-y-2">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-xl">${bed.emoji}</span>
+                            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:${bed.badgeBg || '#E8F2FF'}; color:${bed.badgeColor || '#0071E3'}">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.5 6.1 4.5 8.6 4.5C10.2 4.5 11.4 5.3 12 6.4C12.6 5.3 13.8 4.5 15.4 4.5C17.9 4.5 20 6.5 20 9.2C20 15.2 12 20.5 12 20.5Z" fill="currentColor"/>
+                                </svg>
+                            </span>
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-[#1D1D1F] truncate">เตียง ${idx + 1}: ${escapeHtml(bed.name)}</p>
                                 <p class="text-[10px] text-[#86868B] truncate">${escapeHtml(bed.symptom)}</p>
@@ -2964,7 +3096,6 @@
             );
         });
 
-        // Lazy-render รายการช่องกรอกเฉพาะตอนเปิด Dropdown เพื่อไม่ให้ค้างเมื่อมีหลายร้อยช่อง
         document.getElementById("templateSlotsDetailsBox")?.addEventListener("toggle", (e) => {
             if (e.target.open) {
                 renderTemplateSlotsListItems();
@@ -3061,7 +3192,6 @@
             }
         }
 
-        // สแกนช่องกรอกใน Word (.docx) อย่างแม่นยำ: จับทั้งช่องย่อยในบรรทัดเดียว (เช่น ชื่อ... อายุ... เพศ... HN...) และช่องตาราง
         function extractDocxSlotsDeep(xmlDoc) {
             const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
             const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS(wNs, "p"));
@@ -3083,7 +3213,6 @@
                     lastSectionHeading = trimmed;
                 }
 
-                // ตรวจสอบกรณีมีหลายช่องว่างในย่อหน้าเดียวกัน เช่น "ชื่อ-สกุล........ อายุ.... ปี เพศ.... HN...."
                 const inlineSubFields = [];
                 if (trimmed) {
                     const subPattern = /([^\n\.…_\[\]\(\)☐□:：]{1,45}?)[\s:：]*(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\)|☐|□)/g;
@@ -3226,7 +3355,6 @@
                 }
                 const mime = file.type || guessMimeType(file.name);
                 const isImage = mime.startsWith("image/");
-                // สร้าง Thumbnail เฉพาะ 16 ไฟล์แรกเพื่อไม่ให้เบราว์เซอร์ค้างเวลาอัปโหลดเยอะๆ
                 const shouldCreatePreview = isImage && appState.caseFiles.length < 16;
                 const previewUrl = shouldCreatePreview ? URL.createObjectURL(file) : null;
                 appState.caseFiles.push({
@@ -3794,7 +3922,6 @@ ${refPromptText}
                 const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
                 const paragraphs = Array.from(xmlClone.getElementsByTagNameNS(wNs, "p"));
 
-                // จัดกลุ่มช่องย่อยที่อยู่ในย่อหน้าเดียวกัน (replace_inline_multi)
                 const multiSlotsByPIdx = new Map();
                 appState.slots.forEach((slot, idx) => {
                     const resItem = appState.filledResults.find(r => r.id === slot.id) || appState.filledResults[idx];
@@ -3810,7 +3937,6 @@ ${refPromptText}
                     if (!p) return;
                     const existingRPr = p.getElementsByTagNameNS(wNs, "rPr")[0];
                     const fullText = Array.from(p.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("");
-                    // ลบ run เดิมในย่อหน้านั้นแล้วเขียนใหม่พร้อมเติมทุกช่องย่อยเรียงตามลำดับ
                     Array.from(p.getElementsByTagNameNS(wNs, "r")).forEach(r => r.remove());
 
                     let cursor = 0;
@@ -3864,7 +3990,6 @@ ${refPromptText}
                     }
                 });
 
-                // เติมช่องเดี่ยวและช่องตารางปกติ
                 appState.slots.forEach((slot, idx) => {
                     if (slot.mode === "replace_inline_multi") return;
                     const resItem = appState.filledResults.find(r => r.id === slot.id) || appState.filledResults[idx];
