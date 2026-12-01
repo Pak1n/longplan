@@ -815,8 +815,6 @@
                         </div>
                         <span id="progressPercentText" class="px-2.5 py-0.5 rounded-full bg-white text-[#D6336C] border border-[#FFCCD5] font-bold tabular-nums text-[11px] shadow-2xs">0%</span>
                     </div>
-                        <span id="progressPercentText" class="px-2 py-0.5 rounded-full bg-white text-[#D6336C] border border-[#FFCCD5] font-bold tabular-nums text-[11px]">0%</span>
-                    </div>
 
                     <div class="w-full h-3.5 bg-[#FFE5EC] rounded-full overflow-hidden p-0.5 border border-[#FFCCD5]/70 relative">
                         <div id="progressBarFill" class="h-full pink-cake-bar rounded-full transition-all duration-300 ease-out flex items-center justify-end pr-1" style="width: 6%">
@@ -991,26 +989,6 @@
 
     </main>
 
-    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (พร้อมรูปหน้าน้องพยาบาลสุดน่ารักแทนอิโมจิ) -->
-    <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
-        <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
-            <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#E8F2FF] to-[#FFF5F8] border border-[#0071E3]/20 flex items-center justify-center shadow-2xs relative">
-                <svg viewBox="0 0 64 64" class="w-9 h-9">
-                    <path d="M18 18 L22 9 H42 L46 18 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.2"/>
-                    <path d="M32 11 V16 M29.5 13.5 H34.5" stroke="#FF4D6D" stroke-width="2.2" stroke-linecap="round"/>
-                    <circle cx="32" cy="34" r="14.5" fill="#FFE8D6" stroke="#1D1D1F" stroke-width="1.8"/>
-                    <circle cx="27" cy="33" r="2.1" fill="#1D1D1F"/>
-                    <circle cx="37" cy="33" r="2.1" fill="#1D1D1F"/>
-                    <ellipse cx="23.5" cy="36.5" rx="2.5" ry="1.4" fill="#FF8FAB" opacity="0.8"/>
-                    <ellipse cx="40.5" cy="36.5" rx="2.5" ry="1.4" fill="#FF8FAB" opacity="0.8"/>
-                    <path d="M29 38.5 Q32 41.5 35 38.5" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M18 49 Q32 46 46 49 L50 61 H14 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.8"/>
-                </svg>
-                <span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#34C759] ring-2 ring-white"></span>
-            </div>
-            <div class="text-left">
-                <p class="text-xs font-bold text-[#1D1D1F] leading-tight">ปรึกษาน้องเนิส</p>
-                <p class="text-[10px] text-[#86868B]">ผู้ช่วยทางการพยาบาล</p>
     <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (มาสคอตแมวพยาบาลขนปุย 3D ใส่แว่น) -->
     <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#FFF5F8] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
@@ -1042,6 +1020,71 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] transition">
+                    ล้างแชท
+                </button>
+                <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition" title="ปิดหน้าต่างปรึกษา">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- แถบดึงข้อมูลแฟ้มประวัติผู้ป่วยประกอบการปรึกษา -->
+        <div class="px-4 sm:px-6 py-2.5 bg-white border-b border-black/5 shrink-0">
+            <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-xs font-semibold text-[#0071E3] shrink-0">ดึงข้อมูลแฟ้มประวัติผู้ป่วย:</span>
+                <select id="nurseChatCaseSelect" onchange="onSelectNurseChatCase()" class="flex-1 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                    <option value="">-- เลือกผู้ป่วยจากแฟ้มประวัติเพื่อดึงข้อมูลประกอบการถาม --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- พื้นที่ข้อความสนทนา -->
+        <div id="chatMessagesBox" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+            <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-3.5">
+                <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%] leading-relaxed">
+                    สวัสดีค่ะ ดิฉันน้องเนิส ผู้ช่วยทางการพยาบาล ยินดีให้คำปรึกษาด้านการวางแผนการพยาบาล การคำนวณขนาดยา และการแปลผลตรวจทางห้องปฏิบัติการค่ะ ท่านสามารถเลือกแฟ้มประวัติผู้ป่วยด้านบนหรือพิมพ์คำถามได้เลยค่ะ
+                </div>
+            </div>
+        </div>
+
+        <!-- ปุ่มคำถามด่วน -->
+        <div class="px-4 sm:px-6 py-2 bg-white/80 border-t border-black/5 shrink-0 overflow-x-auto">
+            <div class="max-w-3xl mx-auto flex items-center gap-2 whitespace-nowrap">
+                <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อวินิจฉัยการพยาบาลและกิจกรรมการพยาบาลที่สำคัญสำหรับผู้ป่วยรายนี้')" class="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] text-xs font-medium border border-[#0071E3]/15 transition">
+                    สรุปข้อวินิจฉัยการพยาบาล
+                </button>
+                <button type="button" onclick="sendQuickPrompt('ช่วยตรวจสอบขนาดยา ผลข้างเคียง และการเฝ้าระวังทางการพยาบาลของยาที่ผู้ป่วยได้รับ')" class="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] text-xs font-medium border border-[#0071E3]/15 transition">
+                    ตรวจสอบยาและการเฝ้าระวัง
+                </button>
+                <button type="button" onclick="sendQuickPrompt('ช่วยแปลผลตรวจทางห้องปฏิบัติการและจุดที่ควรติดตามเฝ้าระวังเป็นพิเศษ')" class="px-3 py-1 rounded-full bg-[#F5F9FF] hover:bg-[#E8F2FF] text-[#0071E3] text-xs font-medium border border-[#0071E3]/15 transition">
+                    แปลผล Lab และจุดเฝ้าระวัง
+                </button>
+            </div>
+        </div>
+
+        <!-- รายการไฟล์แนบในแชท -->
+        <div id="chatAttachedList" class="hidden px-4 sm:px-6 py-2 bg-white border-t border-black/5 shrink-0">
+            <div id="chatAttachedInner" class="max-w-3xl mx-auto flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- ช่องพิมพ์ข้อความและแนบไฟล์ -->
+        <div class="p-3 sm:p-4 bg-white border-t border-black/10 shrink-0">
+            <div class="max-w-3xl mx-auto flex items-end gap-2">
+                <label class="p-2.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบรูปภาพหรือเอกสารประกอบการปรึกษา">
+                    <input type="file" id="chatFileInput" multiple class="hidden">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                    </svg>
+                </label>
+                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถามทางการพยาบาล หรือสอบถามข้อมูลจากแฟ้มประวัติ..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm resize-none max-h-32"></textarea>
+                <button type="button" id="sendChatBtn" class="apple-btn-primary px-5 py-2.5 text-sm font-semibold shrink-0">
+                    ส่งข้อความ
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- โมดัลสร้างมายแมพ ธีมสีชมพู ลูกไม้ & ขนมเบเกอรี่ (รองรับส่งออก SVG/PNG แก้ไขต่อใน Canva) -->
     <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2.5 sm:p-4">
         <div class="bg-[#FFF8FA] rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border-2 border-[#FFCCD5] overflow-hidden">
@@ -5159,6 +5202,23 @@ ${refPromptText}
                 downloadMindMapSvgForCanva();
             }
             window.open("https://www.canva.com/create/mind-maps/", "_blank", "noopener,noreferrer");
+        };
+
+        window.toggleNurseChat = function(forceOpen) {
+            const win = document.getElementById("nurseChatWindow");
+            if (!win) return;
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : win.classList.contains("hidden");
+            if (shouldOpen) {
+                win.classList.remove("hidden");
+                const sel = document.getElementById("nurseChatCaseSelect");
+                if (sel && !sel.value && (appState.chatSelectedCaseId || appState.currentCaseId)) {
+                    sel.value = appState.chatSelectedCaseId || appState.currentCaseId;
+                    onSelectNurseChatCase();
+                }
+            } else {
+                win.classList.add("hidden");
+            }
+            updateBodyScrollLock();
         };
 
         window.openNurseChatWithCase = function(caseId) {
