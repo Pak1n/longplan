@@ -1053,7 +1053,7 @@
         </div>
     </div>
 
-    <!-- โมดัลสร้างมายแมพ (ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ) -->
+    <!-- โมดัลสร้างมายแมพ (สร้างได้อิสระ ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ) -->
     <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
             <div class="px-4 sm:px-6 py-3.5 bg-[#F5F5F7] border-b border-black/10 flex items-center justify-between shrink-0">
@@ -1070,7 +1070,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm sm:text-lg font-bold text-[#1D1D1F] leading-tight">สร้างมายแมพ (ขนาดกระดาษ A4)</h3>
-                        <p class="text-[11px] text-[#86868B]">ดึงจากแฟ้มประวัติ แนบไฟล์เพิ่ม หรือพิมพ์หัวข้อเอง แก้ไขข้อความและเพิ่มเส้นสายได้อิสระ</p>
+                        <p class="text-[11px] text-[#86868B]">พิมพ์หัวข้อเอง แนบไฟล์ช่วยสรุป หรือกดสร้างเองเพื่อเพิ่มหัวข้อและแตกเส้นสายได้อย่างอิสระ</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModalById('mindMapModal')" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B] transition">
@@ -1081,29 +1081,28 @@
             <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ -->
             <div class="p-3.5 sm:p-4 bg-white border-b border-black/10 space-y-3 shrink-0">
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                    <div class="sm:col-span-3">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">1. ดึงจากแฟ้มประวัติ:</label>
-                        <select id="mindMapCaseSelect" onchange="onSelectMindMapCase()" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-                            <option value="">-- พิมพ์หัวข้อเอง --</option>
-                        </select>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">1. แนบไฟล์ช่วยสรุป (ไม่บังคับ):</label>
+                        <div class="flex items-center gap-1.5">
+                            <label class="flex-1 px-3 py-2 rounded-xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/25 text-xs font-semibold text-[#0071E3] flex items-center justify-between cursor-pointer transition min-w-0">
+                                <span id="mmFilesCountLabel" class="truncate">แนบไฟล์รูป / PDF / Word</span>
+                                <span class="px-1.5 py-0.5 rounded bg-white text-[10px] shrink-0 ml-1">+ เลือกไฟล์</span>
+                                <input type="file" id="mmAttachFilesInput" multiple class="hidden">
+                            </label>
+                            <button type="button" id="mmClearFilesBtn" onclick="clearMindMapAttachedFiles()" class="hidden px-2.5 py-2 rounded-xl bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] text-xs font-bold shrink-0 transition" title="ล้างไฟล์แนบ">
+                                ✕
+                            </button>
+                        </div>
                     </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">2. แนบไฟล์ช่วยสรุป (ถ้ามี):</label>
-                        <label class="w-full px-3 py-2 rounded-xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/25 text-xs font-semibold text-[#0071E3] flex items-center justify-between cursor-pointer transition">
-                            <span id="mmFilesCountLabel" class="truncate">แนบไฟล์รูป / PDF / Word</span>
-                            <span class="px-1.5 py-0.5 rounded bg-white text-[10px]">+ เลือกไฟล์</span>
-                            <input type="file" id="mmAttachFilesInput" multiple class="hidden">
-                        </label>
-                    </div>
-                    <div class="sm:col-span-6">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">3. หัวข้อหลักหรือรายละเอียดที่ต้องการสร้างมายแมพ (ขนาด A4):</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="mindMapTopicInput" placeholder="เช่น แผนการพยาบาลผู้ป่วยโรคปอดอักเสบ..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                    <div class="sm:col-span-8">
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">2. พิมพ์หัวข้อหลักหรือรายละเอียดที่ต้องการสร้างมายแมพ (ขนาด A4):</label>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                            <input type="text" id="mindMapTopicInput" placeholder="พิมพ์หัวข้ออิสระ เช่น แผนการพยาบาลโรคปอดอักเสบ, สรุปเนื้อหาสอบ, แผนงาน..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
                             <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-4 py-2 text-xs font-bold shrink-0">
                                 สร้างมายแมพ
                             </button>
-                            <button type="button" onclick="initBlankEditableMindMap()" class="px-3 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold shrink-0 border border-black/10 transition" title="สร้างแบบกำหนดหัวข้อเองทั้งหมด">
-                                + สร้างเอง
+                            <button type="button" onclick="initBlankEditableMindMap()" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold shrink-0 border border-black/10 transition" title="สร้างแบบกำหนดหัวข้อเองทั้งหมด">
+                                + สร้างเองอิสระ
                             </button>
                         </div>
                     </div>
@@ -1199,7 +1198,7 @@
                 <div id="mindMapCanvasPreview" class="w-full overflow-x-auto flex items-center justify-center">
                     <div class="text-center p-8 rounded-3xl bg-white border border-black/10 max-w-md space-y-2 shadow-2xs">
                         <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพขนาดกระดาษ A4</p>
-                        <p class="text-xs text-[#86868B] leading-relaxed">เลือกแฟ้มประวัติผู้ป่วย แนบไฟล์เพิ่ม หรือกด <strong>"+ สร้างเอง"</strong> เพื่อเพิ่มหัวข้อและแตกเส้นสายได้ตามต้องการ</p>
+                        <p class="text-xs text-[#86868B] leading-relaxed">พิมพ์หัวข้ออิสระด้านบน แนบไฟล์ช่วยสรุป หรือกด <strong>"+ สร้างเองอิสระ"</strong> เพื่อเพิ่มหัวข้อและแตกเส้นสายได้ตามต้องการ</p>
                     </div>
                 </div>
 
@@ -4340,7 +4339,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ระบบสร้าง Mind Map (ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ)
+        // ระบบสร้าง Mind Map (สร้างได้อิสระ ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ)
         // ============================================================================
         let currentMindMapData = null;
         let currentMindMapSvgString = "";
@@ -4354,8 +4353,18 @@ ${refPromptText}
                 mindMapAttachedFiles = files;
                 const lbl = document.getElementById("mmFilesCountLabel");
                 if (lbl) lbl.textContent = `เลือกแล้ว ${files.length} ไฟล์`;
+                document.getElementById("mmClearFilesBtn")?.classList.remove("hidden");
             }
         });
+
+        window.clearMindMapAttachedFiles = function() {
+            mindMapAttachedFiles = [];
+            const inp = document.getElementById("mmAttachFilesInput");
+            if (inp) inp.value = "";
+            const lbl = document.getElementById("mmFilesCountLabel");
+            if (lbl) lbl.textContent = "แนบไฟล์รูป / PDF / Word";
+            document.getElementById("mmClearFilesBtn")?.classList.add("hidden");
+        };
 
         const MINDMAP_THEME_PRESETS = {
             pink:     { primary: "#FF758F", bg: "#FFF5F8", text: "#3D2C33", cardBg: "#FFFFFF", headerBg: "#FFE5EC", accent: "#FFB3C6" },
@@ -4422,17 +4431,15 @@ ${refPromptText}
         };
 
         window.initBlankEditableMindMap = function() {
-            const topicText = (document.getElementById("mindMapTopicInput")?.value || "").trim() || "แผนการดูแลรักษาและพยาบาล";
+            const topicText = (document.getElementById("mindMapTopicInput")?.value || "").trim() || "หัวข้อหลักของมายแมพ";
             currentMindMapData = {
                 centralTopic: topicText,
-                subtitle: "Med Plan Studio (A4)",
+                subtitle: "A4 Mind Map",
                 branches: [
-                    { title: "1. อาการสำคัญ & ประวัติ", points: ["ระบุอาการนำที่มาโรงพยาบาล", "ประวัติการเจ็บป่วยปัจจุบัน"] },
-                    { title: "2. การวินิจฉัยโรค", points: ["ระบุการวินิจฉัยหลัก", "พยาธิสภาพที่เกี่ยวข้อง"] },
-                    { title: "3. สัญญาณชีพ & ผล Lab", points: ["T / P / R / BP / SpO2", "ค่าตรวจทางห้องปฏิบัติการที่สำคัญ"] },
-                    { title: "4. แผนการรักษา & ยา", points: ["ชื่อยา ขนาดยา และวิธีให้", "สารน้ำและการรักษาอื่นๆ"] },
-                    { title: "5. ข้อวินิจฉัยการพยาบาล", points: ["กิจกรรมการพยาบาลหลัก", "เกณฑ์การประเมินผล"] },
-                    { title: "6. การเฝ้าระวัง & คำแนะนำ", points: ["อาการผิดปกติที่ต้องรายงานแพทย์", "คำแนะนำการดูแลต่อเนื่อง"] }
+                    { title: "1. หัวข้อย่อยที่ 1", points: ["รายละเอียดจุดที่ 1", "รายละเอียดจุดที่ 2"] },
+                    { title: "2. หัวข้อย่อยที่ 2", points: ["รายละเอียดจุดที่ 1", "รายละเอียดจุดที่ 2"] },
+                    { title: "3. หัวข้อย่อยที่ 3", points: ["รายละเอียดจุดที่ 1", "รายละเอียดจุดที่ 2"] },
+                    { title: "4. หัวข้อย่อยที่ 4", points: ["รายละเอียดจุดที่ 1", "รายละเอียดจุดที่ 2"] }
                 ]
             };
             currentMindMapTitle = topicText.replace(/[^\w\u0E00-\u0E7F-]/g, "_");
@@ -4524,35 +4531,20 @@ ${refPromptText}
             rerenderCurrentMindMap();
         };
 
-        window.openMindMapModal = function(preselectedCaseId = "") {
+        window.openMindMapModal = function(preselectedTopic = "") {
             if (!requireAuthAction()) return;
-            const sel = document.getElementById("mindMapCaseSelect");
-            const visibleCases = getVisibleCasesForCurrentUser();
-            if (sel) {
-                sel.innerHTML = `<option value="">-- พิมพ์หัวข้อเอง --</option>` +
-                    visibleCases.map(c => `<option value="${c.id}">${escapeHtml(c.patientName)} (${escapeHtml(c.planType)})</option>`).join("");
-                const targetId = preselectedCaseId || appState.currentCaseId || "";
-                if (targetId && visibleCases.some(c => c.id === targetId)) {
-                    sel.value = targetId;
-                    onSelectMindMapCase();
-                }
+            const topicInp = document.getElementById("mindMapTopicInput");
+            if (topicInp && preselectedTopic) {
+                topicInp.value = preselectedTopic;
             }
             openModalById("mindMapModal");
         };
 
         window.openMindMapWithCase = function(caseId) {
             closeModalById("historyModal");
-            openMindMapModal(caseId);
-        };
-
-        window.onSelectMindMapCase = function() {
-            const sel = document.getElementById("mindMapCaseSelect");
-            const topicInp = document.getElementById("mindMapTopicInput");
-            if (!sel || !topicInp) return;
-            const target = appState.caseLogs.find(c => c.id === sel.value);
-            if (target) {
-                topicInp.value = `แผนการดูแลรักษาและพยาบาล: ${target.patientName} (${target.symptoms || target.planType})`;
-            }
+            const target = appState.caseLogs.find(c => c.id === caseId);
+            const topic = target ? `แผนการดูแลรักษาและพยาบาล: ${target.patientName} (${target.symptoms || target.planType})` : "";
+            openMindMapModal(topic);
         };
 
         function wrapMindMapLines(text, maxCharsPerLine = 26, maxLines = 4) {
@@ -4679,8 +4671,8 @@ ${refPromptText}
             }
 
             const fontSize = count > 8 ? Math.max(10, baseFontSize - 2) : count > 6 ? Math.max(11, baseFontSize - 1) : baseFontSize;
-            const centerTitleLines = wrapMindMapLines(mapData.centralTopic || "แผนการพยาบาล", 20, 3);
-            const centerSubtitleLines = wrapMindMapLines(mapData.subtitle || "Med Plan Studio", 24, 2);
+            const centerTitleLines = wrapMindMapLines(mapData.centralTopic || "หัวข้อหลัก", 20, 3);
+            const centerSubtitleLines = wrapMindMapLines(mapData.subtitle || "", 24, 2);
 
             let connectorsSvg = "";
             let branchesSvg = "";
@@ -4796,30 +4788,20 @@ ${refPromptText}
             }
 
             const topicInp = document.getElementById("mindMapTopicInput");
-            const selectedCaseId = document.getElementById("mindMapCaseSelect")?.value;
-            const targetCase = appState.caseLogs.find(c => c.id === selectedCaseId);
-            const topicText = (topicInp?.value || "").trim() || (targetCase ? `แผนการพยาบาล: ${targetCase.patientName}` : (mindMapAttachedFiles.length > 0 ? "สรุปข้อมูลจากไฟล์ที่แนบ" : ""));
+            const topicText = (topicInp?.value || "").trim() || (mindMapAttachedFiles.length > 0 ? "สรุปข้อมูลสำคัญจากเอกสารที่แนบ" : "");
 
             if (!topicText) {
-                showMessage("กรุณาเลือกแฟ้มประวัติผู้ป่วย แนบไฟล์ หรือพิมพ์หัวข้อที่ต้องการสร้างมายแมพก่อนครับ", "error");
+                showMessage("กรุณาพิมพ์หัวข้อที่ต้องการสร้างมายแมพ แนบไฟล์ หรือกดปุ่ม '+ สร้างเองอิสระ' ครับ", "error");
                 return;
             }
 
             const btn = document.getElementById("generateMindMapBtn");
             const previewBox = document.getElementById("mindMapCanvasPreview");
             btn.disabled = true;
-            btn.textContent = "กำลังสร้าง...";
-            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#0071E3] animate-pulse">กำลังอ่านข้อมูลและจัดโครงสร้างมายแมพขนาดกระดาษ A4...</div>`;
+            btn.textContent = "กำลังประมวลผล...";
+            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#0071E3] animate-pulse">กำลังประมวลผลและจัดโครงสร้างมายแมพขนาดกระดาษ A4...</div>`;
 
             try {
-                let contextStr = "";
-                if (targetCase) {
-                    const fieldsSummary = (targetCase.fieldsSnapshot || []).slice(0, 30)
-                        .map(f => `- ${f.label}: ${f.answer}`)
-                        .join("\n");
-                    contextStr = `\nข้อมูลจากแฟ้มประวัติผู้ป่วย:\n- ชื่อผู้ป่วย: ${targetCase.patientName}\n- อาการ/วินิจฉัย: ${targetCase.symptoms}\n- การรักษาและยา: ${targetCase.treatment}\n- กิจกรรมวันนี้: ${targetCase.dailyAction}\n${fieldsSummary}`;
-                }
-
                 const parts = [];
                 for (const file of mindMapAttachedFiles) {
                     const lowerName = file.name.toLowerCase();
@@ -4839,9 +4821,9 @@ ${refPromptText}
                     }
                 }
 
-                const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญในการสรุปข้อมูลเป็น Mind Map ทางการพยาบาลที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
-จงสรุปหัวข้อ "${topicText}" ${contextStr}
-ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map ขนาดกระดาษ A4 โดยแตกกิ่งหลัก 6 ถึง 8 กิ่งตามความครอบคลุมของเนื้อหา (เช่น 1. ข้อมูลทั่วไปและอาการสำคัญ 2. พยาธิสภาพและการวินิจฉัย 3. ผลตรวจทางห้องปฏิบัติการ 4. สัญญาณชีพและการประเมิน 5. แผนการรักษาและยา 6. ข้อวินิจฉัยการพยาบาล 7. กิจกรรมการพยาบาล 8. การเฝ้าระวังและคำแนะนำก่อนกลับบ้าน)
+                const prompt = `คุณคือผู้เชี่ยวชาญในการสรุปและจัดระบบข้อมูลเป็น Mind Map ที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
+จงสรุปหัวข้อ "${topicText}" จากความรู้และเอกสารที่แนบ (ถ้ามี)
+ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map ขนาดกระดาษ A4 โดยแตกกิ่งหลัก 6 ถึง 8 กิ่งตามความเหมาะสมของหัวข้อ
 โดยแต่ละกิ่งให้มีจุดสรุปสั้นๆ 3-4 ข้อ ข้อละไม่เกิน 45 ตัวอักษร`;
 
                 parts.push({ text: prompt });
@@ -5835,8 +5817,8 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
             renderChatAttachments();
 
             const typingEl = document.createElement("div");
-            typingEl.className = "text-xs text-[#86868B] animate-pulse";
-            typingEl.textContent = "น้องเนิสกำลังวิเคราะห์ข้อมูลจากแฟ้มประวัติและเรียบเรียงคำตอบ...";
+            typingEl.className = "inline-flex items-center gap-2 bg-white rounded-3xl rounded-tl-md px-4 py-2.5 text-xs text-[#86868B] border border-black/5 shadow-2xs animate-pulse";
+            typingEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#0071E3] animate-ping"></span><span>กำลังประมวลผล...</span>`;
             innerBox.appendChild(typingEl);
             scrollBox.scrollTop = scrollBox.scrollHeight;
 
