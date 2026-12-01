@@ -332,7 +332,7 @@
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="syncDriveNowBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] transition">
-                        ☁️ ซิงค์แฟ้มประวัติทันที
+                        ☁️ ซิงค์ข้อมูลทั้งหมดทันที
                     </button>
                     <button type="button" id="refreshDriveTokenBtn" onclick="loginAdminViaGoogleOnly()" class="px-3 py-2 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
                         🔄 รีเฟรชสิทธิ์
@@ -1002,7 +1002,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔄 ลิงก์ตัวกลางซิงค์ข้ามเครื่องถาวร (Apps Script Web App URL - แนะนำ)</label>
-                        <p class="text-[11px] text-[#86868B] mb-1.5">หากใส่ URL ของ Google Apps Script ที่เชื่อมกับ Drive ของคุณ แฟ้มประวัติจะซิงค์ข้ามเครื่องให้ลูกทีมทุกคนได้ตลอด 24 ชม. ไม่มีวันหมดอายุ (ระบบจะแนบไปในรหัสเชิญ <code>MP-...</code> ให้อัตโนมัติ)</p>
+                        <p class="text-[11px] text-[#86868B] mb-1.5">หากใส่ URL ของ Google Apps Script ที่เชื่อมกับ Drive ของคุณ แฟ้มประวัติและรายชื่อบัญชีจะซิงค์ข้ามเครื่องให้ลูกทีมทุกคนได้ตลอด 24 ชม. (ระบบจะแนบไปในรหัสเชิญ <code>MP-...</code> ให้อัตโนมัติ)</p>
                         <input type="url" id="driveAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                 </div>
@@ -1057,7 +1057,7 @@
 
                 <!-- แผงควบคุมสำหรับแอดมิน -->
                 <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-3">
-                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: เจนบัญชีให้เพื่อน (เชื่อมต่อ Drive & ซิงค์ข้ามเครื่องอัตโนมัติ)</p>
+                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: เจนบัญชีให้เพื่อน & จัดการรายชื่อสมาชิก</p>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewUsername" placeholder="ตั้ง Username (เช่น nurse01)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewPassword" placeholder="ตั้งรหัสผ่าน (เช่น 123456)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
@@ -1073,6 +1073,15 @@
                         <p class="font-bold text-[#1B6B32]">✅ เจนบัญชีสำเร็จ! ส่งข้อความด้านล่างให้เพื่อนล็อกอินได้เลย:</p>
                         <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
                         <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกชื่อผู้ใช้ & รหัสส่งให้เพื่อน</button>
+                    </div>
+
+                    <!-- รายชื่อบัญชีทั้งหมดที่แอดมินสร้างไว้ (ดูและลบได้) -->
+                    <div class="pt-2 border-t border-black/10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold text-[#1D1D1F]">👥 รายชื่อบัญชีผู้ใช้งานที่สร้างไว้ (<span id="adminUsersCountText">0</span> บัญชี)</p>
+                            <button type="button" onclick="refreshAdminUsersList()" class="text-[11px] font-semibold text-[#0071E3] hover:underline">🔄 รีเฟรชรายชื่อ</button>
+                        </div>
+                        <div id="adminManagedUsersList" class="space-y-2 max-h-52 overflow-y-auto pr-0.5"></div>
                     </div>
 
                     <div class="pt-1 flex flex-wrap gap-2">
@@ -1161,10 +1170,9 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Email Only & Cross-Device Sync
+        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Email Only & User Management
         // ============================================================================
         const defaultApiKey = "";
-        // กำหนดอีเมล Google ของแอดมินคนเดียวที่นี่ (หรือตั้งค่าใน ⚙️ ระบบจะล็อกเฉพาะอีเมลนี้เท่านั้น)
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
@@ -1172,7 +1180,6 @@
         let driveDbFileId = localStorage.getItem("lp_server_drive_file_id") || null;
         let googleTokenClient = null;
 
-        // ล้างค่า legacy admin password hash ออกถาวร (บังคับให้แอดมินล็อกอินผ่านอีเมล Google บัญชีเดียวเท่านั้น)
         localStorage.removeItem("lp_custom_admin_pw_hash");
 
         const appState = {
@@ -1206,7 +1213,6 @@
             chatAttachments: []
         };
 
-        // หากเคยค้างสถานะ admin ที่ไม่ได้ยืนยันผ่านอีเมล Google ให้รีเซ็ตทันที
         if (appState.currentUser && normalizeUserKey(appState.currentUser.username) === "admin" && !appState.currentUser.verifiedGoogleEmail) {
             appState.currentUser = null;
             localStorage.removeItem("lp_current_user");
@@ -1547,7 +1553,7 @@
                         updateUserUI();
                         await loadDriveBrowserLists();
                         closeModalById("authModal");
-                        showMessage(`เข้าสู่ระบบแอดมินด้วยบัญชี ${escapeHtml(verifiedEmail)} สำเร็จ! แฟ้มประวัติทั้งหมดซิงค์กับ Google Drive เรียบร้อยครับ`, "success");
+                        showMessage(`เข้าสู่ระบบแอดมินด้วยบัญชี ${escapeHtml(verifiedEmail)} สำเร็จ! ข้อมูลทั้งหมดซิงค์กับ Google Drive เรียบร้อยครับ`, "success");
                     } catch (e) {
                         appState.currentUser = null;
                         localStorage.removeItem("lp_current_user");
@@ -1656,13 +1662,22 @@
             return Array.from(byPatient.values()).sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
         }
 
-        // ซิงค์แฟ้มประวัติข้ามเครื่องผ่านทั้ง Google Drive OAuth, Apps Script Web App และ Drive API Read Key
+        function applyDeletedUsersFilter(usersObj, deletedUsersSet) {
+            const cleaned = {};
+            Object.entries(usersObj || {}).forEach(([k, val]) => {
+                if (val && !deletedUsersSet.has(k)) {
+                    cleaned[k] = val;
+                }
+            });
+            return cleaned;
+        }
+
         async function syncCasesAcrossDevices() {
             const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+            const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
             appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
 
-            // 1. ซิงค์ผ่าน Google Apps Script Web App (ทำงานได้ทุกเครื่องตลอด 24 ชม. ไม่มีวันหมดอายุ)
             if (appState.driveAppsScriptUrl) {
                 try {
                     const getRes = await fetch(appState.driveAppsScriptUrl, { cache: "no-store" });
@@ -1670,16 +1685,26 @@
                         const remoteDb = await safeParseJsonText(await getRes.text());
                         if (remoteDb) {
                             (remoteDb.deletedIds || []).forEach(id => deletedSet.add(id));
+                            (remoteDb.deletedUserKeys || []).forEach(uk => deletedUsersSet.add(uk));
                             localStorage.setItem("lp_deleted_case_ids", JSON.stringify(Array.from(deletedSet)));
+                            localStorage.setItem("lp_deleted_user_keys", JSON.stringify(Array.from(deletedUsersSet)));
+
+                            const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+                            const mergedUsers = applyDeletedUsersFilter({ ...localUsers, ...(remoteDb.users || {}) }, deletedUsersSet);
+                            localStorage.setItem("lp_local_users_map", JSON.stringify(mergedUsers));
+
                             appState.caseLogs = deduplicateCasesByPatient([...(remoteDb.cases || []), ...appState.caseLogs], deletedSet);
                             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
                         }
                     }
+                    const currentUsers = applyDeletedUsersFilter(JSON.parse(localStorage.getItem("lp_local_users_map") || "{}"), deletedUsersSet);
                     await fetch(appState.driveAppsScriptUrl, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
                             action: "sync",
+                            users: currentUsers,
+                            deletedUserKeys: Array.from(deletedUsersSet).slice(-200),
                             cases: appState.caseLogs,
                             deletedIds: Array.from(deletedSet).slice(-200),
                             updatedAt: Date.now()
@@ -1690,22 +1715,29 @@
                 }
             }
 
-            // 2. ซิงค์ผ่าน Google Drive OAuth Token (ของแอดมินหรือจากรหัสเชิญ)
             if (appState.googleAccessToken) {
                 await syncAllStateFromGoogleDrive();
                 await pushAllStateToGoogleDrive();
             } else if (driveDbFileId && (appState.driveReadApiKey || getActiveApiKeys()[0])) {
-                // 3. Fallback อ่านไฟล์ฐานข้อมูลบน Drive ด้วย API Key หาก Token ชั่วคราวหมดอายุ
                 try {
                     const rKey = appState.driveReadApiKey || getActiveApiKeys()[0];
                     const r = await fetch(`https://www.googleapis.com/drive/v3/files/${driveDbFileId}?alt=media&key=${encodeURIComponent(rKey)}`);
                     if (r.ok) {
                         const remoteDb = await safeParseJsonText(await r.text());
-                        if (remoteDb?.cases) {
+                        if (remoteDb) {
                             (remoteDb.deletedIds || []).forEach(id => deletedSet.add(id));
+                            (remoteDb.deletedUserKeys || []).forEach(uk => deletedUsersSet.add(uk));
                             localStorage.setItem("lp_deleted_case_ids", JSON.stringify(Array.from(deletedSet)));
-                            appState.caseLogs = deduplicateCasesByPatient([...remoteDb.cases, ...appState.caseLogs], deletedSet);
-                            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                            localStorage.setItem("lp_deleted_user_keys", JSON.stringify(Array.from(deletedUsersSet)));
+
+                            const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+                            const mergedUsers = applyDeletedUsersFilter({ ...localUsers, ...(remoteDb.users || {}) }, deletedUsersSet);
+                            localStorage.setItem("lp_local_users_map", JSON.stringify(mergedUsers));
+
+                            if (remoteDb.cases) {
+                                appState.caseLogs = deduplicateCasesByPatient([...remoteDb.cases, ...appState.caseLogs], deletedSet);
+                                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                            }
                         }
                     }
                 } catch (e) {}
@@ -1774,7 +1806,7 @@
                 if (data.files && data.files.length > 0) {
                     driveDbFileId = data.files[0].id;
                 } else {
-                    const initialDb = { users: {}, cases: appState.caseLogs, deletedIds: [], tycoon: tycoonState, updatedAt: Date.now() };
+                    const initialDb = { users: {}, deletedUserKeys: [], cases: appState.caseLogs, deletedIds: [], tycoon: tycoonState, updatedAt: Date.now() };
                     const uploaded = await uploadBinaryFileToDrive(
                         new Blob([JSON.stringify(initialDb, null, 2)], { type: "application/json" }),
                         DRIVE_DB_FILE_NAME,
@@ -1792,10 +1824,10 @@
 
         async function readDriveDatabaseJson() {
             const fileId = await ensureDriveDatabaseFolderAndFile();
-            if (!fileId) return { users: {}, cases: [], deletedIds: [], tycoon: null };
+            if (!fileId) return { users: {}, deletedUserKeys: [], cases: [], deletedIds: [], tycoon: null };
             const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
-            if (!res.ok) return { users: {}, cases: [], deletedIds: [], tycoon: null };
-            return (await safeParseJsonText(await res.text())) || { users: {}, cases: [], deletedIds: [], tycoon: null };
+            if (!res.ok) return { users: {}, deletedUserKeys: [], cases: [], deletedIds: [], tycoon: null };
+            return (await safeParseJsonText(await res.text())) || { users: {}, deletedUserKeys: [], cases: [], deletedIds: [], tycoon: null };
         }
 
         async function writeDriveDatabaseJson(dbPayload) {
@@ -1830,8 +1862,14 @@
             if (!appState.googleAccessToken) return;
             try {
                 const db = await readDriveDatabaseJson();
+                const deletedUsersSet = new Set([
+                    ...JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"),
+                    ...(db.deletedUserKeys || [])
+                ]);
+                localStorage.setItem("lp_deleted_user_keys", JSON.stringify(Array.from(deletedUsersSet)));
+
                 const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
-                const mergedUsers = { ...localUsers, ...(db.users || {}) };
+                const mergedUsers = applyDeletedUsersFilter({ ...localUsers, ...(db.users || {}) }, deletedUsersSet);
                 localStorage.setItem("lp_local_users_map", JSON.stringify(mergedUsers));
 
                 const deletedSet = new Set([
@@ -1858,12 +1896,17 @@
             if (!appState.googleAccessToken) return;
             try {
                 const db = await readDriveDatabaseJson();
+                const deletedUsersSet = new Set([
+                    ...JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"),
+                    ...(db.deletedUserKeys || [])
+                ]);
                 const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
                 const deletedSet = new Set([
                     ...JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"),
                     ...(db.deletedIds || [])
                 ]);
-                db.users = { ...(db.users || {}), ...localUsers };
+                db.users = applyDeletedUsersFilter({ ...(db.users || {}), ...localUsers }, deletedUsersSet);
+                db.deletedUserKeys = Array.from(deletedUsersSet).slice(-200);
                 db.deletedIds = Array.from(deletedSet).slice(-200);
                 db.cases = deduplicateCasesByPatient([...(db.cases || []), ...appState.caseLogs], deletedSet);
                 db.tycoon = tycoonState;
@@ -1875,11 +1918,14 @@
         }
 
         async function cloudGetUser(safeUserKey) {
+            const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
+            if (deletedUsersSet.has(safeUserKey)) return null;
+
             const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
             if (appState.googleAccessToken) {
                 try {
                     const db = await readDriveDatabaseJson();
-                    if (db.users && db.users[safeUserKey]) {
+                    if (db.users && db.users[safeUserKey] && !deletedUsersSet.has(safeUserKey)) {
                         localUsers[safeUserKey] = db.users[safeUserKey];
                         localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
                         return db.users[safeUserKey];
@@ -1890,19 +1936,118 @@
         }
 
         async function cloudSaveUser(safeUserKey, userRecord) {
+            const deletedUsersList = JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]").filter(k => k !== safeUserKey);
+            localStorage.setItem("lp_deleted_user_keys", JSON.stringify(deletedUsersList));
+
             const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
             localUsers[safeUserKey] = userRecord;
             localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+
             if (appState.googleAccessToken) {
                 await pushAllStateToGoogleDrive();
             }
+            if (appState.driveAppsScriptUrl) {
+                try {
+                    await fetch(appState.driveAppsScriptUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "sync",
+                            users: localUsers,
+                            deletedUserKeys: deletedUsersList,
+                            cases: appState.caseLogs,
+                            updatedAt: Date.now()
+                        })
+                    });
+                } catch (e) {}
+            }
         }
+
+        // แอดมินจัดการรายชื่อบัญชีทั้งหมด (แสดง, คัดลอกรหัสซ้ำ, ลบบัญชี)
+        window.renderAdminManagedUsersList = function() {
+            const listEl = document.getElementById("adminManagedUsersList");
+            const countEl = document.getElementById("adminUsersCountText");
+            if (!listEl || !countEl) return;
+
+            const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
+            const usersMap = applyDeletedUsersFilter(JSON.parse(localStorage.getItem("lp_local_users_map") || "{}"), deletedUsersSet);
+            const entries = Object.entries(usersMap).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+            countEl.textContent = entries.length;
+
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="p-3 rounded-xl bg-white border border-black/5 text-center text-[11px] text-[#86868B]">ยังไม่มีบัญชีสมาชิกที่สร้างไว้</div>`;
+                return;
+            }
+
+            listEl.innerHTML = entries.map(([safeKey, u]) => {
+                const createdStr = u.createdAt
+                    ? new Date(u.createdAt).toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" })
+                    : "-";
+                return `
+                <div class="p-2.5 rounded-xl bg-white border border-black/10 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-bold text-[#1D1D1F] truncate">${escapeHtml(u.displayName || u.username)}</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-[#E8F2FF] text-[#0071E3] text-[10px] font-mono">@${escapeHtml(u.username)}</span>
+                        </div>
+                        <p class="text-[10px] text-[#86868B] mt-0.5">🏥 วอร์ด: ${escapeHtml(u.ward || "ทั่วไป")} • สร้างเมื่อ: ${escapeHtml(createdStr)}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${u.inviteCode ? `
+                            <button type="button" onclick="copyStoredUserInviteCode('${safeKey}')" class="px-2 py-1 rounded-lg bg-[#E8F8EE] hover:bg-[#D5F2E0] text-[#1B6B32] text-[10px] font-semibold transition" title="คัดลอกรหัสเชิญส่งให้เพื่อน">
+                                📋 คัดลอกรหัส
+                            </button>
+                        ` : ""}
+                        <button type="button" onclick="adminDeleteUserAccount('${safeKey}')" class="px-2 py-1 rounded-lg bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] text-[10px] font-semibold transition" title="ลบบัญชีผู้ใช้งานนี้">
+                            🗑️ ลบ
+                        </button>
+                    </div>
+                </div>`;
+            }).join("");
+        };
+
+        window.copyStoredUserInviteCode = function(safeKey) {
+            const usersMap = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+            const u = usersMap[safeKey];
+            if (!u || !u.inviteCode) return;
+            const msg = `บัญชีเข้าใช้งาน Med Plan Studio\nUsername: ${u.username}\nรหัสเข้าใช้งาน (วางในช่องรหัสผ่าน): ${u.inviteCode}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg).catch(() => {});
+            }
+            showAuthInlineAlert(`คัดลอกชื่อผู้ใช้และรหัสของ "@${escapeHtml(u.username)}" เรียบร้อยแล้วครับ!`, false);
+        };
+
+        window.refreshAdminUsersList = async function() {
+            if (!isCurrentUserAdmin()) return;
+            showAuthInlineAlert("กำลังรีเฟรชรายชื่อบัญชีจาก Google Drive...", false);
+            await syncCasesAcrossDevices();
+            renderAdminManagedUsersList();
+            showAuthInlineAlert("อัปเดตรายชื่อบัญชีล่าสุดเรียบร้อยแล้วครับ", false);
+        };
+
+        window.adminDeleteUserAccount = async function(safeKey) {
+            if (!isCurrentUserAdmin()) return;
+            const localUsers = JSON.parse(localStorage.getItem("lp_local_users_map") || "{}");
+            const targetUser = localUsers[safeKey];
+            const labelName = targetUser ? `${targetUser.displayName || targetUser.username} (@${targetUser.username})` : safeKey;
+
+            const deletedUsersList = JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]");
+            if (!deletedUsersList.includes(safeKey)) deletedUsersList.push(safeKey);
+            localStorage.setItem("lp_deleted_user_keys", JSON.stringify(deletedUsersList));
+
+            delete localUsers[safeKey];
+            localStorage.setItem("lp_local_users_map", JSON.stringify(localUsers));
+            renderAdminManagedUsersList();
+
+            await syncCasesAcrossDevices();
+            showAuthInlineAlert(`ลบบัญชี "${escapeHtml(labelName)}" ออกจากระบบและฐานข้อมูลเรียบร้อยแล้วครับ`, false);
+        };
 
         function updateDriveConnectionUI() {
             const isAdmin = isCurrentUserAdmin();
             const adminSection = document.getElementById("adminOnlyDriveSection");
 
-            // แสดงศูนย์ควบคุม Drive เฉพาะแอดมินที่ล็อกอินด้วยอีเมล Google ที่กำหนดเท่านั้น
             if (adminSection) adminSection.classList.toggle("hidden", !isAdmin);
             if (!isAdmin) return;
 
@@ -1948,7 +2093,8 @@
 
         document.getElementById("syncDriveNowBtn")?.addEventListener("click", async () => {
             await syncCasesAcrossDevices();
-            showMessage("ซิงค์แฟ้มประวัติทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
+            renderAdminManagedUsersList();
+            showMessage("ซิงค์ข้อมูลบัญชีและแฟ้มประวัติทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("refreshDriveListBtn")?.addEventListener("click", loadDriveBrowserLists);
@@ -2062,6 +2208,7 @@
                 authTabs.classList.add("hidden");
                 if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
                 if (adminClearBtn) adminClearBtn.classList.toggle("hidden", !isAdmin);
+                if (isAdmin) renderAdminManagedUsersList();
                 document.getElementById("authModalTitle").textContent = isAdmin ? "👑 โปรไฟล์แอดมิน (Google Account)" : "โปรไฟล์ผู้ใช้งาน";
                 document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username}`;
                 document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
@@ -2171,13 +2318,16 @@
             try {
                 const safeUserKey = normalizeUserKey(username);
 
-                // ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่าน 100% — บังคับเข้าด้วยบัญชี Google เดียวเท่านั้น
                 if (safeUserKey === "admin") {
                     switchAuthMode("admin");
                     throw new Error("ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่านแล้ว กรุณากดปุ่ม 'ยืนยันตัวตนแอดมินด้วยบัญชี Google' ด้านล่างครับ");
                 }
 
-                // ถอดรหัสเชิญจากแอดมิน (มาพร้อมตัวเชื่อม Drive และ Apps Script สำหรับซิงค์ข้ามเครื่องอัตโนมัติ)
+                const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
+                if (deletedUsersSet.has(safeUserKey)) {
+                    throw new Error("บัญชีผู้ใช้งานนี้ถูกแอดมินลบออกจากระบบแล้ว กรุณาติดต่อแอดมินครับ");
+                }
+
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken) {
                     if (normalizeUserKey(decodedToken.u) !== safeUserKey) {
@@ -2204,11 +2354,21 @@
                         sessionStorage.setItem("lp_google_access_token", decodedToken.t);
                         localStorage.setItem("lp_admin_drive_bridge_token", decodedToken.t);
                     }
+
+                    // ตรวจสอบจากคลาวด์ก่อนว่าแอดมินลบบัญชีนี้ไปแล้วหรือยัง
+                    await syncCasesAcrossDevices();
+                    const latestDeletedUsers = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
+                    if (latestDeletedUsers.has(safeUserKey)) {
+                        throw new Error("บัญชีผู้ใช้งานนี้ถูกแอดมินลบออกจากระบบแล้ว ไม่สามารถเข้าสู่ระบบได้ครับ");
+                    }
+
                     const userRec = {
                         username: decodedToken.u,
                         displayName: decodedToken.d || decodedToken.u,
                         ward: decodedToken.w || "",
-                        pwHash: decodedToken.h || ""
+                        pwHash: decodedToken.h || "",
+                        inviteCode: password.match(/MP-[A-Za-z0-9_-]+/)?.[0] || "",
+                        createdAt: decodedToken.c || Date.now()
                     };
                     await cloudSaveUser(safeUserKey, userRec);
 
@@ -2219,18 +2379,16 @@
                         ward: userRec.ward
                     };
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                    await syncCasesAcrossDevices();
                     updateUserUI();
                     closeModalById("authModal");
                     showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName} (ดึงข้อมูลแฟ้มประวัติเรียบร้อยแล้ว)`, "success");
                     return;
                 }
 
-                // ล็อกอินด้วยรหัสผ่านปกติที่เคยบันทึกไว้บนเครื่อง
                 const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
                 if (!existingUser) {
-                    throw new Error("ไม่พบบัญชีนี้ กรุณากรอกชื่อผู้ใช้และวางรหัสเชิญ (MP-...) ที่แอดมินเจนให้ในช่องรหัสผ่านครับ");
+                    throw new Error("ไม่พบบัญชีนี้ หรือบัญชีอาจถูกลบแล้ว กรุณากรอกชื่อผู้ใช้และวางรหัสเชิญ (MP-...) ที่แอดมินเจนให้ครับ");
                 }
                 if (existingUser.pwHash !== pwHash) {
                     throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสเชิญที่แอดมินส่งให้ครับ");
@@ -2282,12 +2440,14 @@
                 const pwHash = await hashPassword(newPassword);
                 const bridgeToken = appState.googleAccessToken || localStorage.getItem("lp_admin_drive_bridge_token") || "";
                 const readKey = getActiveApiKeys()[0] || "";
+                const createdAt = Date.now();
 
                 const portableCode = encodePortableAccessCode({
                     u: newUsername,
                     d: newDisplayName,
                     w: newWard,
                     h: pwHash,
+                    c: createdAt,
                     f: driveDbFolderId || "",
                     fid: driveDbFileId || "",
                     s: appState.driveAppsScriptUrl || "",
@@ -2300,8 +2460,11 @@
                     displayName: newDisplayName,
                     ward: newWard,
                     pwHash,
-                    createdAt: Date.now()
+                    inviteCode: portableCode,
+                    createdAt
                 });
+
+                renderAdminManagedUsersList();
 
                 const tokenBox = document.getElementById("adminGeneratedTokenBox");
                 const inviteTextEl = document.getElementById("adminGeneratedInviteText");
@@ -2314,7 +2477,7 @@
                 document.getElementById("adminNewPassword").value = "";
                 document.getElementById("adminNewDisplayName").value = "";
                 document.getElementById("adminNewWard").value = "";
-                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! เพื่อนสามารถนำ Username และรหัสนี้ไปล็อกอินข้ามเครื่องได้ทันทีครับ`, false);
+                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! บันทึกลงรายชื่อสมาชิกและ Google Drive เรียบร้อยครับ`, false);
             } catch (e) {
                 showAuthInlineAlert(`เจนบัญชีไม่สำเร็จ: ${e.message}`);
             } finally {
