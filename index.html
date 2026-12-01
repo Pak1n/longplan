@@ -50,12 +50,10 @@
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        /* ป้องกัน iOS Safari ซูมอัตโนมัติเมื่อแตะช่องกรอกข้อมูล */
         input, select, textarea, [contenteditable="true"] {
             font-size: 16px !important;
         }
 
-        /* ล็อกการเลื่อนพื้นหลังเมื่อมี Modal / Drawer / Chat เปิดอยู่ */
         body.modal-locked {
             overflow: hidden !important;
             overscroll-behavior: none;
@@ -251,7 +249,7 @@
         <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
             <button type="button" onclick="toggleSideDrawer(false); openAuthModalWithMode('login')" class="w-full p-3.5 rounded-2xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/15 text-left flex items-center justify-between transition">
                 <div class="min-w-0">
-                    <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน</p>
+                    <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน & แอดมิน</p>
                     <p id="drawerUserLabel" class="text-sm font-bold text-[#1D1D1F] truncate mt-0.5">เข้าสู่ระบบ (กรอกรหัสจากแอดมิน)</p>
                 </div>
                 <span class="text-[#0071E3] text-sm font-bold">›</span>
@@ -259,7 +257,7 @@
 
             <div class="pt-1 space-y-1.5">
                 <button type="button" onclick="toggleSideDrawer(false); openCaseHistoryModal()" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
-                    <span class="flex items-center gap-2.5"><span>🗂️</span><span>สมุดบันทึกเคสผู้ป่วย</span></span>
+                    <span class="flex items-center gap-2.5"><span>🗂️</span><span>แฟ้มประวัติเคสผู้ป่วย</span></span>
                     <span id="savedCasesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0071E3] text-white">0</span>
                 </button>
 
@@ -280,7 +278,7 @@
                 </button>
 
                 <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); openModalById('settingsModal')" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span>⚙️</span><span>ตั้งค่า API Key & ระบบ</span>
+                    <span>⚙️</span><span>ตั้งค่า API Key & ระบบซิงค์</span>
                 </button>
             </div>
         </div>
@@ -303,19 +301,19 @@
                 <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ในคลิกเดียว</span>
             </h1>
             <p class="text-[15px] sm:text-[17px] text-[#86868B] font-normal leading-relaxed">
-                อัปโหลดแบบฟอร์มและภาพถ่ายลายมือจากชาร์ตผู้ป่วย ประมวลผลผ่าน AI แล้วบันทึกลงคลังเคสอัตโนมัติพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
+                อัปโหลดแบบฟอร์มและภาพถ่ายลายมือจากชาร์ตผู้ป่วย ประมวลผลผ่าน AI แล้วบันทึกลงแฟ้มประวัติอัตโนมัติพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
             </p>
             <div id="heroAuthActionBar" class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                 <button type="button" onclick="openAuthModalWithMode('login')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-xs transition">
                     🔑 เข้าสู่ระบบผู้ใช้งาน
                 </button>
-                <button type="button" onclick="openAuthModalWithMode('contact')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] border border-black/10 shadow-2xs transition">
-                    📩 ขอรับชื่อผู้ใช้ & รหัสผ่านจากแอดมิน
+                <button type="button" onclick="loginAdminViaGoogleOnly()" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white shadow-xs transition">
+                    👑 แอดมิน (เข้าสู่ระบบด้วยอีเมล Google)
                 </button>
             </div>
         </section>
 
-        <!-- แถบเชื่อมต่อ Google Drive Server (แสดงเฉพาะแอดมินคนเดียวเท่านั้น!) -->
+        <!-- แถบควบคุม Google Drive Server (แสดงเฉพาะเมื่อล็อกอินด้วยบัญชี Google แอดมินเท่านั้น!) -->
         <section id="adminOnlyDriveSection" class="hidden apple-card p-5 sm:p-6 bg-gradient-to-r from-white via-[#F5F9FF] to-white border border-[#0071E3]/25">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-3.5">
@@ -326,30 +324,23 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">👑 ศูนย์ควบคุม Google Drive ของแอดมิน (เห็นได้เฉพาะแอดมิน)</h3>
-                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]">ยังไม่ได้เชื่อมต่อ Drive</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">👑 ศูนย์ควบคุม Google Drive ของแอดมิน (เห็นได้เฉพาะคุณคนเดียว)</h3>
+                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">● เชื่อมต่อ Google แอดมินแล้ว</span>
                         </div>
-                        <p id="driveConnDesc" class="text-xs text-[#86868B] mt-0.5">ล็อกอินด้วยบัญชี Google ของคุณเพียงบัญชีเดียว ระบบจะสร้างสะพานเชื่อมต่ออัตโนมัติให้ผู้ใช้งานที่ได้รับรหัสเข้าถึงคลังข้อมูลได้ทันทีโดยไม่ต้องกรอกอีเมล</p>
+                        <p id="adminDriveEmailStatus" class="text-xs text-[#86868B] mt-0.5">ยืนยันสิทธิ์แอดมินด้วยบัญชี Google เดียวเรียบร้อยแล้ว</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="connectGoogleDriveBtn" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-xs flex items-center gap-2">
-                        <span>🔗 ล็อกอิน Google ของแอดมิน</span>
+                    <button type="button" id="syncDriveNowBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] transition">
+                        ☁️ ซิงค์แฟ้มประวัติทันที
                     </button>
-                    <button type="button" id="syncDriveNowBtn" class="hidden px-3 py-2 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
-                        ☁️ ซิงค์ Drive
-                    </button>
-                    <button type="button" id="disconnectDriveBtn" class="hidden px-3 py-2 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
-                        ออกจากระบบ Drive
+                    <button type="button" id="refreshDriveTokenBtn" onclick="loginAdminViaGoogleOnly()" class="px-3 py-2 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] transition">
+                        🔄 รีเฟรชสิทธิ์
                     </button>
                 </div>
             </div>
 
-            <div id="driveCloudBrowser" class="hidden mt-5 pt-5 border-t border-black/5 space-y-4">
-                <div class="p-3 rounded-2xl bg-[#E8F8EE]/80 border border-[#34C759]/25 text-xs text-[#1B6B32] flex flex-wrap items-center justify-between gap-2">
-                    <span id="adminDriveEmailStatus">✅ ยืนยันสิทธิ์แอดมินด้วยบัญชี Google เรียบร้อยแล้ว</span>
-                    <span id="driveBridgeActiveBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#248A3D]">● สะพานเชื่อมอัตโนมัติพร้อมทำงาน</span>
-                </div>
+            <div id="driveCloudBrowser" class="mt-5 pt-5 border-t border-black/5 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-[#1D1D1F]">📄 เลือกไฟล์แบบฟอร์มต้นฉบับใน Drive:</label>
@@ -570,10 +561,10 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="space-y-1">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F8EE] text-[#248A3D] text-xs font-semibold">
-                            ✓ เสร็จสมบูรณ์ 100% และบันทึกลงคลังเคสแล้ว
+                            ✓ เสร็จสมบูรณ์ 100% และบันทึกลงแฟ้มประวัติแล้ว
                         </div>
                         <h2 class="text-xl sm:text-2xl font-bold text-[#1D1D1F]">ดาวน์โหลดไฟล์ผลลัพธ์ (แยก 2 รูปแบบ)</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">คลิกแก้ไขข้อความตรงจุดสีแดงในตารางด้านล่างได้ทันที ระบบจะอัปเดตลงไฟล์ Word และสมุดเคสให้อัตโนมัติ</p>
+                        <p class="text-xs sm:text-sm text-[#86868B]">พิมพ์แก้ไขข้อความตรงจุดสีแดงด้านล่าง ระบบจะบันทึกอัปเดตเข้าแฟ้มประวัติและไฟล์ Word ทันที</p>
                     </div>
                 </div>
 
@@ -656,10 +647,11 @@
             <div class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="text-sm font-semibold text-[#1D1D1F]">ตัวอย่างข้อมูลที่กรอกลงในเอกสาร (พิมพ์แก้ไขสดในช่องได้เลย)</h3>
-                        <p class="text-[11px] text-[#86868B]">แสดงตำแหน่งช่องในแบบฟอร์มที่เติมคำตอบ + หากแก้ข้อความแล้ว ระบบจะล้างไฮไลท์สีแดงออกให้อัตโนมัติ</p>
+                        <h3 class="text-sm font-semibold text-[#1D1D1F]">ตัวอย่างข้อมูลที่กรอกลงในเอกสาร (พิมพ์แก้ไขแล้วบันทึกลงแฟ้มประวัติทันที)</h3>
+                        <p id="inlineSaveStatusHint" class="text-[11px] text-[#248A3D] font-medium">✓ ซิงค์กับแฟ้มประวัติเคสผู้ป่วยอัตโนมัติ</p>
                     </div>
                     <div class="flex items-center gap-2">
+                        <button type="button" onclick="saveCurrentCaseToHistory(true)" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">💾 บันทึกเข้าแฟ้มทันที</button>
                         <button type="button" id="filterAllBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#1D1D1F] text-white">ทั้งหมด</button>
                         <button type="button" id="filterRedBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FFEBEB] text-[#D70015]">เฉพาะจุดสีแดง</button>
                     </div>
@@ -983,11 +975,11 @@
         </div>
     </div>
 
-    <!-- โมดัลตั้งค่า API Key และระบบ -->
+    <!-- โมดัลตั้งค่า API Key และระบบซิงค์ข้ามเครื่อง -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#1D1D1F]">ตั้งค่า API Key & ระบบ</h3>
+                <h3 class="text-lg font-bold text-[#1D1D1F]">ตั้งค่า API Key & ระบบซิงค์</h3>
                 <button type="button" id="closeSettingsBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -998,15 +990,20 @@
                     <p class="text-[11px] text-[#86868B] mb-1.5">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#0071E3] underline font-medium">aistudio.google.com/apikey</a> (คั่นหลายอันด้วย <code>,</code> เพื่อสลับคีย์อัตโนมัติได้)</p>
                     <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
-                <div id="adminSettingsFields" class="hidden pt-2 border-t border-black/5 space-y-3">
+                <div class="pt-2 border-t border-black/5 space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👑 อีเมล Google ของแอดมินคนเดียว (Admin Gmail Lock)</label>
-                        <p class="text-[11px] text-[#86868B] mb-1.5">ล็อกสิทธิ์ให้เฉพาะบัญชี Google ของคุณคนเดียวเท่านั้นที่เชื่อมต่อ Drive ของระบบได้</p>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👑 อีเมล Google ของแอดมินคนเดียว (Admin Email Lock)</label>
+                        <p class="text-[11px] text-[#86868B] mb-1.5">กำหนดอีเมล Google เดียวที่จะอนุญาตให้ล็อกอินเป็นแอดมิน (เมื่อบันทึกครั้งแรกแล้วจะล็อกกับอีเมลนี้เท่านั้น)</p>
                         <input type="email" id="adminGoogleEmailInput" placeholder="your.admin.email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID (สำหรับแอดมิน)</label>
                         <input type="text" id="googleClientIdInput" placeholder="474632297309-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔄 ลิงก์ตัวกลางซิงค์ข้ามเครื่องถาวร (Apps Script Web App URL - แนะนำ)</label>
+                        <p class="text-[11px] text-[#86868B] mb-1.5">หากใส่ URL ของ Google Apps Script ที่เชื่อมกับ Drive ของคุณ แฟ้มประวัติจะซิงค์ข้ามเครื่องให้ลูกทีมทุกคนได้ตลอด 24 ชม. ไม่มีวันหมดอายุ (ระบบจะแนบไปในรหัสเชิญ <code>MP-...</code> ให้อัตโนมัติ)</p>
+                        <input type="url" id="driveAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                 </div>
             </div>
@@ -1016,13 +1013,13 @@
         </div>
     </div>
 
-    <!-- โมดัลเข้าสู่ระบบ / โปรไฟล์ผู้ใช้งาน -->
+    <!-- โมดัลเข้าสู่ระบบ / โปรไฟล์ผู้ใช้งาน / แอดมิน -->
     <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <div>
                     <h3 id="authModalTitle" class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบัญชีผู้ใช้งาน</h3>
-                    <p class="text-[11px] text-[#86868B]">ใช้ชื่อผู้ใช้งานและรหัสผ่านที่แอดมินสร้างให้ ใช้งานได้ทันทีโดยไม่ต้องกรอกอีเมล</p>
+                    <p class="text-[11px] text-[#86868B]">ผู้ใช้งานทั่วไปกรอกรหัสจากแอดมิน • แอดมินล็อกอินผ่านอีเมล Google เดียวเท่านั้น</p>
                 </div>
                 <button type="button" id="closeAuthModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -1033,13 +1030,14 @@
 
             <div id="authModeTabs" class="grid grid-cols-2 p-1 rounded-full bg-[#F5F5F7] border border-black/5">
                 <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
-                    🔑 เข้าสู่ระบบ
+                    🔑 ผู้ใช้งานทั่วไป
                 </button>
-                <button type="button" id="tabContactAdminBtn" onclick="switchAuthMode('contact')" class="py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                    📩 ขอรับรหัสจากแอดมิน
+                <button type="button" id="tabAdminGoogleBtn" onclick="switchAuthMode('admin')" class="py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
+                    👑 แอดมิน (Google เท่านั้น)
                 </button>
             </div>
 
+            <!-- มุมมองหลังล็อกอินแล้ว -->
             <div id="loggedInProfileView" class="hidden space-y-3 p-4 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15">
                 <div class="flex items-center justify-between">
                     <div>
@@ -1059,7 +1057,7 @@
 
                 <!-- แผงควบคุมสำหรับแอดมิน -->
                 <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-3">
-                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: เจนชื่อผู้ใช้ & รหัสผ่านให้เพื่อน (เพื่อนเข้าถึง Drive ทันทีโดยไม่ต้องกรอกเมล)</p>
+                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: เจนบัญชีให้เพื่อน (เชื่อมต่อ Drive & ซิงค์ข้ามเครื่องอัตโนมัติ)</p>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewUsername" placeholder="ตั้ง Username (เช่น nurse01)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewPassword" placeholder="ตั้งรหัสผ่าน (เช่น 123456)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
@@ -1069,29 +1067,17 @@
                         <input type="text" id="adminNewWard" placeholder="วอร์ด (เช่น กุมารฯ 2)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
                     <button type="button" id="adminCreateAccountBtn" class="w-full py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition">
-                        ➕ เจนบัญชี & รหัสเข้าใช้งาน (เชื่อมต่อ Drive อัตโนมัติ)
+                        ➕ เจนบัญชี & รหัสเข้าใช้งานข้ามเครื่อง
                     </button>
                     <div id="adminGeneratedTokenBox" class="hidden p-3 rounded-xl bg-[#E8F8EE] border border-[#34C759]/30 space-y-1.5 text-xs">
-                        <p class="font-bold text-[#1B6B32]">✅ เจนบัญชีสำเร็จ! ส่งข้อความด้านล่างให้เพื่อนล็อกอินได้เลย (เพื่อนไม่ต้องกรอกอีเมล):</p>
+                        <p class="font-bold text-[#1B6B32]">✅ เจนบัญชีสำเร็จ! ส่งข้อความด้านล่างให้เพื่อนล็อกอินได้เลย:</p>
                         <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
                         <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกชื่อผู้ใช้ & รหัสส่งให้เพื่อน</button>
                     </div>
 
-                    <div class="pt-2 border-t border-black/5 space-y-2">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F]">🔐 ตั้ง/เปลี่ยนรหัสผ่านแอดมิน (แปลงเป็น SHA-256 Hash):</label>
-                        <div class="flex gap-2">
-                            <input type="password" id="newAdminPasswordInput" placeholder="พิมพ์รหัสผ่านแอดมินใหม่..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-black/10 text-xs">
-                            <button type="button" onclick="updateAdminPasswordLocal()" class="px-3 py-1.5 rounded-xl bg-[#FF9500] text-white text-xs font-semibold">บันทึกรหัส</button>
-                        </div>
-                        <div id="adminHashExportBox" class="hidden p-2.5 rounded-xl bg-[#F5F5F7] border border-black/10 space-y-1">
-                            <p class="text-[10px] text-[#86868B]">นำรหัส SHA-256 Hash ด้านล่างนี้ไปวางในตัวแปร <code>ADMIN_PASSWORD_SHA256_HASH</code> ในไฟล์ index.html (ไม่มีใครรู้รหัสจริงของคุณ):</p>
-                            <input type="text" id="adminHashOutputField" readonly class="w-full px-2 py-1 rounded bg-white border border-black/10 text-[10px] font-mono">
-                        </div>
-                    </div>
-
                     <div class="pt-1 flex flex-wrap gap-2">
                         <button type="button" onclick="closeModalById('authModal'); openCaseHistoryModal();" class="flex-1 py-2 px-3 rounded-xl bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition">
-                            🗂️ ดู / แก้ไข / ลบเคสทั้งหมด
+                            🗂️ ดู / แก้ไข / ลบแฟ้มประวัติทั้งหมด
                         </button>
                         <button type="button" onclick="adminClearAllCasesConfirm()" class="py-2 px-3 rounded-xl bg-[#FFEBEB] text-[#D70015] text-xs font-semibold hover:bg-[#FFD6D6] transition">
                             🗑️ ล้างเคสทั้งหมด
@@ -1104,26 +1090,28 @@
                 </div>
             </div>
 
-            <div id="contactAdminContainer" class="hidden space-y-3 p-4 rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/25 text-xs text-[#1D1D1F] leading-relaxed">
+            <!-- หน้าล็อกอินแอดมินผ่านบัญชี Google อีเมลเดียวเท่านั้น -->
+            <div id="adminGoogleLoginContainer" class="hidden space-y-3 p-4 rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/25 text-xs text-[#1D1D1F] leading-relaxed">
                 <div class="flex items-center gap-2 text-[#B25E00] font-bold text-sm">
-                    <span>👩‍💻</span>
-                    <span>ติดต่อแอดมินเพื่อขอรับ Username & Password</span>
+                    <span>👑</span>
+                    <span>เข้าสู่ระบบแอดมินผ่านบัญชี Google เท่านั้น</span>
                 </div>
-                <p>กรุณาทักแชทแจ้งชื่อ-นามสกุล และวอร์ดให้แอดมิน เพื่อรับ <strong>ชื่อผู้ใช้งาน (Username)</strong> และ <strong>รหัสเข้าใช้งาน</strong> เมื่อได้รับแล้วสามารถกรอกเข้าสู่ระบบและใช้งานได้ทันทีครับ</p>
-                <button type="button" onclick="switchAuthMode('login')" class="apple-btn-primary w-full py-2.5 text-xs font-semibold">
-                    กลับไปหน้าเข้าสู่ระบบ
+                <p>ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่านแล้ว เพื่อความปลอดภัยสูงสุด ระบบจะตรวจสอบอีเมลจากบัญชี Google ของคุณโดยตรง (<strong id="lockedAdminEmailPreview">ยังไม่ได้ล็อกอีเมล — จะล็อกกับอีเมลแรกที่ล็อกอินสำเร็จ</strong>)</p>
+                <button type="button" onclick="loginAdminViaGoogleOnly()" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                    <span>🔗 ยืนยันตัวตนแอดมินด้วยบัญชี Google</span>
                 </button>
             </div>
 
+            <!-- หน้าล็อกอินผู้ใช้งานทั่วไป -->
             <div id="authFormContainer" class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👤 ชื่อผู้ใช้งาน (Username ที่ได้รับจากแอดมิน)</label>
                     <input type="text" id="authUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอก Username ที่ได้รับจากแอดมิน" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน (Password / รหัสที่แอดมินเจนให้)</label>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน / รหัสเชิญจากแอดมิน (MP-...)</label>
                     <div class="relative flex items-center">
-                        <input type="password" id="authPasswordInput" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วางรหัสผ่านที่แอดมินส่งให้ตรงนี้" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                        <input type="password" id="authPasswordInput" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วางรหัสที่แอดมินส่งให้ตรงนี้" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                         <button type="button" id="togglePasswordVisBtn" onclick="toggleAuthPasswordVisibility()" class="absolute right-2.5 p-1.5 rounded-lg text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/5 transition" title="แสดง/ซ่อนรหัสผ่าน">
                             <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -1137,27 +1125,27 @@
                 </div>
 
                 <div class="pt-1 flex flex-col gap-2">
-                    <button type="button" id="submitAuthBtn" class="apple-btn-primary w-full py-2.5 text-sm font-semibold">🔑 เข้าสู่ระบบ</button>
+                    <button type="button" id="submitAuthBtn" class="apple-btn-primary w-full py-2.5 text-sm font-semibold">🔑 เข้าสู่ระบบผู้ใช้งาน</button>
                     <button type="button" id="forgotPasswordBtn" class="text-xs text-[#86868B] hover:text-[#0071E3] transition text-center py-1">ยังไม่มีรหัสผ่าน / ลืมรหัสผ่าน?</button>
                     <div id="forgotPasswordAlert" class="hidden p-3 rounded-2xl bg-[#FFF4E5] border border-[#FF9500]/25 text-xs text-[#B25E00] leading-relaxed">
-                        <strong>📩 ติดต่อแอดมิน:</strong> กรุณาทักแชทติดต่อ<strong>แอดมินผู้ดูแลระบบ</strong> เพื่อขอรับชื่อผู้ใช้งานและรหัสผ่านใหม่ครับ
+                        <strong>📩 ติดต่อแอดมิน:</strong> กรุณาทักแชทติดต่อ<strong>แอดมินผู้ดูแลระบบ</strong> เพื่อขอรับชื่อผู้ใช้งานและรหัสเชิญใหม่ครับ
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- โมดัลสมุดบันทึกเคสผู้ป่วย -->
+    <!-- โมดัลแฟ้มประวัติเคสผู้ป่วย (แอดมินแก้ไขได้โดยตรง!) -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
                 <div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย</h3>
+                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ แฟ้มประวัติเคสผู้ป่วย</h3>
                     <p id="historyUserSubtitle" class="text-xs text-[#86868B]">รวมเคสที่ชื่อเดียวกันไว้ในเล่มเดียว พร้อมเวลาอัปเดตล่าสุด สรุปข้อมูลแบบย่อได้ และแหล่งอ้างอิงครบถ้วน</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="syncHistoryCloudBtn" onclick="manualSyncCaseHistory()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
-                        🔄 ซิงค์คลังเคส
+                        🔄 ซิงค์แฟ้มประวัติ
                     </button>
                     <button type="button" id="adminClearAllHistoryBtn" onclick="adminClearAllCasesConfirm()" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
                         🗑️ ล้างทั้งหมด
@@ -1173,18 +1161,19 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Account & Seamless User Bridge
+        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Email Only & Cross-Device Sync
         // ============================================================================
         const defaultApiKey = "";
-        // ใส่ค่า SHA-256 Hash ของรหัสแอดมินที่นี่ (ไม่มีรหัสผ่านจริงฝังในโค้ดสาธารณะ)
-        const ADMIN_PASSWORD_SHA256_HASH = "";
-        // อีเมล Google ของแอดมินคนเดียวเท่านั้นที่อนุญาตให้เชื่อมต่อ Drive (ตั้งค่าได้ในหน้าตั้งค่า ⚙️)
+        // กำหนดอีเมล Google ของแอดมินคนเดียวที่นี่ (หรือตั้งค่าใน ⚙️ ระบบจะล็อกเฉพาะอีเมลนี้เท่านั้น)
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
         let driveDbFolderId = localStorage.getItem("lp_server_drive_folder_id") || null;
-        let driveDbFileId = null;
+        let driveDbFileId = localStorage.getItem("lp_server_drive_file_id") || null;
         let googleTokenClient = null;
+
+        // ล้างค่า legacy admin password hash ออกถาวร (บังคับให้แอดมินล็อกอินผ่านอีเมล Google บัญชีเดียวเท่านั้น)
+        localStorage.removeItem("lp_custom_admin_pw_hash");
 
         const appState = {
             templateFile: null,
@@ -1206,13 +1195,22 @@
             googleClientId: localStorage.getItem("lp_google_client_id") || "",
             googleAccessToken: sessionStorage.getItem("lp_google_access_token") || localStorage.getItem("lp_admin_drive_bridge_token") || "",
             adminGoogleEmail: (localStorage.getItem("lp_admin_google_email") || DEFAULT_ADMIN_GOOGLE_EMAIL).trim().toLowerCase(),
+            driveAppsScriptUrl: (localStorage.getItem("lp_drive_apps_script_url") || "").trim(),
+            driveReadApiKey: (localStorage.getItem("lp_drive_read_api_key") || "").trim(),
             selectedDriveFolderId: "",
             currentUser: JSON.parse(localStorage.getItem("lp_current_user") || "null"),
             caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]"),
+            editingCaseId: null,
             authMode: "login",
             chatHistory: [],
             chatAttachments: []
         };
+
+        // หากเคยค้างสถานะ admin ที่ไม่ได้ยืนยันผ่านอีเมล Google ให้รีเซ็ตทันที
+        if (appState.currentUser && normalizeUserKey(appState.currentUser.username) === "admin" && !appState.currentUser.verifiedGoogleEmail) {
+            appState.currentUser = null;
+            localStorage.removeItem("lp_current_user");
+        }
 
         // ============================================================================
         // ระบบล็อกการเลื่อนหน้าจอพื้นหลังเมื่อมีป๊อปอัพเปิดอยู่
@@ -1284,7 +1282,12 @@
         }
 
         function isCurrentUserAdmin() {
-            return normalizeUserKey(appState.currentUser?.username) === "admin";
+            if (!appState.currentUser) return false;
+            if (appState.currentUser.role !== "admin" || !appState.currentUser.verifiedGoogleEmail) return false;
+            if (appState.adminGoogleEmail && appState.currentUser.verifiedGoogleEmail.toLowerCase() !== appState.adminGoogleEmail) {
+                return false;
+            }
+            return true;
         }
 
         async function hashPassword(pw) {
@@ -1463,36 +1466,125 @@
 
         document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
             const newKeys = document.getElementById("customApiKeyInput").value.trim();
-            localStorage.setItem("lp_gemini_api_keys", newKeys);
+            const newClientId = document.getElementById("googleClientIdInput").value.trim();
+            const newAdminEmail = document.getElementById("adminGoogleEmailInput").value.trim().toLowerCase();
+            const newScriptUrl = document.getElementById("driveAppsScriptUrlInput").value.trim();
 
-            if (isCurrentUserAdmin()) {
-                const newClientId = document.getElementById("googleClientIdInput").value.trim();
-                const newAdminEmail = document.getElementById("adminGoogleEmailInput").value.trim().toLowerCase();
-                localStorage.setItem("lp_google_client_id", newClientId);
-                localStorage.setItem("lp_admin_google_email", newAdminEmail);
-                appState.googleClientId = newClientId;
-                appState.adminGoogleEmail = newAdminEmail;
-            }
+            localStorage.setItem("lp_gemini_api_keys", newKeys);
+            localStorage.setItem("lp_google_client_id", newClientId);
+            localStorage.setItem("lp_admin_google_email", newAdminEmail);
+            localStorage.setItem("lp_drive_apps_script_url", newScriptUrl);
+
+            appState.googleClientId = newClientId;
+            appState.adminGoogleEmail = newAdminEmail;
+            appState.driveAppsScriptUrl = newScriptUrl;
+
+            updateUserUI();
             closeModalById("settingsModal");
-            showMessage("บันทึกการตั้งค่าเรียบร้อยแล้วครับ", "success");
+            showMessage("บันทึกการตั้งค่า API Key และระบบซิงค์เรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("closeHistoryModalBtn")?.addEventListener("click", () => {
+            appState.editingCaseId = null;
             closeModalById("historyModal");
         });
 
         document.getElementById("logoutUserBtn")?.addEventListener("click", () => {
             appState.currentUser = null;
+            appState.editingCaseId = null;
             localStorage.removeItem("lp_current_user");
             updateUserUI();
             updateDriveConnectionUI();
             closeModalById("authModal");
-            showMessage("ออกจากระบบผู้ใช้งานเรียบร้อยแล้วครับ", "info");
+            showMessage("ออกจากระบบเรียบร้อยแล้วครับ", "info");
         });
 
         // ============================================================================
-        // ระบบ Google Drive Server เฉพาะบัญชีแอดมินคนเดียว + สะพานเชื่อมอัตโนมัติให้ลูกทีม
+        // ระบบเข้าสู่ระบบแอดมินผ่านบัญชี Google อีเมลเดียวเท่านั้น & ซิงค์ข้ามเครื่อง
         // ============================================================================
+        window.loginAdminViaGoogleOnly = function() {
+            if (window.location.protocol === "file:") {
+                showMessage("ไม่สามารถล็อกอิน Google จากไฟล์ในเครื่อง (file://) ได้ กรุณาเปิดผ่านลิงก์ HTTPS เช่น GitHub Pages ครับ", "error");
+                return;
+            }
+            if (!appState.googleClientId) {
+                openModalById("settingsModal");
+                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> (และอีเมลแอดมิน) ในหน้าตั้งค่าก่อนกดเข้าสู่ระบบแอดมินครับ", "error");
+                return;
+            }
+            if (!window.google?.accounts?.oauth2) {
+                showMessage("กำลังโหลดระบบ Google Sign-In กรุณารอสักครู่แล้วกดอีกครั้งครับ", "info");
+                return;
+            }
+            googleTokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: appState.googleClientId,
+                scope: "https://www.googleapis.com/auth/drive",
+                hint: appState.adminGoogleEmail || undefined,
+                error_callback: (err) => {
+                    showAuthInlineAlert(`การยืนยันตัวตน Google ถูกยกเลิกหรือขัดข้อง (${err?.type || "popup_closed"})`);
+                },
+                callback: async (resp) => {
+                    if (resp.error) {
+                        showAuthInlineAlert(`ล็อกอิน Google ไม่สำเร็จ: ${resp.error}`);
+                        return;
+                    }
+                    appState.googleAccessToken = resp.access_token;
+                    sessionStorage.setItem("lp_google_access_token", resp.access_token);
+                    localStorage.setItem("lp_admin_drive_bridge_token", resp.access_token);
+                    try {
+                        const verifiedEmail = await verifySingleAdminGoogleAccount();
+                        appState.currentUser = {
+                            username: "admin",
+                            role: "admin",
+                            verifiedGoogleEmail: verifiedEmail,
+                            displayName: `แอดมิน (${verifiedEmail})`,
+                            ward: "ศูนย์ควบคุมหลัก"
+                        };
+                        localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
+                        await ensureDriveDatabaseFolderAndFile();
+                        await syncAllStateFromGoogleDrive();
+                        await pushAllStateToGoogleDrive();
+                        updateUserUI();
+                        await loadDriveBrowserLists();
+                        closeModalById("authModal");
+                        showMessage(`เข้าสู่ระบบแอดมินด้วยบัญชี ${escapeHtml(verifiedEmail)} สำเร็จ! แฟ้มประวัติทั้งหมดซิงค์กับ Google Drive เรียบร้อยครับ`, "success");
+                    } catch (e) {
+                        appState.currentUser = null;
+                        localStorage.removeItem("lp_current_user");
+                        updateUserUI();
+                        showAuthInlineAlert(e.message, true);
+                        showMessage(e.message, "error");
+                    }
+                }
+            });
+            googleTokenClient.requestAccessToken({ prompt: "consent" });
+        };
+
+        async function verifySingleAdminGoogleAccount() {
+            const res = await driveApiRequest("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)");
+            if (!res.ok) throw new Error("ไม่สามารถตรวจสอบอีเมลบัญชี Google ได้");
+            const data = await res.json();
+            const email = (data.user?.emailAddress || "").trim().toLowerCase();
+            if (!email) throw new Error("ไม่พบอีเมลของบัญชี Google นี้");
+
+            if (!appState.adminGoogleEmail) {
+                appState.adminGoogleEmail = email;
+                localStorage.setItem("lp_admin_google_email", email);
+                const emailInp = document.getElementById("adminGoogleEmailInput");
+                if (emailInp) emailInp.value = email;
+            } else if (email !== appState.adminGoogleEmail) {
+                appState.googleAccessToken = "";
+                sessionStorage.removeItem("lp_google_access_token");
+                localStorage.removeItem("lp_admin_drive_bridge_token");
+                updateDriveConnectionUI();
+                throw new Error(`ปฏิเสธการเข้าถึง: อีเมล ${email} ไม่ใช่บัญชีแอดมิน ระบบอนุญาตเฉพาะ ${appState.adminGoogleEmail} บัญชีเดียวเท่านั้น!`);
+            }
+
+            const statusEl = document.getElementById("adminDriveEmailStatus");
+            if (statusEl) statusEl.textContent = `✅ ยืนยันสิทธิ์แอดมินด้วยบัญชี Google: ${email}`;
+            return email;
+        }
+
         function safeParseJsonText(txt) {
             try {
                 if (!txt || typeof txt !== "string") return null;
@@ -1564,28 +1656,72 @@
             return Array.from(byPatient.values()).sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
         }
 
+        // ซิงค์แฟ้มประวัติข้ามเครื่องผ่านทั้ง Google Drive OAuth, Apps Script Web App และ Drive API Read Key
         async function syncCasesAcrossDevices() {
             const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
             appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
 
+            // 1. ซิงค์ผ่าน Google Apps Script Web App (ทำงานได้ทุกเครื่องตลอด 24 ชม. ไม่มีวันหมดอายุ)
+            if (appState.driveAppsScriptUrl) {
+                try {
+                    const getRes = await fetch(appState.driveAppsScriptUrl, { cache: "no-store" });
+                    if (getRes.ok) {
+                        const remoteDb = await safeParseJsonText(await getRes.text());
+                        if (remoteDb) {
+                            (remoteDb.deletedIds || []).forEach(id => deletedSet.add(id));
+                            localStorage.setItem("lp_deleted_case_ids", JSON.stringify(Array.from(deletedSet)));
+                            appState.caseLogs = deduplicateCasesByPatient([...(remoteDb.cases || []), ...appState.caseLogs], deletedSet);
+                            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                        }
+                    }
+                    await fetch(appState.driveAppsScriptUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "sync",
+                            cases: appState.caseLogs,
+                            deletedIds: Array.from(deletedSet).slice(-200),
+                            updatedAt: Date.now()
+                        })
+                    });
+                } catch (e) {
+                    console.warn("Apps Script sync warning:", e.message);
+                }
+            }
+
+            // 2. ซิงค์ผ่าน Google Drive OAuth Token (ของแอดมินหรือจากรหัสเชิญ)
             if (appState.googleAccessToken) {
                 await syncAllStateFromGoogleDrive();
                 await pushAllStateToGoogleDrive();
+            } else if (driveDbFileId && (appState.driveReadApiKey || getActiveApiKeys()[0])) {
+                // 3. Fallback อ่านไฟล์ฐานข้อมูลบน Drive ด้วย API Key หาก Token ชั่วคราวหมดอายุ
+                try {
+                    const rKey = appState.driveReadApiKey || getActiveApiKeys()[0];
+                    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${driveDbFileId}?alt=media&key=${encodeURIComponent(rKey)}`);
+                    if (r.ok) {
+                        const remoteDb = await safeParseJsonText(await r.text());
+                        if (remoteDb?.cases) {
+                            (remoteDb.deletedIds || []).forEach(id => deletedSet.add(id));
+                            localStorage.setItem("lp_deleted_case_ids", JSON.stringify(Array.from(deletedSet)));
+                            appState.caseLogs = deduplicateCasesByPatient([...remoteDb.cases, ...appState.caseLogs], deletedSet);
+                            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                        }
+                    }
+                } catch (e) {}
             }
+
             updateUserUI();
         }
 
         window.manualSyncCaseHistory = async function() {
             const btn = document.getElementById("syncHistoryCloudBtn");
             if (btn) btn.textContent = "⏳ กำลังซิงค์...";
-            if (appState.googleAccessToken) {
-                await syncCasesAcrossDevices();
-            }
+            await syncCasesAcrossDevices();
             renderCaseHistoryModal();
-            if (btn) btn.textContent = "🔄 ซิงค์คลังเคส";
+            if (btn) btn.textContent = "🔄 ซิงค์แฟ้มประวัติ";
             const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-            showMessage(`ซิงค์คลังเคสผู้ป่วยเรียบร้อยแล้ว (อัปเดตเมื่อ ${nowStr} น.)!`, "success");
+            showMessage(`ซิงค์แฟ้มประวัติเคสผู้ป่วยข้ามเครื่องเรียบร้อยแล้ว (อัปเดตเมื่อ ${nowStr} น.)!`, "success");
         };
 
         async function driveApiRequest(url, options = {}) {
@@ -1600,35 +1736,9 @@
                 sessionStorage.removeItem("lp_google_access_token");
                 localStorage.removeItem("lp_admin_drive_bridge_token");
                 updateDriveConnectionUI();
-                throw new Error("เซสชันเชื่อมต่อ Google Drive หมดอายุ กรุณาให้แอดมินรีเฟรชรหัสเชื่อมต่อครับ");
+                throw new Error("เซสชันเชื่อมต่อ Google Drive หมดอายุ กรุณาให้แอดมินกดรีเฟรชสิทธิ์ครับ");
             }
             return res;
-        }
-
-        async function verifySingleAdminGoogleAccount() {
-            const res = await driveApiRequest("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)");
-            if (!res.ok) throw new Error("ไม่สามารถตรวจสอบข้อมูลบัญชี Google ได้");
-            const data = await res.json();
-            const email = (data.user?.emailAddress || "").trim().toLowerCase();
-            if (!email) throw new Error("ไม่พบอีเมลของบัญชี Google นี้");
-
-            if (!appState.adminGoogleEmail) {
-                // บันทึกอีเมลแอดมินครั้งแรกเป็นเจ้าของระบบคนเดียว
-                appState.adminGoogleEmail = email;
-                localStorage.setItem("lp_admin_google_email", email);
-                const emailInp = document.getElementById("adminGoogleEmailInput");
-                if (emailInp) emailInp.value = email;
-            } else if (email !== appState.adminGoogleEmail) {
-                appState.googleAccessToken = "";
-                sessionStorage.removeItem("lp_google_access_token");
-                localStorage.removeItem("lp_admin_drive_bridge_token");
-                updateDriveConnectionUI();
-                throw new Error(`บัญชี Google (${email}) ไม่ใช่บัญชีแอดมินที่ได้รับอนุญาต ระบบอนุญาตเฉพาะ ${appState.adminGoogleEmail} คนเดียวเท่านั้น!`);
-            }
-
-            const statusEl = document.getElementById("adminDriveEmailStatus");
-            if (statusEl) statusEl.textContent = `✅ ยืนยันบัญชีแอดมินคนเดียว: ${email}`;
-            return email;
         }
 
         async function ensureDriveDatabaseFolderAndFile() {
@@ -1672,6 +1782,9 @@
                         driveDbFolderId
                     );
                     driveDbFileId = uploaded?.id || null;
+                }
+                if (driveDbFileId) {
+                    localStorage.setItem("lp_server_drive_file_id", driveDbFileId);
                 }
             }
             return driveDbFileId;
@@ -1788,35 +1901,18 @@
         function updateDriveConnectionUI() {
             const isAdmin = isCurrentUserAdmin();
             const adminSection = document.getElementById("adminOnlyDriveSection");
-            const adminSettingsFields = document.getElementById("adminSettingsFields");
 
-            // ซ่อนหน้าล็อกอิน Google Drive จากผู้ใช้งานทั่วไป 100% (แสดงเฉพาะแอดมินคนเดียวเท่านั้น)
+            // แสดงศูนย์ควบคุม Drive เฉพาะแอดมินที่ล็อกอินด้วยอีเมล Google ที่กำหนดเท่านั้น
             if (adminSection) adminSection.classList.toggle("hidden", !isAdmin);
-            if (adminSettingsFields) adminSettingsFields.classList.toggle("hidden", !isAdmin);
-
             if (!isAdmin) return;
 
             const connected = Boolean(appState.googleAccessToken);
             const tag = document.getElementById("driveConnTag");
-            const connectBtn = document.getElementById("connectGoogleDriveBtn");
-            const syncBtn = document.getElementById("syncDriveNowBtn");
-            const discBtn = document.getElementById("disconnectDriveBtn");
-            const browser = document.getElementById("driveCloudBrowser");
-
-            if (connected) {
-                tag.textContent = "👑 เชื่อมต่อบัญชี Google แอดมินแล้ว";
-                tag.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]";
-                connectBtn.classList.add("hidden");
-                syncBtn.classList.remove("hidden");
-                discBtn.classList.remove("hidden");
-                browser.classList.remove("hidden");
-            } else {
-                tag.textContent = "ยังไม่ได้เชื่อมต่อ Drive";
-                tag.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]";
-                connectBtn.classList.remove("hidden");
-                syncBtn.classList.add("hidden");
-                discBtn.classList.add("hidden");
-                browser.classList.add("hidden");
+            if (tag) {
+                tag.textContent = connected ? "● เชื่อมต่อ Google แอดมินแล้ว" : "⚠️ เซสชันหมดอายุ กดรีเฟรชสิทธิ์";
+                tag.className = connected
+                    ? "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]"
+                    : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]";
             }
         }
 
@@ -1844,73 +1940,15 @@
 
         function initCloudSync() {
             updateDriveConnectionUI();
-            if (appState.googleAccessToken) {
-                ensureDriveDatabaseFolderAndFile().then(() => {
-                    syncAllStateFromGoogleDrive();
-                    if (isCurrentUserAdmin()) {
-                        loadDriveBrowserLists();
-                    }
-                }).catch(() => {});
+            syncCasesAcrossDevices();
+            if (appState.googleAccessToken && isCurrentUserAdmin()) {
+                loadDriveBrowserLists();
             }
         }
 
-        document.getElementById("connectGoogleDriveBtn")?.addEventListener("click", () => {
-            if (!isCurrentUserAdmin()) return;
-            if (window.location.protocol === "file:") {
-                showMessage("ไม่สามารถล็อกอิน Google Drive จากไฟล์ในเครื่อง (file://) ได้ กรุณาเปิดผ่านลิงก์ HTTPS เช่น GitHub Pages ครับ", "error");
-                return;
-            }
-            if (!appState.googleClientId) {
-                openModalById("settingsModal");
-                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าตั้งค่าก่อนกดล็อกอิน Google Drive ครับ", "error");
-                return;
-            }
-            if (!window.google?.accounts?.oauth2) {
-                showMessage("กำลังโหลดระบบ Google Sign-In กรุณารอสักครู่แล้วกดอีกครั้งครับ", "info");
-                return;
-            }
-            googleTokenClient = google.accounts.oauth2.initTokenClient({
-                client_id: appState.googleClientId,
-                scope: "https://www.googleapis.com/auth/drive",
-                hint: appState.adminGoogleEmail || undefined,
-                error_callback: (err) => {
-                    showMessage(`การเชื่อมต่อ Google OAuth ถูกยกเลิกหรือขัดข้อง (${err?.type || "popup_closed"})`, "error");
-                },
-                callback: async (resp) => {
-                    if (resp.error) {
-                        showMessage(`ล็อกอิน Google Drive ไม่สำเร็จ: ${resp.error}`, "error");
-                        return;
-                    }
-                    appState.googleAccessToken = resp.access_token;
-                    sessionStorage.setItem("lp_google_access_token", resp.access_token);
-                    localStorage.setItem("lp_admin_drive_bridge_token", resp.access_token);
-                    try {
-                        const verifiedEmail = await verifySingleAdminGoogleAccount();
-                        updateDriveConnectionUI();
-                        await ensureDriveDatabaseFolderAndFile();
-                        await syncAllStateFromGoogleDrive();
-                        await loadDriveBrowserLists();
-                        showMessage(`เชื่อมต่อ Google Drive ของแอดมิน (${escapeHtml(verifiedEmail)}) สำเร็จ! ตอนนี้คุณสามารถเจนรหัสให้เพื่อนเข้าใช้งานได้ทันทีโดยที่เพื่อนไม่ต้องกรอกอีเมลครับ`, "success");
-                    } catch (e) {
-                        showMessage(e.message, "error");
-                    }
-                }
-            });
-            googleTokenClient.requestAccessToken({ prompt: "consent" });
-        });
-
         document.getElementById("syncDriveNowBtn")?.addEventListener("click", async () => {
             await syncCasesAcrossDevices();
-            showMessage("ซิงค์ข้อมูลทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
-        });
-
-        document.getElementById("disconnectDriveBtn")?.addEventListener("click", () => {
-            appState.googleAccessToken = "";
-            driveDbFileId = null;
-            sessionStorage.removeItem("lp_google_access_token");
-            localStorage.removeItem("lp_admin_drive_bridge_token");
-            updateDriveConnectionUI();
-            showMessage("ยกเลิกการเชื่อมต่อ Google Drive แล้ว", "info");
+            showMessage("ซิงค์แฟ้มประวัติทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("refreshDriveListBtn")?.addEventListener("click", loadDriveBrowserLists);
@@ -1969,7 +2007,7 @@
         });
 
         // ============================================================================
-        // จัดการบัญชีผู้ใช้งาน (เพื่อนเข้าสู่ระบบด้วย Username + รหัสที่แอดมินเจนให้ทันที)
+        // จัดการบัญชีผู้ใช้งาน (แอดมินผ่านอีเมล Google เดียว / ลูกทีมผ่านรหัสเชิญ)
         // ============================================================================
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
@@ -1981,12 +2019,12 @@
         if (appState.adminGoogleEmail) {
             document.getElementById("adminGoogleEmailInput").value = appState.adminGoogleEmail;
         }
+        if (appState.driveAppsScriptUrl) {
+            document.getElementById("driveAppsScriptUrlInput").value = appState.driveAppsScriptUrl;
+        }
 
         function getVisibleCasesForCurrentUser() {
-            if (isCurrentUserAdmin()) return appState.caseLogs;
-            if (!appState.currentUser?.username) return appState.caseLogs;
-            const myKey = normalizeUserKey(appState.currentUser.username);
-            return appState.caseLogs.filter(c => !c.ownerUsername || normalizeUserKey(c.ownerUsername) === myKey);
+            return appState.caseLogs;
         }
 
         function updateUserUI() {
@@ -1996,11 +2034,18 @@
             const badge = document.getElementById("savedCasesCountBadge");
             const profileView = document.getElementById("loggedInProfileView");
             const authForm = document.getElementById("authFormContainer");
-            const contactAdminBox = document.getElementById("contactAdminContainer");
+            const adminGoogleBox = document.getElementById("adminGoogleLoginContainer");
             const authTabs = document.getElementById("authModeTabs");
             const adminPanel = document.getElementById("adminCreateUserPanel");
             const adminClearBtn = document.getElementById("adminClearAllHistoryBtn");
             const refSelect = document.getElementById("referenceCaseSelect");
+            const lockedEmailPreview = document.getElementById("lockedAdminEmailPreview");
+
+            if (lockedEmailPreview) {
+                lockedEmailPreview.textContent = appState.adminGoogleEmail
+                    ? `ล็อกเฉพาะอีเมล: ${appState.adminGoogleEmail}`
+                    : "ยังไม่ได้ล็อกอีเมล — จะล็อกกับอีเมล Google แรกที่ล็อกอินสำเร็จ";
+            }
 
             const visibleCases = getVisibleCasesForCurrentUser();
             if (badge) badge.textContent = visibleCases.length;
@@ -2008,22 +2053,22 @@
             if (appState.currentUser) {
                 const u = appState.currentUser;
                 const isAdmin = isCurrentUserAdmin();
-                label.textContent = isAdmin ? `👑 แอดมิน (${u.displayName || "Admin"})` : `👩‍⚕️ ${u.displayName || u.username}`;
+                label.textContent = isAdmin ? `👑 แอดมิน` : `👩‍⚕️ ${u.displayName || u.username}`;
                 if (drawerUserLabel) drawerUserLabel.textContent = `${u.displayName || u.username} (${u.ward ? `วอร์ด${u.ward}` : "ออนไลน์"})`;
                 if (heroAuthBar) heroAuthBar.classList.add("hidden");
                 profileView.classList.remove("hidden");
                 authForm.classList.add("hidden");
-                if (contactAdminBox) contactAdminBox.classList.add("hidden");
+                if (adminGoogleBox) adminGoogleBox.classList.add("hidden");
                 authTabs.classList.add("hidden");
                 if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
                 if (adminClearBtn) adminClearBtn.classList.toggle("hidden", !isAdmin);
-                document.getElementById("authModalTitle").textContent = "โปรไฟล์ผู้ใช้งาน";
-                document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username} (@${u.username})`;
+                document.getElementById("authModalTitle").textContent = isAdmin ? "👑 โปรไฟล์แอดมิน (Google Account)" : "โปรไฟล์ผู้ใช้งาน";
+                document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username}`;
                 document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
                 document.getElementById("updateWardInput").value = u.ward || "";
                 document.getElementById("historyUserSubtitle").textContent = isAdmin
-                    ? `👑 โหมดแอดมิน: แสดงเคสทั้งหมด ${visibleCases.length} คน แก้ไขหรือลบได้ทั้งหมด`
-                    : `คลังเคสของ ${u.displayName || u.username} • ซิงค์กับระบบกลางอัตโนมัติ`;
+                    ? `👑 โหมดแอดมิน: แสดงแฟ้มประวัติทั้งหมด ${visibleCases.length} เคส แก้ไขหรือลบได้ทุกช่อง`
+                    : `แฟ้มประวัติเคสผู้ป่วยในทีม (${visibleCases.length} เคส) • ซิงค์ข้ามเครื่องอัตโนมัติ`;
             } else {
                 label.textContent = "🔑 เข้าสู่ระบบ";
                 if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ (กรอกรหัสจากแอดมิน)";
@@ -2032,16 +2077,16 @@
                 authTabs.classList.remove("hidden");
                 if (adminPanel) adminPanel.classList.add("hidden");
                 if (adminClearBtn) adminClearBtn.classList.add("hidden");
-                if (appState.authMode === "contact") {
+                if (appState.authMode === "admin") {
                     authForm.classList.add("hidden");
-                    if (contactAdminBox) contactAdminBox.classList.remove("hidden");
-                    document.getElementById("authModalTitle").textContent = "📩 ขอรับบัญชีจากแอดมิน";
+                    if (adminGoogleBox) adminGoogleBox.classList.remove("hidden");
+                    document.getElementById("authModalTitle").textContent = "👑 เข้าสู่ระบบแอดมิน (Google เท่านั้น)";
                 } else {
                     authForm.classList.remove("hidden");
-                    if (contactAdminBox) contactAdminBox.classList.add("hidden");
-                    document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบบัญชีผู้ใช้งาน";
+                    if (adminGoogleBox) adminGoogleBox.classList.add("hidden");
+                    document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบผู้ใช้งานทั่วไป";
                 }
-                document.getElementById("historyUserSubtitle").textContent = "กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านที่ได้รับจากแอดมิน";
+                document.getElementById("historyUserSubtitle").textContent = "เข้าสู่ระบบด้วยรหัสจากแอดมินเพื่อซิงค์แฟ้มประวัติข้ามเครื่อง";
             }
 
             if (refSelect) {
@@ -2065,34 +2110,32 @@
         window.openCaseHistoryModal = async function() {
             openModalById("historyModal");
             renderCaseHistoryModal();
-            if (appState.googleAccessToken) {
-                await syncCasesAcrossDevices();
-                renderCaseHistoryModal();
-            }
+            await syncCasesAcrossDevices();
+            renderCaseHistoryModal();
         };
 
         window.switchAuthMode = function(mode) {
             appState.authMode = mode;
             hideAuthInlineAlert();
             const loginTab = document.getElementById("tabLoginBtn");
-            const contactTab = document.getElementById("tabContactAdminBtn");
+            const adminTab = document.getElementById("tabAdminGoogleBtn");
             const authForm = document.getElementById("authFormContainer");
-            const contactBox = document.getElementById("contactAdminContainer");
+            const adminGoogleBox = document.getElementById("adminGoogleLoginContainer");
             const modalTitle = document.getElementById("authModalTitle");
             document.getElementById("forgotPasswordAlert").classList.add("hidden");
 
-            if (mode === "contact") {
-                contactTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
+            if (mode === "admin") {
+                adminTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
                 loginTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
                 authForm.classList.add("hidden");
-                contactBox.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "📩 ขอรับบัญชีจากแอดมิน";
+                adminGoogleBox.classList.remove("hidden");
+                if (modalTitle) modalTitle.textContent = "👑 เข้าสู่ระบบแอดมิน (Google เท่านั้น)";
             } else {
                 loginTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
-                contactTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
-                contactBox.classList.add("hidden");
+                adminTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
+                adminGoogleBox.classList.add("hidden");
                 authForm.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "🔑 เข้าสู่ระบบบัญชีผู้ใช้งาน";
+                if (modalTitle) modalTitle.textContent = "🔑 เข้าสู่ระบบผู้ใช้งานทั่วไป";
             }
         };
 
@@ -2111,30 +2154,12 @@
             }
         });
 
-        window.updateAdminPasswordLocal = async function() {
-            const newPw = document.getElementById("newAdminPasswordInput")?.value.trim();
-            if (!newPw || newPw.length < 4) {
-                showAuthInlineAlert("กรุณากรอกรหัสผ่านแอดมินใหม่อย่างน้อย 4 ตัวอักษรครับ");
-                return;
-            }
-            const h = await hashPassword(newPw);
-            localStorage.setItem("lp_custom_admin_pw_hash", h);
-            document.getElementById("newAdminPasswordInput").value = "";
-            const exportBox = document.getElementById("adminHashExportBox");
-            const outField = document.getElementById("adminHashOutputField");
-            if (exportBox && outField) {
-                exportBox.classList.remove("hidden");
-                outField.value = h;
-            }
-            showAuthInlineAlert("บันทึกรหัสผ่านแอดมินและแปลงเป็น SHA-256 Hash เรียบร้อยแล้วครับ!", false);
-        };
-
         document.getElementById("submitAuthBtn").addEventListener("click", async () => {
             hideAuthInlineAlert();
             const username = document.getElementById("authUsernameInput").value.trim();
             const password = document.getElementById("authPasswordInput").value.trim();
             if (!username || !password) {
-                showAuthInlineAlert("กรุณากรอกชื่อผู้ใช้งาน (Username) และรหัสผ่านที่ได้รับจากแอดมินครับ");
+                showAuthInlineAlert("กรุณากรอกชื่อผู้ใช้งาน (Username) และรหัสเชิญที่ได้รับจากแอดมินครับ");
                 return;
             }
 
@@ -2146,53 +2171,33 @@
             try {
                 const safeUserKey = normalizeUserKey(username);
 
+                // ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่าน 100% — บังคับเข้าด้วยบัญชี Google เดียวเท่านั้น
                 if (safeUserKey === "admin") {
-                    const inputHash = await hashPassword(password);
-                    const storedAdminHash = localStorage.getItem("lp_custom_admin_pw_hash") || ADMIN_PASSWORD_SHA256_HASH;
-                    if (!storedAdminHash) {
-                        localStorage.setItem("lp_custom_admin_pw_hash", inputHash);
-                        appState.currentUser = {
-                            username: "admin",
-                            displayName: "แอดมินผู้ดูแลระบบ",
-                            ward: "ศูนย์ควบคุมหลัก"
-                        };
-                        localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                        updateUserUI();
-                        const exportBox = document.getElementById("adminHashExportBox");
-                        const outField = document.getElementById("adminHashOutputField");
-                        if (exportBox && outField) {
-                            exportBox.classList.remove("hidden");
-                            outField.value = inputHash;
-                        }
-                        showAuthInlineAlert("ตั้งรหัสผ่านแอดมินเริ่มต้นสำเร็จ! กดปุ่ม 🔗 ล็อกอิน Google ของแอดมิน ด้านบนเพื่อเชื่อมต่อไดรฟ์ได้เลยครับ", false);
-                        return;
-                    }
-                    if (inputHash !== storedAdminHash) {
-                        throw new Error("รหัสผ่านแอดมินไม่ถูกต้อง");
-                    }
-                    appState.currentUser = {
-                        username: "admin",
-                        displayName: "แอดมินผู้ดูแลระบบ",
-                        ward: "ศูนย์ควบคุมหลัก"
-                    };
-                    localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-                    await syncCasesAcrossDevices();
-                    updateUserUI();
-                    closeModalById("authModal");
-                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถจัดการ Google Drive และเจนบัญชีให้เพื่อนได้ทันทีครับ", "success");
-                    return;
+                    switchAuthMode("admin");
+                    throw new Error("ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่านแล้ว กรุณากดปุ่ม 'ยืนยันตัวตนแอดมินด้วยบัญชี Google' ด้านล่างครับ");
                 }
 
-                // ถอดรหัสเชิญจากแอดมิน (มาพร้อมสิทธิ์เข้าถึง Drive อัตโนมัติโดยไม่ต้องกรอกอีเมล)
+                // ถอดรหัสเชิญจากแอดมิน (มาพร้อมตัวเชื่อม Drive และ Apps Script สำหรับซิงค์ข้ามเครื่องอัตโนมัติ)
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken) {
                     if (normalizeUserKey(decodedToken.u) !== safeUserKey) {
-                        throw new Error(`รหัสเข้าใช้งานนี้เป็นของบัญชี "${decodedToken.u}" กรุณากรอก Username ให้ตรงกันครับ`);
+                        throw new Error(`รหัสเชิญนี้เป็นของบัญชี "${decodedToken.u}" กรุณากรอก Username ให้ตรงกันครับ`);
                     }
                     if (decodedToken.f) {
                         driveDbFolderId = decodedToken.f;
-                        driveDbFileId = null;
                         localStorage.setItem("lp_server_drive_folder_id", decodedToken.f);
+                    }
+                    if (decodedToken.fid) {
+                        driveDbFileId = decodedToken.fid;
+                        localStorage.setItem("lp_server_drive_file_id", decodedToken.fid);
+                    }
+                    if (decodedToken.s) {
+                        appState.driveAppsScriptUrl = decodedToken.s;
+                        localStorage.setItem("lp_drive_apps_script_url", decodedToken.s);
+                    }
+                    if (decodedToken.k) {
+                        appState.driveReadApiKey = decodedToken.k;
+                        localStorage.setItem("lp_drive_read_api_key", decodedToken.k);
                     }
                     if (decodedToken.t) {
                         appState.googleAccessToken = decodedToken.t;
@@ -2209,6 +2214,7 @@
 
                     appState.currentUser = {
                         username: userRec.username,
+                        role: "user",
                         displayName: userRec.displayName,
                         ward: userRec.ward
                     };
@@ -2216,21 +2222,22 @@
                     await syncCasesAcrossDevices();
                     updateUserUI();
                     closeModalById("authModal");
-                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName} (เชื่อมต่อคลังข้อมูลเรียบร้อยพร้อมใช้งานทันที)`, "success");
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName} (ดึงข้อมูลแฟ้มประวัติเรียบร้อยแล้ว)`, "success");
                     return;
                 }
 
-                // ล็อกอินด้วยรหัสผ่านปกติที่เคยบันทึกไว้
+                // ล็อกอินด้วยรหัสผ่านปกติที่เคยบันทึกไว้บนเครื่อง
                 const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
                 if (!existingUser) {
-                    throw new Error("ไม่พบบัญชีนี้ กรุณากรอกชื่อผู้ใช้และวางรหัสที่แอดมินเจนให้ในช่องรหัสผ่านครับ");
+                    throw new Error("ไม่พบบัญชีนี้ กรุณากรอกชื่อผู้ใช้และวางรหัสเชิญ (MP-...) ที่แอดมินเจนให้ในช่องรหัสผ่านครับ");
                 }
                 if (existingUser.pwHash !== pwHash) {
-                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสที่แอดมินส่งให้ครับ");
+                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสเชิญที่แอดมินส่งให้ครับ");
                 }
                 appState.currentUser = {
                     username: existingUser.username,
+                    role: "user",
                     displayName: existingUser.displayName || existingUser.username,
                     ward: existingUser.ward || ""
                 };
@@ -2248,6 +2255,7 @@
         });
 
         document.getElementById("adminCreateAccountBtn")?.addEventListener("click", async () => {
+            if (!isCurrentUserAdmin()) return;
             const newUsername = document.getElementById("adminNewUsername").value.trim();
             const newPassword = document.getElementById("adminNewPassword").value.trim();
             const newDisplayName = document.getElementById("adminNewDisplayName").value.trim() || newUsername;
@@ -2257,17 +2265,23 @@
                 showAuthInlineAlert("กรุณากรอก Username และ รหัสผ่านใหม่ ให้ครบก่อนกดเจนบัญชีครับ");
                 return;
             }
+            if (normalizeUserKey(newUsername) === "admin") {
+                showAuthInlineAlert("ไม่สามารถตั้งชื่อผู้ใช้งานซ้ำกับ admin ได้ครับ");
+                return;
+            }
 
             const btn = document.getElementById("adminCreateAccountBtn");
             btn.disabled = true;
             btn.textContent = "⏳ กำลังเจนบัญชี...";
             try {
-                if (appState.googleAccessToken && !driveDbFolderId) {
+                if (appState.googleAccessToken) {
                     await ensureDriveDatabaseFolderAndFile();
+                    await pushAllStateToGoogleDrive();
                 }
                 const safeKey = normalizeUserKey(newUsername);
                 const pwHash = await hashPassword(newPassword);
                 const bridgeToken = appState.googleAccessToken || localStorage.getItem("lp_admin_drive_bridge_token") || "";
+                const readKey = getActiveApiKeys()[0] || "";
 
                 const portableCode = encodePortableAccessCode({
                     u: newUsername,
@@ -2275,6 +2289,9 @@
                     w: newWard,
                     h: pwHash,
                     f: driveDbFolderId || "",
+                    fid: driveDbFileId || "",
+                    s: appState.driveAppsScriptUrl || "",
+                    k: readKey,
                     t: bridgeToken
                 });
 
@@ -2297,12 +2314,12 @@
                 document.getElementById("adminNewPassword").value = "";
                 document.getElementById("adminNewDisplayName").value = "";
                 document.getElementById("adminNewWard").value = "";
-                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! เพื่อนสามารถนำ Username และรหัสนี้ไปเข้าสู่ระบบและบันทึกลง Drive ได้ทันทีโดยไม่ต้องกรอกอีเมลครับ`, false);
+                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! เพื่อนสามารถนำ Username และรหัสนี้ไปล็อกอินข้ามเครื่องได้ทันทีครับ`, false);
             } catch (e) {
                 showAuthInlineAlert(`เจนบัญชีไม่สำเร็จ: ${e.message}`);
             } finally {
                 btn.disabled = false;
-                btn.textContent = "➕ เจนบัญชี & รหัสเข้าใช้งาน (เชื่อมต่อ Drive อัตโนมัติ)";
+                btn.textContent = "➕ เจนบัญชี & รหัสเข้าใช้งานข้ามเครื่อง";
             }
         });
 
@@ -2327,9 +2344,11 @@
             }
             appState.currentUser.ward = newWard;
             localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
-            const safeUserKey = normalizeUserKey(appState.currentUser.username);
-            const existing = await cloudGetUser(safeUserKey) || {};
-            await cloudSaveUser(safeUserKey, { ...existing, ward: newWard });
+            if (!isCurrentUserAdmin()) {
+                const safeUserKey = normalizeUserKey(appState.currentUser.username);
+                const existing = await cloudGetUser(safeUserKey) || {};
+                await cloudSaveUser(safeUserKey, { ...existing, ward: newWard });
+            }
             updateUserUI();
             showAuthInlineAlert(`อัปเดตข้อมูลเป็น "วอร์ด${newWard}" เรียบร้อยแล้วครับ`, false);
         });
@@ -3212,7 +3231,7 @@ ${refPromptText}
                 }
 
                 setProgress(100, "✅ ประมวลผลเสร็จสมบูรณ์ 100%!");
-                appendLog("🎉 สำเร็จ! ข้อมูลทั้งหมดถูกบันทึกเรียบร้อยแล้ว");
+                appendLog("🎉 สำเร็จ! ข้อมูลทั้งหมดถูกบันทึกเข้าแฟ้มประวัติเรียบร้อยแล้ว");
                 renderResultsSection();
             } catch (err) {
                 appendLog(`❌ Error: ${err.message}`);
@@ -3412,7 +3431,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ขั้นตอนที่ 4: แสดงผลลัพธ์ แก้ไขสด และดาวน์โหลดไฟล์ Word
+        // ขั้นตอนที่ 4: แสดงผลลัพธ์ แก้ไขสด และบันทึกลงแฟ้มประวัติทันที
         // ============================================================================
         let currentFilter = "all";
 
@@ -3456,7 +3475,7 @@ ${refPromptText}
                         </div>
                     </td>
                     <td class="py-3 px-4 align-top space-y-1.5">
-                        <div contenteditable="true" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="handleInlineAnswerEdit('${item.id}', this.innerText)" class="p-2 rounded-xl border border-transparent hover:border-black/15 focus:border-[#0071E3] focus:bg-white focus:outline-none ${item.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed">
+                        <div contenteditable="true" oninput="handleInlineAnswerTyping('${item.id}', this.innerText)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="handleInlineAnswerEdit('${item.id}', this.innerText)" class="p-2 rounded-xl border border-transparent hover:border-black/15 focus:border-[#0071E3] focus:bg-white focus:outline-none ${item.uncertain ? 'text-[#D70015] font-semibold' : 'text-[#1D1D1F]'} leading-relaxed">
                             ${escapeHtml(item.answer)}
                         </div>
                         <details class="citation-box text-[11px] text-[#86868B]">
@@ -3476,35 +3495,37 @@ ${refPromptText}
             `).join("");
         }
 
-        window.handleInlineAnswerEdit = async function(id, newText) {
+        let inlineSyncTimer = null;
+        window.handleInlineAnswerTyping = function(id, newText) {
             const target = appState.filledResults.find(r => r.id === id);
             if (!target) return;
-            const cleaned = newText.trim();
-            if (cleaned && cleaned !== target.answer) {
-                target.answer = cleaned;
-                target.uncertain = false;
-                updatePreviewTableStats();
-                renderPreviewRows();
-                await rebuildDocxOutputs();
+            target.answer = newText.trim() || "-";
+            const hint = document.getElementById("inlineSaveStatusHint");
+            if (hint) hint.textContent = "⏳ กำลังบันทึกการแก้ไขเข้าแฟ้มประวัติ...";
+            clearTimeout(inlineSyncTimer);
+            inlineSyncTimer = setTimeout(() => {
+                handleInlineAnswerEdit(id, newText);
+            }, 600);
+        };
 
-                if (appState.currentCaseId) {
-                    const logEntry = appState.caseLogs.find(c => c.id === appState.currentCaseId);
-                    if (logEntry) {
-                        logEntry.updatedAtMs = Date.now();
-                        logEntry.timeStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
-                        logEntry.fieldsSnapshot = appState.filledResults.map(r => ({
-                            id: r.id,
-                            label: r.label,
-                            targetLocation: r.targetLocation,
-                            answer: r.answer,
-                            uncertain: r.uncertain,
-                            citation: r.citation
-                        }));
-                        localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-                        await syncCasesAcrossDevices();
-                    }
-                }
+        window.handleInlineAnswerEdit = async function(id, newText) {
+            clearTimeout(inlineSyncTimer);
+            const target = appState.filledResults.find(r => r.id === id);
+            if (!target) return;
+            const cleaned = newText.trim() || "-";
+            target.answer = cleaned;
+            target.uncertain = false;
+
+            updatePreviewTableStats();
+            await rebuildDocxOutputs();
+            await saveCurrentCaseToHistory(false);
+
+            const hint = document.getElementById("inlineSaveStatusHint");
+            if (hint) {
+                const tStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+                hint.textContent = `✓ บันทึกลงแฟ้มประวัติแล้ว (${tStr} น.)`;
             }
+            renderPreviewRows();
         };
 
         document.getElementById("filterAllBtn").addEventListener("click", () => {
@@ -3545,20 +3566,26 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // สมุดบันทึกเคสผู้ป่วย (ซิงค์เข้า Google Drive Server ของแอดมินอัตโนมัติ)
+        // แฟ้มประวัติเคสผู้ป่วย (บันทึกการแก้ไขหลังขั้นตอนที่ 3 ทันที + แอดมินแก้ไขได้โดยตรง)
         // ============================================================================
-        async function saveCurrentCaseToHistory() {
+        window.saveCurrentCaseToHistory = async function(notifyUser = false) {
             const meta = appState.extractedCaseMeta || {};
             const now = new Date();
             const patientName = meta.patientName || "ไม่ระบุชื่อ";
             const pKey = normalizePatientKey(patientName);
             const ownerKey = normalizeUserKey(appState.currentUser?.username || "guest");
 
-            const existingSamePatient = appState.caseLogs.find(c => {
-                const cOwner = normalizeUserKey(c.ownerUsername || "guest");
-                const cPKey = normalizePatientKey(c.patientName);
-                return cOwner === ownerKey && cPKey && pKey && cPKey === pKey && pKey !== "ไม่ระบุชื่อผู้ป่วย" && pKey !== "ไม่ระบุชื่อ";
-            });
+            let existingCase = appState.currentCaseId
+                ? appState.caseLogs.find(c => c.id === appState.currentCaseId)
+                : null;
+
+            if (!existingCase && pKey && pKey !== "ไม่ระบุชื่อผู้ป่วย" && pKey !== "ไม่ระบุชื่อ") {
+                existingCase = appState.caseLogs.find(c => {
+                    const cOwner = normalizeUserKey(c.ownerUsername || "guest");
+                    const cPKey = normalizePatientKey(c.patientName);
+                    return cOwner === ownerKey && cPKey === pKey;
+                });
+            }
 
             const newFields = appState.filledResults.map(r => ({
                 id: r.id,
@@ -3572,32 +3599,22 @@ ${refPromptText}
             const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
             const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
 
-            if (existingSamePatient) {
-                appState.currentCaseId = existingSamePatient.id;
-                existingSamePatient.updatedAtMs = now.getTime();
-                existingSamePatient.dateStr = dateStr;
-                existingSamePatient.timeStr = timeStr;
-                existingSamePatient.planType = appState.selectedPlanType;
-                existingSamePatient.templateName = appState.templateFile?.name || existingSamePatient.templateName || "แบบฟอร์มรายงาน";
-                existingSamePatient.sourceFiles = Array.from(new Set([...(existingSamePatient.sourceFiles || []), ...appState.caseFiles.map(f => f.name)]));
-                if (meta.symptoms && meta.symptoms !== "-") existingSamePatient.symptoms = meta.symptoms;
-                if (meta.treatment && meta.treatment !== "-") existingSamePatient.treatment = meta.treatment;
-                if (meta.dailyAction && meta.dailyAction !== "-") existingSamePatient.dailyAction = meta.dailyAction;
+            if (existingCase) {
+                appState.currentCaseId = existingCase.id;
+                existingCase.updatedAtMs = now.getTime();
+                existingCase.dateStr = dateStr;
+                existingCase.timeStr = timeStr;
+                existingCase.planType = appState.selectedPlanType;
+                existingCase.templateName = appState.templateFile?.name || existingCase.templateName || "แบบฟอร์มรายงาน";
+                existingCase.sourceFiles = Array.from(new Set([...(existingCase.sourceFiles || []), ...appState.caseFiles.map(f => f.name)]));
+                if (meta.symptoms && meta.symptoms !== "-") existingCase.symptoms = meta.symptoms;
+                if (meta.treatment && meta.treatment !== "-") existingCase.treatment = meta.treatment;
+                if (meta.dailyAction && meta.dailyAction !== "-") existingCase.dailyAction = meta.dailyAction;
 
                 const fieldMap = new Map();
-                (existingSamePatient.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                (existingCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
                 newFields.forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
-                existingSamePatient.fieldsSnapshot = Array.from(fieldMap.values());
-
-                existingSamePatient.historyRevisions = existingSamePatient.historyRevisions || [];
-                existingSamePatient.historyRevisions.unshift({
-                    updatedAtMs: now.getTime(),
-                    dateStr,
-                    timeStr,
-                    planType: appState.selectedPlanType,
-                    templateName: appState.templateFile?.name || "",
-                    sourceFiles: appState.caseFiles.map(f => f.name)
-                });
+                existingCase.fieldsSnapshot = Array.from(fieldMap.values());
             } else {
                 const caseId = `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
                 appState.currentCaseId = caseId;
@@ -3635,7 +3652,52 @@ ${refPromptText}
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             updateUserUI();
             await syncCasesAcrossDevices();
-        }
+            if (notifyUser) {
+                showMessage(`บันทึกข้อมูลเคส "${escapeHtml(patientName)}" เข้าแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
+            }
+        };
+
+        window.toggleAdminEditCaseInHistory = function(caseId) {
+            if (!isCurrentUserAdmin()) return;
+            appState.editingCaseId = appState.editingCaseId === caseId ? null : caseId;
+            renderCaseHistoryModal();
+        };
+
+        window.saveAdminEditedCaseInHistory = async function(caseId) {
+            if (!isCurrentUserAdmin()) return;
+            const target = appState.caseLogs.find(c => c.id === caseId);
+            if (!target) return;
+
+            const pNameInp = document.getElementById(`editCasePatientName_${caseId}`);
+            const sympInp = document.getElementById(`editCaseSymptoms_${caseId}`);
+            const treatInp = document.getElementById(`editCaseTreatment_${caseId}`);
+            const actInp = document.getElementById(`editCaseDailyAction_${caseId}`);
+
+            if (pNameInp) target.patientName = pNameInp.value.trim() || target.patientName;
+            if (sympInp) target.symptoms = sympInp.value.trim() || "-";
+            if (treatInp) target.treatment = treatInp.value.trim() || "-";
+            if (actInp) target.dailyAction = actInp.value.trim() || "-";
+
+            (target.fieldsSnapshot || []).forEach((f, idx) => {
+                const ansInp = document.getElementById(`editCaseFieldAns_${caseId}_${idx}`);
+                if (ansInp) {
+                    f.answer = ansInp.value.trim() || "-";
+                    f.uncertain = false;
+                }
+            });
+
+            const now = new Date();
+            target.updatedAtMs = now.getTime();
+            target.dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+            target.timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            appState.editingCaseId = null;
+            updateUserUI();
+            renderCaseHistoryModal();
+            await syncCasesAcrossDevices();
+            showMessage(`👑 แอดมินบันทึกการแก้ไขข้อมูลผู้ป่วย "${escapeHtml(target.patientName)}" ลงแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
+        };
 
         window.restoreCaseFromHistory = async function(caseId) {
             const target = appState.caseLogs.find(c => c.id === caseId);
@@ -3655,7 +3717,7 @@ ${refPromptText}
                 targetLocation: f.targetLocation || "",
                 answer: f.answer || "-",
                 uncertain: Boolean(f.uncertain),
-                citation: f.citation || "บันทึกจากสมุดเคสผู้ป่วย"
+                citation: f.citation || "บันทึกจากแฟ้มประวัติผู้ป่วย"
             }));
 
             await rebuildDocxOutputs();
@@ -3673,9 +3735,7 @@ ${refPromptText}
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             updateUserUI();
             renderCaseHistoryModal();
-            if (appState.googleAccessToken) {
-                await pushAllStateToGoogleDrive();
-            }
+            await syncCasesAcrossDevices();
         };
 
         window.adminClearAllCasesConfirm = async function() {
@@ -3688,16 +3748,10 @@ ${refPromptText}
             appState.caseLogs = [];
             localStorage.setItem("lp_case_logs", "[]");
 
-            if (appState.googleAccessToken) {
-                const db = await readDriveDatabaseJson();
-                db.cases = [];
-                db.deletedIds = deletedList.slice(-200);
-                db.updatedAt = Date.now();
-                await writeDriveDatabaseJson(db);
-            }
             updateUserUI();
             renderCaseHistoryModal();
-            showMessage("👑 ล้างประวัติเคสทั้งหมดออกจากระบบเรียบร้อยแล้วครับ", "success");
+            await syncCasesAcrossDevices();
+            showMessage("👑 ล้างแฟ้มประวัติเคสทั้งหมดออกจากระบบเรียบร้อยแล้วครับ", "success");
         };
 
         function renderCaseHistoryModal() {
@@ -3713,6 +3767,49 @@ ${refPromptText}
                 const fields = c.fieldsSnapshot || [];
                 const sourceFiles = c.sourceFiles || [];
                 const revs = c.historyRevisions || [];
+                const isEditingThis = isAdmin && appState.editingCaseId === c.id;
+
+                if (isEditingThis) {
+                    return `
+                    <div class="p-4 rounded-2xl bg-[#FFF9F0] border-2 border-[#FF9500]/40 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-[#B25E00]">👑 โหมดแอดมิน: แก้ไขข้อมูลผู้ป่วยในแฟ้มประวัติ</span>
+                            <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="text-xs text-[#86868B] hover:text-[#1D1D1F]">ยกเลิก</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-[#86868B] mb-0.5">ชื่อผู้ป่วย</label>
+                                <input type="text" id="editCasePatientName_${c.id}" value="${escapeHtml(c.patientName)}" class="w-full px-3 py-2 rounded-xl bg-white border border-black/15">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-[#86868B] mb-0.5">อาการสำคัญ / การวินิจฉัย</label>
+                                <input type="text" id="editCaseSymptoms_${c.id}" value="${escapeHtml(c.symptoms)}" class="w-full px-3 py-2 rounded-xl bg-white border border-black/15">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-[#86868B] mb-0.5">การรักษาและยา</label>
+                                <input type="text" id="editCaseTreatment_${c.id}" value="${escapeHtml(c.treatment)}" class="w-full px-3 py-2 rounded-xl bg-white border border-black/15">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-[#86868B] mb-0.5">กิจกรรมวันนี้</label>
+                                <input type="text" id="editCaseDailyAction_${c.id}" value="${escapeHtml(c.dailyAction)}" class="w-full px-3 py-2 rounded-xl bg-white border border-black/15">
+                            </div>
+                        </div>
+                        <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <p class="text-[11px] font-bold text-[#1D1D1F]">แก้ไขคำตอบแต่ละหัวข้อ:</p>
+                            ${fields.map((f, idx) => `
+                                <div class="p-2 rounded-xl bg-white border border-black/10 space-y-1">
+                                    <label class="block text-[11px] font-semibold text-[#0071E3]">${idx + 1}. ${escapeHtml(f.label)}</label>
+                                    <textarea id="editCaseFieldAns_${c.id}_${idx}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-[#F5F5F7] border border-black/10 text-xs">${escapeHtml(f.answer)}</textarea>
+                                </div>
+                            `).join("")}
+                        </div>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-black/10 text-[#1D1D1F]">ยกเลิก</button>
+                            <button type="button" onclick="saveAdminEditedCaseInHistory('${c.id}')" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] text-white hover:bg-[#1E7533]">💾 บันทึกการแก้ไขลงแฟ้มประวัติ</button>
+                        </div>
+                    </div>`;
+                }
+
                 const rowsHtml = fields.length > 0
                     ? fields.map((f, idx) => `
                         <div class="p-2.5 rounded-xl bg-[#F5F5F7]/70 border border-black/5 space-y-1">
@@ -3742,6 +3839,11 @@ ${refPromptText}
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-[11px] font-semibold text-[#0071E3]">🕒 อัปเดตล่าสุด: ${escapeHtml(c.dateStr)} ${c.timeStr ? `${escapeHtml(c.timeStr)} น.` : ""}</span>
+                            ${isAdmin ? `
+                                <button type="button" onclick="toggleAdminEditCaseInHistory('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-[11px] font-semibold transition" title="แอดมินแก้ไขข้อมูลในแฟ้มนี้">
+                                    ✏️ แก้ไขในแฟ้ม
+                                </button>
+                            ` : ""}
                             <button type="button" onclick="deleteCaseFromHistory('${c.id}')" class="p-1 rounded-lg hover:bg-[#FFEBEB] text-[#86868B] hover:text-[#D70015] transition" title="ลบเคสนี้">
                                 🗑️
                             </button>
@@ -3786,9 +3888,9 @@ ${refPromptText}
                         </div>
                     </details>
 
-                    <div class="pt-1 flex justify-end">
+                    <div class="pt-1 flex justify-end gap-2">
                         <button type="button" onclick="restoreCaseFromHistory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white transition">
-                            📂 โหลดเคสนี้ไปแก้ไข / ดาวน์โหลด Word
+                            📂 โหลดเคสนี้ไปแก้ไขสด / ดาวน์โหลด Word
                         </button>
                     </div>
                 </div>
