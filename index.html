@@ -250,7 +250,7 @@
             <button type="button" onclick="toggleSideDrawer(false); openAuthModalWithMode('login')" class="w-full p-3.5 rounded-2xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/15 text-left flex items-center justify-between transition">
                 <div class="min-w-0">
                     <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน & แอดมิน</p>
-                    <p id="drawerUserLabel" class="text-sm font-bold text-[#1D1D1F] truncate mt-0.5">เข้าสู่ระบบ (กรอกรหัสจากแอดมิน)</p>
+                    <p id="drawerUserLabel" class="text-sm font-bold text-[#1D1D1F] truncate mt-0.5">เข้าสู่ระบบ</p>
                 </div>
                 <span class="text-[#0071E3] text-sm font-bold">›</span>
             </button>
@@ -308,12 +308,12 @@
                     🔑 เข้าสู่ระบบผู้ใช้งาน
                 </button>
                 <button type="button" onclick="loginAdminViaGoogleOnly()" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white shadow-xs transition">
-                    👑 แอดมิน (เข้าสู่ระบบด้วยอีเมล Google)
+                    👑 แอดมิน
                 </button>
             </div>
         </section>
 
-        <!-- แถบควบคุม Google Drive Server (แสดงเฉพาะเมื่อล็อกอินด้วยบัญชี Google แอดมินเท่านั้น!) -->
+        <!-- แถบควบคุม Google Drive Server (แสดงเฉพาะเมื่อล็อกอินแอดมินเท่านั้น) -->
         <section id="adminOnlyDriveSection" class="hidden apple-card p-5 sm:p-6 bg-gradient-to-r from-white via-[#F5F9FF] to-white border border-[#0071E3]/25">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-3.5">
@@ -324,10 +324,10 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">👑 ศูนย์ควบคุม Google Drive ของแอดมิน (เห็นได้เฉพาะคุณคนเดียว)</h3>
-                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">● เชื่อมต่อ Google แอดมินแล้ว</span>
+                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">👑 ศูนย์ควบคุม Google Drive ของแอดมิน</h3>
+                            <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]">● เชื่อมต่อแล้ว</span>
                         </div>
-                        <p id="adminDriveEmailStatus" class="text-xs text-[#86868B] mt-0.5">ยืนยันสิทธิ์แอดมินด้วยบัญชี Google เดียวเรียบร้อยแล้ว</p>
+                        <p id="adminDriveEmailStatus" class="text-xs text-[#86868B] mt-0.5">เชื่อมต่อฐานข้อมูลกลางเรียบร้อยแล้ว</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -620,9 +620,45 @@
                 </div>
             </details>
 
+            <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา พร้อมปุ่มกดรับเข้าแฟ้มประวัติ -->
+            <div id="careRecommendationBadgeWrap" class="hidden">
+                <details class="citation-box rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/30 p-3.5 transition">
+                    <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FF9500] text-white shadow-2xs">
+                                💡 คำแนะนำการดูแลรักษา & ขนาดยา
+                            </span>
+                            <span id="careRecShortPreview" class="text-xs font-medium text-[#1D1D1F] truncate max-w-[200px] sm:max-w-xs">แตะเพื่อดูแนวทางดูแล & ยาที่แนะนำ</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="careRecAcceptedBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">✓ บันทึกในแฟ้มแล้ว</span>
+                            <span class="text-[11px] text-[#B25E00] font-semibold">ดูรายละเอียด ▼</span>
+                        </div>
+                    </summary>
+                    <div class="mt-3 pt-3 border-t border-[#FF9500]/15 space-y-2.5 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="p-3 rounded-xl bg-white border border-black/5 space-y-1">
+                                <p class="font-bold text-[#B25E00]">🩺 การดูแลรักษา & การพยาบาลที่ควรทำ:</p>
+                                <p id="careRecNursingText" class="text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">-</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-white border border-black/5 space-y-1">
+                                <p class="font-bold text-[#0071E3]">💊 ยา & ขนาดยาที่ควรได้รับ (Dosage):</p>
+                                <p id="careRecMedicationText" class="text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">-</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-[11px] text-[#86868B]">* กดรับคำแนะนำเพื่อบันทึกแยกเป็นหัวข้อ "คำแนะนำการรักษาที่เลือกไว้" ในแฟ้มประวัติ</span>
+                            <button type="button" id="acceptCareRecommendationBtn" onclick="acceptCareRecommendationToHistory()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] hover:bg-[#1E7533] text-white shadow-2xs transition">
+                                ✓ รับคำแนะนำนี้เข้าแฟ้มประวัติ
+                            </button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
             <div id="driveSavedBanner" class="hidden p-4 rounded-2xl bg-[#E8F2FF] border border-[#0071E3]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 text-xs sm:text-sm text-[#0071E3] font-medium">
-                    <span>☁️ บันทึกไฟล์ลงฐานข้อมูล Google Drive ของแอดมินเรียบร้อยแล้ว!</span>
+                    <span>☁️ บันทึกไฟล์ลง Google Drive เรียบร้อยแล้ว!</span>
                 </div>
                 <a id="openDriveFileLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition text-center">
                     เปิดดูไฟล์ใน Google Drive ↗
@@ -992,17 +1028,15 @@
                 </div>
                 <div class="pt-2 border-t border-black/5 space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👑 อีเมล Google ของแอดมินคนเดียว (Admin Email Lock)</label>
-                        <p class="text-[11px] text-[#86868B] mb-1.5">กำหนดอีเมล Google เดียวที่จะอนุญาตให้ล็อกอินเป็นแอดมิน (เมื่อบันทึกครั้งแรกแล้วจะล็อกกับอีเมลนี้เท่านั้น)</p>
-                        <input type="email" id="adminGoogleEmailInput" placeholder="your.admin.email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👑 อีเมล Google ของแอดมินคนเดียว</label>
+                        <input type="email" id="adminGoogleEmailInput" placeholder="admin@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID (สำหรับแอดมิน)</label>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID</label>
                         <input type="text" id="googleClientIdInput" placeholder="474632297309-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔄 ลิงก์ตัวกลางซิงค์ข้ามเครื่องถาวร (Apps Script Web App URL - แนะนำ)</label>
-                        <p class="text-[11px] text-[#86868B] mb-1.5">หากใส่ URL ของ Google Apps Script ที่เชื่อมกับ Drive ของคุณ แฟ้มประวัติและรายชื่อบัญชีจะซิงค์ข้ามเครื่องให้ลูกทีมทุกคนได้ตลอด 24 ชม. (ระบบจะแนบไปในรหัสเชิญ <code>MP-...</code> ให้อัตโนมัติ)</p>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔄 ลิงก์ตัวกลางซิงค์ข้ามเครื่อง (Apps Script Web App URL)</label>
                         <input type="url" id="driveAppsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                 </div>
@@ -1018,8 +1052,7 @@
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 id="authModalTitle" class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบัญชีผู้ใช้งาน</h3>
-                    <p class="text-[11px] text-[#86868B]">ผู้ใช้งานทั่วไปกรอกรหัสจากแอดมิน • แอดมินล็อกอินผ่านอีเมล Google เดียวเท่านั้น</p>
+                    <h3 id="authModalTitle" class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบ</h3>
                 </div>
                 <button type="button" id="closeAuthModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -1033,7 +1066,7 @@
                     🔑 ผู้ใช้งานทั่วไป
                 </button>
                 <button type="button" id="tabAdminGoogleBtn" onclick="switchAuthMode('admin')" class="py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                    👑 แอดมิน (Google เท่านั้น)
+                    👑 แอดมิน
                 </button>
             </div>
 
@@ -1045,7 +1078,7 @@
                         <p id="profileDisplayName" class="text-base font-bold text-[#1D1D1F] mt-0.5">-</p>
                         <p id="profileDisplayWard" class="text-xs text-[#0071E3] font-medium mt-0.5">-</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">● อนุมัติแล้ว</span>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#E8F8EE] text-[#248A3D]">● ออนไลน์</span>
                 </div>
                 <div class="pt-2 border-t border-black/5 space-y-2">
                     <label class="block text-xs font-semibold text-[#1D1D1F]">🏥 อัปเดตหอผู้ป่วย / วอร์ดปัจจุบัน:</label>
@@ -1099,15 +1132,11 @@
                 </div>
             </div>
 
-            <!-- หน้าล็อกอินแอดมินผ่านบัญชี Google อีเมลเดียวเท่านั้น -->
-            <div id="adminGoogleLoginContainer" class="hidden space-y-3 p-4 rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/25 text-xs text-[#1D1D1F] leading-relaxed">
-                <div class="flex items-center gap-2 text-[#B25E00] font-bold text-sm">
-                    <span>👑</span>
-                    <span>เข้าสู่ระบบแอดมินผ่านบัญชี Google เท่านั้น</span>
-                </div>
-                <p>ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่านแล้ว เพื่อความปลอดภัยสูงสุด ระบบจะตรวจสอบอีเมลจากบัญชี Google ของคุณโดยตรง (<strong id="lockedAdminEmailPreview">ยังไม่ได้ล็อกอีเมล — จะล็อกกับอีเมลแรกที่ล็อกอินสำเร็จ</strong>)</p>
-                <button type="button" onclick="loginAdminViaGoogleOnly()" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-                    <span>🔗 ยืนยันตัวตนแอดมินด้วยบัญชี Google</span>
+            <!-- หน้าล็อกอินแอดมิน (กระชับ แสดงเฉพาะแอดมินและปุ่มเข้าสู่ระบบ) -->
+            <div id="adminGoogleLoginContainer" class="hidden space-y-4 p-5 rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/25 text-center">
+                <div class="text-base font-bold text-[#1D1D1F]">👑 แอดมิน</div>
+                <button type="button" onclick="loginAdminViaGoogleOnly()" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-sm font-semibold shadow-sm transition">
+                    เข้าสู่ระบบ
                 </button>
             </div>
 
@@ -1144,7 +1173,7 @@
         </div>
     </div>
 
-    <!-- โมดัลแฟ้มประวัติเคสผู้ป่วย (แอดมินแก้ไขได้โดยตรง!) -->
+    <!-- โมดัลแฟ้มประวัติเคสผู้ป่วย (แอดมินแก้ไขได้โดยตรง & แสดงหัวข้อ "คำแนะนำการรักษาที่เลือกไว้") -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
@@ -1170,7 +1199,7 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Email Only & User Management
+        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Email Only & Care Recommendations
         // ============================================================================
         const defaultApiKey = "";
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
@@ -1196,6 +1225,8 @@
             isProcessing: false,
             filledResults: [],
             extractedCaseMeta: null,
+            careRecommendation: null,
+            acceptedCareRecommendation: null,
             currentCaseId: null,
             finalDocxBlob: null,
             matchedAnswersBlob: null,
@@ -1515,7 +1546,7 @@
             }
             if (!appState.googleClientId) {
                 openModalById("settingsModal");
-                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> (และอีเมลแอดมิน) ในหน้าตั้งค่าก่อนกดเข้าสู่ระบบแอดมินครับ", "error");
+                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าตั้งค่าก่อนกดเข้าสู่ระบบแอดมินครับ", "error");
                 return;
             }
             if (!window.google?.accounts?.oauth2) {
@@ -1543,7 +1574,7 @@
                             username: "admin",
                             role: "admin",
                             verifiedGoogleEmail: verifiedEmail,
-                            displayName: `แอดมิน (${verifiedEmail})`,
+                            displayName: "แอดมิน",
                             ward: "ศูนย์ควบคุมหลัก"
                         };
                         localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
@@ -1553,7 +1584,7 @@
                         updateUserUI();
                         await loadDriveBrowserLists();
                         closeModalById("authModal");
-                        showMessage(`เข้าสู่ระบบแอดมินด้วยบัญชี ${escapeHtml(verifiedEmail)} สำเร็จ! ข้อมูลทั้งหมดซิงค์กับ Google Drive เรียบร้อยครับ`, "success");
+                        showMessage("เข้าสู่ระบบแอดมินเรียบร้อยแล้วครับ", "success");
                     } catch (e) {
                         appState.currentUser = null;
                         localStorage.removeItem("lp_current_user");
@@ -1568,10 +1599,10 @@
 
         async function verifySingleAdminGoogleAccount() {
             const res = await driveApiRequest("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)");
-            if (!res.ok) throw new Error("ไม่สามารถตรวจสอบอีเมลบัญชี Google ได้");
+            if (!res.ok) throw new Error("ไม่สามารถตรวจสอบบัญชี Google ได้");
             const data = await res.json();
             const email = (data.user?.emailAddress || "").trim().toLowerCase();
-            if (!email) throw new Error("ไม่พบอีเมลของบัญชี Google นี้");
+            if (!email) throw new Error("ไม่พบบัญชี Google นี้");
 
             if (!appState.adminGoogleEmail) {
                 appState.adminGoogleEmail = email;
@@ -1583,11 +1614,11 @@
                 sessionStorage.removeItem("lp_google_access_token");
                 localStorage.removeItem("lp_admin_drive_bridge_token");
                 updateDriveConnectionUI();
-                throw new Error(`ปฏิเสธการเข้าถึง: อีเมล ${email} ไม่ใช่บัญชีแอดมิน ระบบอนุญาตเฉพาะ ${appState.adminGoogleEmail} บัญชีเดียวเท่านั้น!`);
+                throw new Error("ปฏิเสธการเข้าถึง: บัญชีนี้ไม่ใช่บัญชีแอดมินที่ได้รับอนุญาต");
             }
 
             const statusEl = document.getElementById("adminDriveEmailStatus");
-            if (statusEl) statusEl.textContent = `✅ ยืนยันสิทธิ์แอดมินด้วยบัญชี Google: ${email}`;
+            if (statusEl) statusEl.textContent = "✅ เชื่อมต่อฐานข้อมูลกลางเรียบร้อยแล้ว";
             return email;
         }
 
@@ -1622,6 +1653,7 @@
                 if (!byPatient.has(groupKey)) {
                     byPatient.set(groupKey, {
                         ...c,
+                        selectedCareRecommendation: c.selectedCareRecommendation || null,
                         historyRevisions: c.historyRevisions && c.historyRevisions.length > 0 ? c.historyRevisions : [{
                             updatedAtMs: c.updatedAtMs || c.createdAtMs || Date.now(),
                             dateStr: c.dateStr || "-",
@@ -1647,6 +1679,9 @@
                     if ((!master.symptoms || master.symptoms === "-") && c.symptoms && c.symptoms !== "-") master.symptoms = c.symptoms;
                     if ((!master.treatment || master.treatment === "-") && c.treatment && c.treatment !== "-") master.treatment = c.treatment;
                     if ((!master.dailyAction || master.dailyAction === "-") && c.dailyAction && c.dailyAction !== "-") master.dailyAction = c.dailyAction;
+                    if (!master.selectedCareRecommendation && c.selectedCareRecommendation) {
+                        master.selectedCareRecommendation = c.selectedCareRecommendation;
+                    }
 
                     master.historyRevisions = master.historyRevisions || [];
                     master.historyRevisions.push({
@@ -1768,7 +1803,7 @@
                 sessionStorage.removeItem("lp_google_access_token");
                 localStorage.removeItem("lp_admin_drive_bridge_token");
                 updateDriveConnectionUI();
-                throw new Error("เซสชันเชื่อมต่อ Google Drive หมดอายุ กรุณาให้แอดมินกดรีเฟรชสิทธิ์ครับ");
+                throw new Error("เซสชันเชื่อมต่อ Google Drive หมดอายุ กรุณากดรีเฟรชสิทธิ์ครับ");
             }
             return res;
         }
@@ -1963,7 +1998,6 @@
             }
         }
 
-        // แอดมินจัดการรายชื่อบัญชีทั้งหมด (แสดง, คัดลอกรหัสซ้ำ, ลบบัญชี)
         window.renderAdminManagedUsersList = function() {
             const listEl = document.getElementById("adminManagedUsersList");
             const countEl = document.getElementById("adminUsersCountText");
@@ -2020,7 +2054,7 @@
 
         window.refreshAdminUsersList = async function() {
             if (!isCurrentUserAdmin()) return;
-            showAuthInlineAlert("กำลังรีเฟรชรายชื่อบัญชีจาก Google Drive...", false);
+            showAuthInlineAlert("กำลังรีเฟรชรายชื่อบัญชี...", false);
             await syncCasesAcrossDevices();
             renderAdminManagedUsersList();
             showAuthInlineAlert("อัปเดตรายชื่อบัญชีล่าสุดเรียบร้อยแล้วครับ", false);
@@ -2041,7 +2075,7 @@
             renderAdminManagedUsersList();
 
             await syncCasesAcrossDevices();
-            showAuthInlineAlert(`ลบบัญชี "${escapeHtml(labelName)}" ออกจากระบบและฐานข้อมูลเรียบร้อยแล้วครับ`, false);
+            showAuthInlineAlert(`ลบบัญชี "${escapeHtml(labelName)}" ออกจากระบบเรียบร้อยแล้วครับ`, false);
         };
 
         function updateDriveConnectionUI() {
@@ -2054,7 +2088,7 @@
             const connected = Boolean(appState.googleAccessToken);
             const tag = document.getElementById("driveConnTag");
             if (tag) {
-                tag.textContent = connected ? "● เชื่อมต่อ Google แอดมินแล้ว" : "⚠️ เซสชันหมดอายุ กดรีเฟรชสิทธิ์";
+                tag.textContent = connected ? "● เชื่อมต่อแล้ว" : "⚠️ กดรีเฟรชสิทธิ์";
                 tag.className = connected
                     ? "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]"
                     : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]";
@@ -2094,7 +2128,7 @@
         document.getElementById("syncDriveNowBtn")?.addEventListener("click", async () => {
             await syncCasesAcrossDevices();
             renderAdminManagedUsersList();
-            showMessage("ซิงค์ข้อมูลบัญชีและแฟ้มประวัติทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
+            showMessage("ซิงค์ข้อมูลบัญชีและแฟ้มประวัติทั้งหมดเรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("refreshDriveListBtn")?.addEventListener("click", loadDriveBrowserLists);
@@ -2153,7 +2187,7 @@
         });
 
         // ============================================================================
-        // จัดการบัญชีผู้ใช้งาน (แอดมินผ่านอีเมล Google เดียว / ลูกทีมผ่านรหัสเชิญ)
+        // จัดการบัญชีผู้ใช้งาน
         // ============================================================================
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
@@ -2185,13 +2219,6 @@
             const adminPanel = document.getElementById("adminCreateUserPanel");
             const adminClearBtn = document.getElementById("adminClearAllHistoryBtn");
             const refSelect = document.getElementById("referenceCaseSelect");
-            const lockedEmailPreview = document.getElementById("lockedAdminEmailPreview");
-
-            if (lockedEmailPreview) {
-                lockedEmailPreview.textContent = appState.adminGoogleEmail
-                    ? `ล็อกเฉพาะอีเมล: ${appState.adminGoogleEmail}`
-                    : "ยังไม่ได้ล็อกอีเมล — จะล็อกกับอีเมล Google แรกที่ล็อกอินสำเร็จ";
-            }
 
             const visibleCases = getVisibleCasesForCurrentUser();
             if (badge) badge.textContent = visibleCases.length;
@@ -2209,7 +2236,7 @@
                 if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
                 if (adminClearBtn) adminClearBtn.classList.toggle("hidden", !isAdmin);
                 if (isAdmin) renderAdminManagedUsersList();
-                document.getElementById("authModalTitle").textContent = isAdmin ? "👑 โปรไฟล์แอดมิน (Google Account)" : "โปรไฟล์ผู้ใช้งาน";
+                document.getElementById("authModalTitle").textContent = isAdmin ? "👑 แอดมิน" : "โปรไฟล์ผู้ใช้งาน";
                 document.getElementById("profileDisplayName").textContent = `${u.displayName || u.username}`;
                 document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
                 document.getElementById("updateWardInput").value = u.ward || "";
@@ -2218,7 +2245,7 @@
                     : `แฟ้มประวัติเคสผู้ป่วยในทีม (${visibleCases.length} เคส) • ซิงค์ข้ามเครื่องอัตโนมัติ`;
             } else {
                 label.textContent = "🔑 เข้าสู่ระบบ";
-                if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ (กรอกรหัสจากแอดมิน)";
+                if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ";
                 if (heroAuthBar) heroAuthBar.classList.remove("hidden");
                 profileView.classList.add("hidden");
                 authTabs.classList.remove("hidden");
@@ -2227,13 +2254,13 @@
                 if (appState.authMode === "admin") {
                     authForm.classList.add("hidden");
                     if (adminGoogleBox) adminGoogleBox.classList.remove("hidden");
-                    document.getElementById("authModalTitle").textContent = "👑 เข้าสู่ระบบแอดมิน (Google เท่านั้น)";
+                    document.getElementById("authModalTitle").textContent = "👑 แอดมิน";
                 } else {
                     authForm.classList.remove("hidden");
                     if (adminGoogleBox) adminGoogleBox.classList.add("hidden");
-                    document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบผู้ใช้งานทั่วไป";
+                    document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบผู้ใช้งาน";
                 }
-                document.getElementById("historyUserSubtitle").textContent = "เข้าสู่ระบบด้วยรหัสจากแอดมินเพื่อซิงค์แฟ้มประวัติข้ามเครื่อง";
+                document.getElementById("historyUserSubtitle").textContent = "เข้าสู่ระบบเพื่อซิงค์แฟ้มประวัติข้ามเครื่อง";
             }
 
             if (refSelect) {
@@ -2276,13 +2303,13 @@
                 loginTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
                 authForm.classList.add("hidden");
                 adminGoogleBox.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "👑 เข้าสู่ระบบแอดมิน (Google เท่านั้น)";
+                if (modalTitle) modalTitle.textContent = "👑 แอดมิน";
             } else {
                 loginTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
                 adminTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
                 adminGoogleBox.classList.add("hidden");
                 authForm.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "🔑 เข้าสู่ระบบผู้ใช้งานทั่วไป";
+                if (modalTitle) modalTitle.textContent = "🔑 เข้าสู่ระบบผู้ใช้งาน";
             }
         };
 
@@ -2320,7 +2347,7 @@
 
                 if (safeUserKey === "admin") {
                     switchAuthMode("admin");
-                    throw new Error("ยกเลิกการเข้าสู่ระบบแอดมินด้วยรหัสผ่านแล้ว กรุณากดปุ่ม 'ยืนยันตัวตนแอดมินด้วยบัญชี Google' ด้านล่างครับ");
+                    throw new Error("กรุณากดเข้าสู่ระบบในแถบ แอดมิน");
                 }
 
                 const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
@@ -2355,7 +2382,6 @@
                         localStorage.setItem("lp_admin_drive_bridge_token", decodedToken.t);
                     }
 
-                    // ตรวจสอบจากคลาวด์ก่อนว่าแอดมินลบบัญชีนี้ไปแล้วหรือยัง
                     await syncCasesAcrossDevices();
                     const latestDeletedUsers = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
                     if (latestDeletedUsers.has(safeUserKey)) {
@@ -2381,7 +2407,7 @@
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                     updateUserUI();
                     closeModalById("authModal");
-                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName} (ดึงข้อมูลแฟ้มประวัติเรียบร้อยแล้ว)`, "success");
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName}`, "success");
                     return;
                 }
 
@@ -2477,7 +2503,7 @@
                 document.getElementById("adminNewPassword").value = "";
                 document.getElementById("adminNewDisplayName").value = "";
                 document.getElementById("adminNewWard").value = "";
-                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! บันทึกลงรายชื่อสมาชิกและ Google Drive เรียบร้อยครับ`, false);
+                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ!`, false);
             } catch (e) {
                 showAuthInlineAlert(`เจนบัญชีไม่สำเร็จ: ${e.message}`);
             } finally {
@@ -2764,7 +2790,7 @@
         };
 
         // ============================================================================
-        // ขั้นตอนที่ 1: อัปโหลดไฟล์แบบฟอร์มต้นฉบับและสแกนทุกช่องกรอก
+        // ขั้นตอนที่ 1: อัปโหลดไฟล์แบบฟอร์มต้นฉบับและสแกนช่องกรอกอย่างแม่นยำ
         // ============================================================================
         const docxInput = document.getElementById("docxInput");
         const docxDropzone = document.getElementById("docxDropzone");
@@ -2893,11 +2919,14 @@
             const slots = [];
             let slotIndex = 1;
             let lastSectionHeading = "ส่วนทั่วไปของแบบฟอร์ม";
+            const seenEmptyCellCoords = new Set();
 
             paragraphs.forEach((p, pIdx) => {
                 const text = Array.from(p.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("");
                 const trimmed = text.trim();
-                if (!trimmed && !(p.parentNode && p.parentNode.localName === "tc")) return;
+                const inTableCell = p.parentNode && p.parentNode.localName === "tc";
+
+                if (!trimmed && !inTableCell) return;
 
                 const pPr = p.getElementsByTagNameNS(wNs, "pPr")[0];
                 const isBoldOrHeading = Boolean(p.getElementsByTagNameNS(wNs, "b").length > 0 || (pPr && pPr.getElementsByTagNameNS(wNs, "pStyle").length > 0));
@@ -2905,7 +2934,6 @@
                     lastSectionHeading = trimmed;
                 }
 
-                const inTableCell = p.parentNode && p.parentNode.localName === "tc";
                 const hasPlaceholder = /(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\)|☐|□|•\s*$|\-\s*$|={1,}\s*$|\s{4,})/.test(text);
                 const endsWithColonOrPrompt = /[:：=]\s*$/.test(trimmed) || /^(วินิจฉัย|อาการ|ประวัติ|ผลตรวจ|ยา|แผนการพยาบาล|เป้าหมาย|การประเมิน|ข้อวินิจฉัย|เหตุผล|การวางแผน|กิจกรรมการพยาบาล|การประเมินผล|ชื่อ|อายุ|เพศ|HN|AN|ward|วันที่)/i.test(trimmed);
 
@@ -2917,10 +2945,15 @@
                     const tc = p.parentNode;
                     const tr = tc.parentNode;
                     const tbl = tr?.parentNode;
+                    const allTables = Array.from(xmlDoc.getElementsByTagNameNS(wNs, "tbl"));
+                    const tblIdx = allTables.indexOf(tbl) + 1;
                     const rows = tbl ? Array.from(tbl.children).filter(el => el.localName === "tr") : [];
                     const cells = Array.from(tr.children).filter(el => el.localName === "tc");
                     rowIdx = rows.indexOf(tr) + 1;
                     colIdx = cells.indexOf(tc) + 1;
+
+                    const cellAllText = Array.from(tc.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("").trim();
+                    const cellCoordKey = `t${tblIdx}_r${rowIdx}_c${colIdx}`;
 
                     const leftCellText = colIdx > 1
                         ? Array.from(cells[colIdx - 2].getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("").trim()
@@ -2933,11 +2966,15 @@
                         })()
                         : "";
 
-                    if (trimmed === "" && (leftCellText || topHeaderText)) {
-                        tableContext = leftCellText && topHeaderText
-                            ? `${leftCellText} (${topHeaderText})`
-                            : (leftCellText || topHeaderText);
-                    } else if (trimmed && (hasPlaceholder || endsWithColonOrPrompt || colIdx > 1)) {
+                    if (cellAllText === "") {
+                        if (seenEmptyCellCoords.has(cellCoordKey)) return;
+                        seenEmptyCellCoords.add(cellCoordKey);
+                        if (leftCellText || topHeaderText) {
+                            tableContext = leftCellText && topHeaderText
+                                ? `${leftCellText} (${topHeaderText})`
+                                : (leftCellText || topHeaderText);
+                        }
+                    } else if (trimmed && (hasPlaceholder || endsWithColonOrPrompt)) {
                         tableContext = leftCellText && leftCellText !== trimmed ? `${leftCellText} — ${trimmed}` : trimmed;
                     }
                 }
@@ -3253,7 +3290,7 @@
         }
 
         // ============================================================================
-        // ขั้นตอนที่ 3: วิเคราะห์ด้วย Gemini AI และสร้างไฟล์ Word (.docx)
+        // ขั้นตอนที่ 3: วิเคราะห์ด้วย Gemini AI และสร้างคำแนะนำการดูแลรักษา + ยา
         // ============================================================================
         document.getElementById("startProcessBtn").addEventListener("click", async () => {
             if (appState.isProcessing) return;
@@ -3340,11 +3377,14 @@ ${refPromptText}
 3. ถ้าข้อมูลชัดเจน ให้ระบุค่าที่ถูกต้องครบถ้วนตามหลักการพยาบาล และตั้งค่า "uncertain": false
 4. ถ้าลายมืออ่านยาก ข้อมูลกำกวม ไม่พบในเอกสาร หรือต้องให้ผู้ใช้งานตรวจสอบซ้ำ ให้ตั้งค่า "uncertain": true (ระบบจะไฮไลท์สีแดงให้ตรวจสอบ)
 5. ระบุ "citation" ว่าข้อมูลแต่ละข้อดึงมาจากไฟล์ชื่ออะไร หน้าไหน หรือส่วนใดของชาร์ต
-6. สรุปข้อมูลภาพรวมของเคสใน "caseSummary" (ชื่อคนไข้, อาการสำคัญ/การวินิจฉัย, การรักษาและยาที่ได้รับ, สิ่งที่ดำเนินการวันนี้)`;
+6. สรุปข้อมูลภาพรวมของเคสใน "caseSummary" (ชื่อคนไข้, อาการสำคัญ/การวินิจฉัย, การรักษาและยาที่ได้รับ, สิ่งที่ดำเนินการวันนี้)
+7. วิเคราะห์ "careRecommendation" เพื่อแนะนำแนวทางการดูแลรักษาผู้ป่วยรายนี้:
+   - "nursingCare": กิจกรรมการดูแลรักษาและการพยาบาลที่ควรปฏิบัติอย่างชัดเจน
+   - "medicationGuide": รายชื่อยา ขนาดยา (mg/มื้อ) ความถี่ และวิธีรับประทานยาที่เหมาะสมตามแผนการรักษาและน้ำหนักตัวผู้ป่วย`;
 
                 contentParts.push({ text: prompt });
 
-                setProgress(50, "🤖 กำลังให้ Gemini AI ตรวจทุกช่องในแบบฟอร์มและแกะลายมือ...");
+                setProgress(50, "🤖 กำลังให้ Gemini AI วิเคราะห์ข้อมูลและสร้างคำแนะนำการดูแลรักษา...");
 
                 const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel, contentParts);
 
@@ -3370,11 +3410,17 @@ ${refPromptText}
                     dailyAction: "-"
                 };
 
+                appState.careRecommendation = aiJson.careRecommendation || {
+                    nursingCare: "ประเมินสัญญาณชีพอย่างต่อเนื่อง ดูแลความสุขสบายและเฝ้าระวังภาวะแทรกซ้อน",
+                    medicationGuide: "รับประทานยาตามแผนการรักษาของแพทย์อย่างเคร่งครัด"
+                };
+                appState.acceptedCareRecommendation = null;
+
                 await rebuildDocxOutputs();
                 await saveCurrentCaseToHistory();
 
                 if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck")?.checked) {
-                    setProgress(92, "☁️ กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Google Drive Server...");
+                    setProgress(92, "☁️ กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Google Drive...");
                     appendLog("☁️ กำลังอัปโหลดไฟล์ผลลัพธ์ลงโฟลเดอร์ฐานข้อมูล Google Drive...");
                     const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
                     const patientSafe = (appState.extractedCaseMeta?.patientName || "Patient").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
@@ -3446,6 +3492,14 @@ ${refPromptText}
                                             },
                                             required: ["patientName", "symptoms", "treatment", "dailyAction"]
                                         },
+                                        careRecommendation: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                nursingCare: { type: "STRING" },
+                                                medicationGuide: { type: "STRING" }
+                                            },
+                                            required: ["nursingCare", "medicationGuide"]
+                                        },
                                         fields: {
                                             type: "ARRAY",
                                             items: {
@@ -3462,7 +3516,7 @@ ${refPromptText}
                                             }
                                         }
                                     },
-                                    required: ["caseSummary", "fields"]
+                                    required: ["caseSummary", "careRecommendation", "fields"]
                                 }
                             }
                         };
@@ -3594,7 +3648,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ขั้นตอนที่ 4: แสดงผลลัพธ์ แก้ไขสด และบันทึกลงแฟ้มประวัติทันที
+        // ขั้นตอนที่ 4: แสดงผลลัพธ์ เครื่องหมายคำแนะนำ และบันทึกลงแฟ้มประวัติทันที
         // ============================================================================
         let currentFilter = "all";
 
@@ -3610,10 +3664,55 @@ ${refPromptText}
             document.getElementById("summaryTreatment").textContent = meta.treatment || "-";
             document.getElementById("summaryDailyAction").textContent = meta.dailyAction || "-";
 
+            // แสดงเครื่องหมายแนะนำเล็กๆ (คำแนะนำการดูแลรักษา & ขนาดยา)
+            const recWrap = document.getElementById("careRecommendationBadgeWrap");
+            const rec = appState.careRecommendation || appState.acceptedCareRecommendation;
+            if (recWrap && rec && (rec.nursingCare || rec.medicationGuide)) {
+                recWrap.classList.remove("hidden");
+                document.getElementById("careRecNursingText").textContent = rec.nursingCare || "-";
+                document.getElementById("careRecMedicationText").textContent = rec.medicationGuide || "-";
+                document.getElementById("careRecShortPreview").textContent = `${(rec.medicationGuide || rec.nursingCare || "").slice(0, 55)}...`;
+
+                const isAccepted = Boolean(appState.acceptedCareRecommendation);
+                const acceptedBadge = document.getElementById("careRecAcceptedBadge");
+                const acceptBtn = document.getElementById("acceptCareRecommendationBtn");
+                if (acceptedBadge) acceptedBadge.classList.toggle("hidden", !isAccepted);
+                if (acceptBtn) {
+                    acceptBtn.textContent = isAccepted ? "✓ บันทึกคำแนะนำนี้เข้าแฟ้มประวัติแล้ว" : "✓ รับคำแนะนำนี้เข้าแฟ้มประวัติ";
+                    acceptBtn.className = isAccepted
+                        ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] border border-[#34C759]/30 transition"
+                        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#248A3D] hover:bg-[#1E7533] text-white shadow-2xs transition";
+                }
+            } else if (recWrap) {
+                recWrap.classList.add("hidden");
+            }
+
             updatePreviewTableStats();
             renderPreviewRows();
             sec.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+
+        // กดรับคำแนะนำการดูแลรักษาและยา -> บันทึกเป็นอีกหัวข้อหนึ่งในแฟ้มประวัติ ("คำแนะนำการรักษาที่เลือกไว้")
+        window.acceptCareRecommendationToHistory = async function() {
+            if (!appState.careRecommendation) return;
+            const now = new Date();
+            appState.acceptedCareRecommendation = {
+                nursingCare: appState.careRecommendation.nursingCare || "-",
+                medicationGuide: appState.careRecommendation.medicationGuide || "-",
+                acceptedAt: now.toLocaleString("th-TH", { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+            };
+
+            const acceptedBadge = document.getElementById("careRecAcceptedBadge");
+            const acceptBtn = document.getElementById("acceptCareRecommendationBtn");
+            if (acceptedBadge) acceptedBadge.classList.remove("hidden");
+            if (acceptBtn) {
+                acceptBtn.textContent = "✓ บันทึกคำแนะนำนี้เข้าแฟ้มประวัติแล้ว";
+                acceptBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] text-[#248A3D] border border-[#34C759]/30 transition";
+            }
+
+            await saveCurrentCaseToHistory(false);
+            showMessage(`บันทึกหัวข้อ <strong>"คำแนะนำการรักษาที่เลือกไว้"</strong> ลงในแฟ้มประวัติผู้ป่วยเรียบร้อยแล้วครับ!`, "success");
+        };
 
         function updatePreviewTableStats() {
             const total = appState.filledResults.length;
@@ -3729,7 +3828,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // แฟ้มประวัติเคสผู้ป่วย (บันทึกการแก้ไขหลังขั้นตอนที่ 3 ทันที + แอดมินแก้ไขได้โดยตรง)
+        // แฟ้มประวัติเคสผู้ป่วย (รวมหัวข้อ "คำแนะนำการรักษาที่เลือกไว้" + แอดมินแก้ไขได้)
         // ============================================================================
         window.saveCurrentCaseToHistory = async function(notifyUser = false) {
             const meta = appState.extractedCaseMeta || {};
@@ -3773,6 +3872,9 @@ ${refPromptText}
                 if (meta.symptoms && meta.symptoms !== "-") existingCase.symptoms = meta.symptoms;
                 if (meta.treatment && meta.treatment !== "-") existingCase.treatment = meta.treatment;
                 if (meta.dailyAction && meta.dailyAction !== "-") existingCase.dailyAction = meta.dailyAction;
+                if (appState.acceptedCareRecommendation) {
+                    existingCase.selectedCareRecommendation = appState.acceptedCareRecommendation;
+                }
 
                 const fieldMap = new Map();
                 (existingCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
@@ -3797,6 +3899,7 @@ ${refPromptText}
                     symptoms: meta.symptoms || "-",
                     treatment: meta.treatment || "-",
                     dailyAction: meta.dailyAction || "-",
+                    selectedCareRecommendation: appState.acceptedCareRecommendation || null,
                     fieldsSnapshot: newFields,
                     historyRevisions: [{
                         updatedAtMs: now.getTime(),
@@ -3835,11 +3938,25 @@ ${refPromptText}
             const sympInp = document.getElementById(`editCaseSymptoms_${caseId}`);
             const treatInp = document.getElementById(`editCaseTreatment_${caseId}`);
             const actInp = document.getElementById(`editCaseDailyAction_${caseId}`);
+            const recNursingInp = document.getElementById(`editCaseRecNursing_${caseId}`);
+            const recMedInp = document.getElementById(`editCaseRecMed_${caseId}`);
 
             if (pNameInp) target.patientName = pNameInp.value.trim() || target.patientName;
             if (sympInp) target.symptoms = sympInp.value.trim() || "-";
             if (treatInp) target.treatment = treatInp.value.trim() || "-";
             if (actInp) target.dailyAction = actInp.value.trim() || "-";
+
+            if (recNursingInp || recMedInp) {
+                const nVal = recNursingInp ? recNursingInp.value.trim() : "";
+                const mVal = recMedInp ? recMedInp.value.trim() : "";
+                if (nVal || mVal) {
+                    target.selectedCareRecommendation = {
+                        nursingCare: nVal || "-",
+                        medicationGuide: mVal || "-",
+                        acceptedAt: target.selectedCareRecommendation?.acceptedAt || new Date().toLocaleString("th-TH")
+                    };
+                }
+            }
 
             (target.fieldsSnapshot || []).forEach((f, idx) => {
                 const ansInp = document.getElementById(`editCaseFieldAns_${caseId}_${idx}`);
@@ -3859,7 +3976,7 @@ ${refPromptText}
             updateUserUI();
             renderCaseHistoryModal();
             await syncCasesAcrossDevices();
-            showMessage(`👑 แอดมินบันทึกการแก้ไขข้อมูลผู้ป่วย "${escapeHtml(target.patientName)}" ลงแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
+            showMessage(`👑 บันทึกการแก้ไขข้อมูลผู้ป่วย "${escapeHtml(target.patientName)}" ลงแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
         };
 
         window.restoreCaseFromHistory = async function(caseId) {
@@ -3874,6 +3991,8 @@ ${refPromptText}
                 treatment: target.treatment || "-",
                 dailyAction: target.dailyAction || "-"
             };
+            appState.acceptedCareRecommendation = target.selectedCareRecommendation || null;
+            appState.careRecommendation = target.selectedCareRecommendation || null;
             appState.filledResults = (target.fieldsSnapshot || []).map((f, idx) => ({
                 id: f.id || `slot_${idx + 1}`,
                 label: f.label || `หัวข้อที่ ${idx + 1}`,
@@ -3930,6 +4049,7 @@ ${refPromptText}
                 const fields = c.fieldsSnapshot || [];
                 const sourceFiles = c.sourceFiles || [];
                 const revs = c.historyRevisions || [];
+                const selectedRec = c.selectedCareRecommendation;
                 const isEditingThis = isAdmin && appState.editingCaseId === c.id;
 
                 if (isEditingThis) {
@@ -3957,7 +4077,18 @@ ${refPromptText}
                                 <input type="text" id="editCaseDailyAction_${c.id}" value="${escapeHtml(c.dailyAction)}" class="w-full px-3 py-2 rounded-xl bg-white border border-black/15">
                             </div>
                         </div>
-                        <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <div class="p-2.5 rounded-xl bg-[#E8F8EE]/60 border border-[#34C759]/30 space-y-2 text-xs">
+                            <p class="font-bold text-[#1B6B32]">💡 คำแนะนำการรักษาที่เลือกไว้:</p>
+                            <div>
+                                <label class="block text-[10px] text-[#86868B] mb-0.5">แนวทางการดูแลรักษา & การพยาบาล</label>
+                                <textarea id="editCaseRecNursing_${c.id}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-black/10 text-xs">${escapeHtml(selectedRec?.nursingCare || "")}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-[#86868B] mb-0.5">ยา & ขนาดยาที่แนะนำ</label>
+                                <textarea id="editCaseRecMed_${c.id}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-black/10 text-xs">${escapeHtml(selectedRec?.medicationGuide || "")}</textarea>
+                            </div>
+                        </div>
+                        <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
                             <p class="text-[11px] font-bold text-[#1D1D1F]">แก้ไขคำตอบแต่ละหัวข้อ:</p>
                             ${fields.map((f, idx) => `
                                 <div class="p-2 rounded-xl bg-white border border-black/10 space-y-1">
@@ -4029,6 +4160,25 @@ ${refPromptText}
                             </div>
                         ` : ""}
                     </details>
+
+                    ${selectedRec ? `
+                        <details open class="citation-box rounded-xl bg-[#E8F8EE]/70 border border-[#34C759]/30 p-3">
+                            <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#1B6B32] select-none">
+                                <span>💡 คำแนะนำการรักษาที่เลือกไว้ (การดูแลรักษา & ขนาดยา)</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#34C759]/30">บันทึกเมื่อ ${escapeHtml(selectedRec.acceptedAt || "-")} ▼</span>
+                            </summary>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#1D1D1F] mt-2.5">
+                                <div class="p-2.5 rounded-xl bg-white border border-black/5">
+                                    <strong class="text-[#1B6B32]">🩺 การดูแลรักษา & การพยาบาล:</strong>
+                                    <p class="mt-1 whitespace-pre-wrap leading-relaxed">${escapeHtml(selectedRec.nursingCare)}</p>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white border border-black/5">
+                                    <strong class="text-[#0071E3]">💊 ยา & ขนาดยาที่ควรได้รับ:</strong>
+                                    <p class="mt-1 whitespace-pre-wrap leading-relaxed">${escapeHtml(selectedRec.medicationGuide)}</p>
+                                </div>
+                            </div>
+                        </details>
+                    ` : ""}
 
                     ${sourceFiles.length > 0 ? `
                         <details class="citation-box text-[11px] text-[#86868B]">
