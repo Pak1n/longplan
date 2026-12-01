@@ -773,14 +773,13 @@
                 <div class="p-3.5 rounded-2xl bg-gradient-to-r from-[#FFF5F8] via-[#FFF0F5] to-[#FFF5F8] border border-[#FFCCD5] space-y-2 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold">
                         <div class="flex items-center gap-2.5 text-[#B53358]">
-                            <!-- รูปขนมเค้กสตรอว์เบอร์รี 3D มีมิติแสงเงา -->
                             <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-[#FFCCD5] shadow-xs animate-cake-bounce">
                                 <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
                                     <ellipse cx="18" cy="30.5" rx="11" ry="2" fill="#F4ACB7" opacity="0.5"/>
-                                    <rect x="7" y="18.5" width="22" height="10.5" rx="3.5" fill="url(#cakeSponge3d)" stroke="#FF8FAB" stroke-width="1.3"/>
+                                    <rect x="7" y="18.5" width="22" height="10.5" rx="3.5" fill="#F8C8D4" stroke="#FF8FAB" stroke-width="1.3"/>
                                     <path d="M7 23.8H29" stroke="#FF758F" stroke-width="1.6" stroke-dasharray="2.5 2"/>
-                                    <path d="M7 16.5C7 13.2 12 11 18 11C24 11 29 13.2 29 16.5V19.3C27.2 20.4 25.4 18.6 23.6 19.3C21.8 20 20 18.2 18 19.3C16 18.2 14.2 20 12.4 19.3C10.6 18.6 8.8 20.4 7 19.3V16.5Z" fill="url(#cakeCream3d)"/>
-                                    <path d="M18 4.8C16 4.8 14.8 6.3 15.2 8.2C15.6 10.1 17.4 11.2 18 11.2C18.6 11.2 20.4 10.1 20.8 8.2C21.2 6.3 20 4.8 18 4.8Z" fill="url(#crossRed3d)"/>
+                                    <path d="M7 16.5C7 13.2 12 11 18 11C24 11 29 13.2 29 16.5V19.3C27.2 20.4 25.4 18.6 23.6 19.3C21.8 20 20 18.2 18 19.3C16 18.2 14.2 20 12.4 19.3C10.6 18.6 8.8 20.4 7 19.3V16.5Z" fill="#FFF0F5"/>
+                                    <path d="M18 4.8C16 4.8 14.8 6.3 15.2 8.2C15.6 10.1 17.4 11.2 18 11.2C18.6 11.2 20.4 10.1 20.8 8.2C21.2 6.3 20 4.8 18 4.8Z" fill="#FF4D6D"/>
                                     <circle cx="16.8" cy="7.2" r="0.9" fill="#FFFFFF" opacity="0.85"/>
                                     <path d="M16 5L18 3.5L20 5" stroke="#2B9348" stroke-width="1.5" stroke-linecap="round"/>
                                 </svg>
@@ -797,7 +796,6 @@
                     </div>
                 </div>
 
-                <!-- กล่องแสดงสถานะด้านล่างขนาดกะทัดรัด -->
                 <div id="logContainer" class="px-3 py-2 rounded-xl bg-[#1D1D1F]/90 text-[#F5F5F7] font-mono text-[10px] leading-relaxed max-h-20 overflow-y-auto space-y-0.5"></div>
             </div>
         </section>
@@ -867,7 +865,7 @@
                 </div>
             </details>
 
-            <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา (พร้อมรูปกระปุกยาพาสเทลน่ารัก) -->
+            <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา -->
             <div id="careRecommendationBadgeWrap" class="hidden">
                 <details class="citation-box rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/30 p-3.5">
                     <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
@@ -1055,7 +1053,7 @@
         </div>
     </div>
 
-    <!-- โมดัลสร้างมายแมพ (ปรับแต่งสไตล์กรอบ ฟอนต์ ขนาด สี ธีม พื้นหลัง และส่งออกรูปภาพ/PDF/SVG) -->
+    <!-- โมดัลสร้างมายแมพ (ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ) -->
     <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
             <div class="px-4 sm:px-6 py-3.5 bg-[#F5F5F7] border-b border-black/10 flex items-center justify-between shrink-0">
@@ -1071,8 +1069,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-sm sm:text-lg font-bold text-[#1D1D1F] leading-tight">สร้างมายแมพ</h3>
-                        <p class="text-[11px] text-[#86868B]">ออกแบบแผนผังความคิด ปรับแต่งรูปแบบกรอบ สี ฟอนต์ ขนาดตัวอักษร และส่งออกเป็นรูปภาพหรือ PDF</p>
+                        <h3 class="text-sm sm:text-lg font-bold text-[#1D1D1F] leading-tight">สร้างมายแมพ (ขนาดกระดาษ A4)</h3>
+                        <p class="text-[11px] text-[#86868B]">ดึงจากแฟ้มประวัติ แนบไฟล์เพิ่ม หรือพิมพ์หัวข้อเอง แก้ไขข้อความและเพิ่มเส้นสายได้อิสระ</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModalById('mindMapModal')" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B] transition">
@@ -1082,26 +1080,45 @@
 
             <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ -->
             <div class="p-3.5 sm:p-4 bg-white border-b border-black/10 space-y-3 shrink-0">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">1. ดึงข้อมูลจากแฟ้มประวัติผู้ป่วย:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">1. ดึงจากแฟ้มประวัติ:</label>
                         <select id="mindMapCaseSelect" onchange="onSelectMindMapCase()" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-                            <option value="">-- พิมพ์หัวข้อเองด้านขวา --</option>
+                            <option value="">-- พิมพ์หัวข้อเอง --</option>
                         </select>
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">2. หัวข้อหลักหรือรายละเอียดที่ต้องการสร้างมายแมพ:</label>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">2. แนบไฟล์ช่วยสรุป (ถ้ามี):</label>
+                        <label class="w-full px-3 py-2 rounded-xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/25 text-xs font-semibold text-[#0071E3] flex items-center justify-between cursor-pointer transition">
+                            <span id="mmFilesCountLabel" class="truncate">แนบไฟล์รูป / PDF / Word</span>
+                            <span class="px-1.5 py-0.5 rounded bg-white text-[10px]">+ เลือกไฟล์</span>
+                            <input type="file" id="mmAttachFilesInput" multiple class="hidden">
+                        </label>
+                    </div>
+                    <div class="sm:col-span-6">
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">3. หัวข้อหลักหรือรายละเอียดที่ต้องการสร้างมายแมพ (ขนาด A4):</label>
                         <div class="flex gap-2">
-                            <input type="text" id="mindMapTopicInput" placeholder="เช่น แผนการพยาบาลผู้ป่วยโรคปอดอักเสบ หรือเลือกจากแฟ้มประวัติ..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-                            <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-5 py-2 text-xs font-bold shrink-0">
+                            <input type="text" id="mindMapTopicInput" placeholder="เช่น แผนการพยาบาลผู้ป่วยโรคปอดอักเสบ..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                            <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-4 py-2 text-xs font-bold shrink-0">
                                 สร้างมายแมพ
+                            </button>
+                            <button type="button" onclick="initBlankEditableMindMap()" class="px-3 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold shrink-0 border border-black/10 transition" title="สร้างแบบกำหนดหัวข้อเองทั้งหมด">
+                                + สร้างเอง
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- แถบเครื่องมือปรับแต่งรูปแบบกรอบ ฟอนต์ ขนาดตัวอักษร สีธีม พื้นหลัง สีตัวอักษร ตัวหนา -->
-                <div class="p-3 rounded-2xl bg-[#F5F5F7]/80 border border-black/5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 items-end text-xs">
+                <div class="p-3 rounded-2xl bg-[#F5F5F7]/80 border border-black/5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end text-xs">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">การวางกระดาษ A4</label>
+                        <select id="mmA4Orientation" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                            <option value="landscape" selected>A4 แนวนอน</option>
+                            <option value="portrait">A4 แนวตั้ง</option>
+                        </select>
+                    </div>
+
                     <div>
                         <label class="block text-[10px] font-semibold text-[#86868B] mb-1">รูปแบบกรอบข้อความ</label>
                         <select id="mmBoxStyle" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
@@ -1125,13 +1142,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ขนาดตัวอักษร & ตัวหนา</label>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ขนาด & ตัวหนา</label>
                         <div class="flex items-center gap-1.5">
                             <select id="mmFontSize" onchange="rerenderCurrentMindMap()" class="flex-1 px-2 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
-                                <option value="11">เล็ก (11px)</option>
-                                <option value="13" selected>กลาง (13px)</option>
-                                <option value="15">ใหญ่ (15px)</option>
-                                <option value="17">ใหญ่มาก (17px)</option>
+                                <option value="11">เล็ก (11)</option>
+                                <option value="13" selected>กลาง (13)</option>
+                                <option value="15">ใหญ่ (15)</option>
+                                <option value="17">ใหญ่มาก (17)</option>
                             </select>
                             <button type="button" id="mmBoldToggleBtn" onclick="toggleMindMapBold()" class="px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-[#1D1D1F] hover:bg-[#E5E5EA] transition" title="ตัวหนา">
                                 B
@@ -1152,7 +1169,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีธีมหลัก (กำหนดเอง)</label>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีธีมหลัก</label>
                         <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
                             <input type="color" id="mmPrimaryColor" value="#FF758F" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
                             <span id="mmPrimaryHex" class="text-[10px] font-mono text-[#86868B]">#FF758F</span>
@@ -1160,7 +1177,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีพื้นหลังมายแมพ</label>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีพื้นหลัง</label>
                         <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
                             <input type="color" id="mmBgColor" value="#FFF5F8" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
                             <span id="mmBgHex" class="text-[10px] font-mono text-[#86868B]">#FFF5F8</span>
@@ -1168,7 +1185,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีตัวอักษรเนื้อหา</label>
+                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีตัวอักษร</label>
                         <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
                             <input type="color" id="mmTextColor" value="#3D2C33" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
                             <span id="mmTextHex" class="text-[10px] font-mono text-[#86868B]">#3D2C33</span>
@@ -1177,27 +1194,53 @@
                 </div>
             </div>
 
-            <!-- พื้นที่พรีวิวมายแมพ -->
-            <div class="flex-1 overflow-auto p-3 sm:p-5 bg-[#F5F5F7]/60 flex flex-col items-center justify-center min-h-[300px]">
+            <!-- พื้นที่พรีวิวมายแมพ + แผงแก้ไขหัวข้อและกิ่งย่อยแบบง่าย -->
+            <div class="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#F5F5F7]/60 space-y-4">
                 <div id="mindMapCanvasPreview" class="w-full overflow-x-auto flex items-center justify-center">
                     <div class="text-center p-8 rounded-3xl bg-white border border-black/10 max-w-md space-y-2 shadow-2xs">
-                        <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพ</p>
-                        <p class="text-xs text-[#86868B] leading-relaxed">เลือกแฟ้มประวัติผู้ป่วยหรือพิมพ์หัวข้อด้านบน แล้วกด <strong>"สร้างมายแมพ"</strong> จากนั้นสามารถปรับแต่งกรอบ ฟอนต์ สี และส่งออกเป็นรูปภาพหรือ PDF ได้ทันที</p>
+                        <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพขนาดกระดาษ A4</p>
+                        <p class="text-xs text-[#86868B] leading-relaxed">เลือกแฟ้มประวัติผู้ป่วย แนบไฟล์เพิ่ม หรือกด <strong>"+ สร้างเอง"</strong> เพื่อเพิ่มหัวข้อและแตกเส้นสายได้ตามต้องการ</p>
                     </div>
+                </div>
+
+                <!-- แผงแก้ไขข้อความและเพิ่ม/ลบหัวข้อแบบง่าย -->
+                <div id="mindMapEasyEditorPanel" class="hidden max-w-4xl mx-auto p-4 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-2.5">
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F]">แก้ไขข้อความ & เพิ่มเส้นสายมายแมพ (อัปเดตภาพทันที)</h4>
+                            <p class="text-[11px] text-[#86868B]">พิมพ์แก้ไขข้อความในแต่ละกล่องหรือกดเพิ่มหัวข้อใหม่ได้สูงสุด 12 เส้นสาย</p>
+                        </div>
+                        <button type="button" onclick="addMindMapBranchEasy()" class="px-3.5 py-1.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-bold transition shadow-2xs">
+                            + เพิ่มหัวข้อ / เส้นสายใหม่
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#F5F9FF] p-3 rounded-xl border border-[#0071E3]/15">
+                        <div>
+                            <label class="block text-[10px] font-bold text-[#0071E3] mb-1">หัวข้อตรงกลาง (Central Topic):</label>
+                            <input type="text" id="mmEditCenterTitle" oninput="updateMindMapCenterFromEditor()" class="w-full px-3 py-1.5 rounded-lg bg-white border border-black/10 text-xs font-bold text-[#1D1D1F]">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-[#0071E3] mb-1">คำอธิบายย่อยตรงกลาง (Subtitle):</label>
+                            <input type="text" id="mmEditCenterSubtitle" oninput="updateMindMapCenterFromEditor()" class="w-full px-3 py-1.5 rounded-lg bg-white border border-black/10 text-xs text-[#1D1D1F]">
+                        </div>
+                    </div>
+
+                    <div id="mmEasyBranchesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
                 </div>
             </div>
 
             <!-- แถบส่งออกไฟล์ -->
             <div id="mindMapExportBar" class="hidden px-4 sm:px-6 py-3 bg-white border-t border-black/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <p class="text-[11px] text-[#86868B] font-medium">
-                    สามารถปรับเปลี่ยนสี ฟอนต์ ขนาด และรูปแบบกรอบด้านบนได้ตลอดเวลาก่อนกดส่งออกไฟล์
+                    ขนาดกระดาษมาตรฐาน A4 พร้อมส่งออกทันที
                 </p>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="downloadMindMapPng()" class="apple-btn-primary px-4 py-2 text-xs font-bold">
                         ส่งออกรูปภาพ (.PNG)
                     </button>
                     <button type="button" onclick="downloadMindMapPdf()" class="px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-bold transition">
-                        ส่งออกไฟล์ (.PDF)
+                        ส่งออกไฟล์ A4 (.PDF)
                     </button>
                     <button type="button" onclick="downloadMindMapSvgForCanva()" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-black/10 text-xs font-semibold transition">
                         ส่งออก .SVG (แก้ไขต่อใน Canva)
@@ -1322,7 +1365,6 @@
                     <path d="M475 40 L495 40 L502 22 L510 56 L518 32 L524 40 L570 40" fill="none" stroke="#34C759" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ekg-line"/>
                     <text x="476" y="23" fill="#34C759" font-size="8" font-family="monospace" font-weight="bold">HR 88 bpm • SpO2 99%</text>
 
-                    <!-- น้องแมวพยาบาลขนปุย 3D ในห้องพยาบาล -->
                     <g class="animate-float-nurse" transform="translate(262, 4)">
                         <image id="tycoonMascotSvgImage" width="82" height="82" preserveAspectRatio="xMidYMid slice"/>
                     </g>
@@ -1419,7 +1461,7 @@
                 <div class="pt-2 border-t border-black/5 space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">อีเมล Google ของผู้ดูแลระบบ</label>
-                        <input type="email" id="adminGoogleEmailInput" placeholder="admin@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
+                        <input type="email" id="adminGoogleEmailInput" value="pxnnnnnnn@gmail.com" placeholder="pxnnnnnnn@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">Google OAuth Client ID</label>
@@ -1951,7 +1993,7 @@
         document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
             const newKeys = document.getElementById("customApiKeyInput").value.trim();
             const newClientId = document.getElementById("googleClientIdInput").value.trim();
-            const newAdminEmail = document.getElementById("adminGoogleEmailInput").value.trim().toLowerCase();
+            const newAdminEmail = document.getElementById("adminGoogleEmailInput").value.trim().toLowerCase() || DEFAULT_ADMIN_GOOGLE_EMAIL;
             const newScriptUrl = document.getElementById("driveAppsScriptUrlInput").value.trim();
 
             localStorage.setItem("lp_gemini_api_keys", newKeys);
@@ -2003,7 +2045,7 @@
             googleTokenClient = google.accounts.oauth2.initTokenClient({
                 client_id: appState.googleClientId,
                 scope: "https://www.googleapis.com/auth/drive",
-                hint: appState.adminGoogleEmail || undefined,
+                hint: appState.adminGoogleEmail || DEFAULT_ADMIN_GOOGLE_EMAIL,
                 error_callback: (err) => {
                     showAuthInlineAlert(`การยืนยันตัวตน Google ถูกยกเลิกหรือขัดข้อง (${err?.type || "popup_closed"})`);
                 },
@@ -2102,14 +2144,14 @@
                         ...c,
                         selectedCareRecommendation: c.selectedCareRecommendation || null,
                         nurseConsultations: Array.isArray(c.nurseConsultations) ? [...c.nurseConsultations] : [],
-                        historyRevisions: c.historyRevisions && c.historyRevisions.length > 0 ? c.historyRevisions : [{
+                        historyRevisions: (c.historyRevisions && c.historyRevisions.length > 0 ? c.historyRevisions : [{
                             updatedAtMs: c.updatedAtMs || c.createdAtMs || Date.now(),
                             dateStr: c.dateStr || "-",
                             timeStr: c.timeStr || "-",
                             planType: c.planType || "Long Plan",
                             templateName: c.templateName || "",
                             sourceFiles: c.sourceFiles || []
-                        }]
+                        }]).slice(0, 3)
                     });
                 } else {
                     const master = byPatient.get(groupKey);
@@ -2146,6 +2188,9 @@
                         templateName: c.templateName || "",
                         sourceFiles: c.sourceFiles || []
                     });
+                    master.historyRevisions = master.historyRevisions
+                        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
+                        .slice(0, 3);
                 }
             }
             return Array.from(byPatient.values()).sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
@@ -2992,7 +3037,7 @@
         });
 
         // ============================================================================
-        // มินิเกมพยาบาลไทคูน (Nurse Tycoon พร้อมภาพประกอบเวกเตอร์น่ารักแทนอิโมจิ)
+        // มินิเกมพยาบาลไทคูน (Nurse Tycoon)
         // ============================================================================
         const tycoonState = JSON.parse(localStorage.getItem("lp_nurse_tycoon_v2") || "null") || {
             money: 500,
@@ -4036,10 +4081,12 @@ ${refPromptText}
         }
 
         async function callGeminiStructuredWithRotation(keysList, primaryModel, parts) {
-            const fallbackModels = primaryModel === "gemini-2.5-pro"
-                ? ["gemini-2.5-pro", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
-                : ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+            const safePrimary = (primaryModel || "gemini-3-flash-preview").replace("gemini-2.5-flash-lite", "gemini-3.5-flash-lite");
+            const fallbackModels = safePrimary === "gemini-2.5-pro"
+                ? ["gemini-2.5-pro", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
+                : ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
 
+            let firstPrimaryError = null;
             let lastError = null;
             for (const modelName of fallbackModels) {
                 for (let idx = 0; idx < keysList.length; idx++) {
@@ -4102,22 +4149,26 @@ ${refPromptText}
                         const data = await res.json();
                         if (!res.ok) {
                             const errMsg = data.error?.message || `HTTP ${res.status}`;
-                            lastError = new Error(errMsg);
+                            const errObj = new Error(errMsg);
+                            if (!firstPrimaryError) firstPrimaryError = errObj;
+                            lastError = errObj;
                             if (res.status === 429 || res.status === 403 || res.status === 404 || res.status === 503) {
-                                appendLog(`โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ติดโควต้า กำลังสลับช่องทางสำรอง...`);
+                                appendLog(`โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ไม่พร้อมใช้งาน กำลังสลับช่องทางสำรอง...`);
                                 continue;
                             }
-                            throw lastError;
+                            throw errObj;
                         }
                         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
                         if (!rawText) throw new Error("ไม่ได้รับผลลัพธ์จาก Gemini AI");
                         return JSON.parse(rawText);
                     } catch (err) {
+                        if (!firstPrimaryError) firstPrimaryError = err;
                         lastError = err;
                     }
                 }
             }
-            throw new Error(`${lastError?.message || "โควต้า API เต็มชั่วคราว"} — แนะนำให้รอประมาณ 45 วินาทีแล้วกดเริ่มใหม่อีกครั้ง หรือเพิ่มคีย์สำรองในตั้งค่าครับ`);
+            const displayErr = firstPrimaryError || lastError;
+            throw new Error(`${displayErr?.message || "โควต้า API เต็มชั่วคราว"} — แนะนำให้รอประมาณ 45 วินาทีแล้วกดเริ่มใหม่อีกครั้ง หรือเพิ่มคีย์สำรองในตั้งค่าครับ`);
         }
 
         async function rebuildDocxOutputs() {
@@ -4289,12 +4340,22 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ระบบสร้าง Mind Map (ปรับแต่งกรอบ ฟอนต์ ขนาด สี ธีม พื้นหลัง และส่งออก PNG/PDF/SVG)
+        // ระบบสร้าง Mind Map (ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ)
         // ============================================================================
         let currentMindMapData = null;
         let currentMindMapSvgString = "";
-        let currentMindMapTitle = "MedPlan_MindMap";
+        let currentMindMapTitle = "MedPlan_MindMap_A4";
         let currentMindMapIsBold = false;
+        let mindMapAttachedFiles = [];
+
+        document.getElementById("mmAttachFilesInput")?.addEventListener("change", (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length > 0) {
+                mindMapAttachedFiles = files;
+                const lbl = document.getElementById("mmFilesCountLabel");
+                if (lbl) lbl.textContent = `เลือกแล้ว ${files.length} ไฟล์`;
+            }
+        });
 
         const MINDMAP_THEME_PRESETS = {
             pink:     { primary: "#FF758F", bg: "#FFF5F8", text: "#3D2C33", cardBg: "#FFFFFF", headerBg: "#FFE5EC", accent: "#FFB3C6" },
@@ -4357,6 +4418,110 @@ ${refPromptText}
             if (previewBox) {
                 previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
             }
+            renderMindMapEasyEditor();
+        };
+
+        window.initBlankEditableMindMap = function() {
+            const topicText = (document.getElementById("mindMapTopicInput")?.value || "").trim() || "แผนการดูแลรักษาและพยาบาล";
+            currentMindMapData = {
+                centralTopic: topicText,
+                subtitle: "Med Plan Studio (A4)",
+                branches: [
+                    { title: "1. อาการสำคัญ & ประวัติ", points: ["ระบุอาการนำที่มาโรงพยาบาล", "ประวัติการเจ็บป่วยปัจจุบัน"] },
+                    { title: "2. การวินิจฉัยโรค", points: ["ระบุการวินิจฉัยหลัก", "พยาธิสภาพที่เกี่ยวข้อง"] },
+                    { title: "3. สัญญาณชีพ & ผล Lab", points: ["T / P / R / BP / SpO2", "ค่าตรวจทางห้องปฏิบัติการที่สำคัญ"] },
+                    { title: "4. แผนการรักษา & ยา", points: ["ชื่อยา ขนาดยา และวิธีให้", "สารน้ำและการรักษาอื่นๆ"] },
+                    { title: "5. ข้อวินิจฉัยการพยาบาล", points: ["กิจกรรมการพยาบาลหลัก", "เกณฑ์การประเมินผล"] },
+                    { title: "6. การเฝ้าระวัง & คำแนะนำ", points: ["อาการผิดปกติที่ต้องรายงานแพทย์", "คำแนะนำการดูแลต่อเนื่อง"] }
+                ]
+            };
+            currentMindMapTitle = topicText.replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+            rerenderCurrentMindMap();
+            document.getElementById("mindMapExportBar")?.classList.remove("hidden");
+        };
+
+        function renderMindMapEasyEditor() {
+            const panel = document.getElementById("mindMapEasyEditorPanel");
+            const listEl = document.getElementById("mmEasyBranchesList");
+            const cTitleInp = document.getElementById("mmEditCenterTitle");
+            const cSubInp = document.getElementById("mmEditCenterSubtitle");
+            if (!panel || !listEl || !currentMindMapData) return;
+
+            panel.classList.remove("hidden");
+            if (cTitleInp && document.activeElement !== cTitleInp) {
+                cTitleInp.value = currentMindMapData.centralTopic || "";
+            }
+            if (cSubInp && document.activeElement !== cSubInp) {
+                cSubInp.value = currentMindMapData.subtitle || "";
+            }
+
+            const branches = currentMindMapData.branches || [];
+            listEl.innerHTML = branches.map((br, idx) => `
+                <div class="p-2.5 rounded-xl bg-[#F5F5F7]/75 border border-black/10 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-bold text-[#0071E3]">เส้นสายที่ ${idx + 1}</span>
+                        ${branches.length > 1 ? `
+                            <button type="button" onclick="removeMindMapBranchEasy(${idx})" class="text-[10px] text-[#D70015] hover:underline font-semibold">ลบ</button>
+                        ` : ""}
+                    </div>
+                    <input type="text" value="${escapeHtml(br.title || "")}" oninput="updateMindMapBranchTitle(${idx}, this.value)" placeholder="ชื่อหัวข้อ..." class="w-full px-2.5 py-1 rounded-lg bg-white border border-black/10 text-xs font-bold text-[#1D1D1F]">
+                    <textarea rows="3" oninput="updateMindMapBranchPoints(${idx}, this.value)" placeholder="รายละเอียด (ขึ้นบรรทัดใหม่เพื่อแยกข้อ)" class="w-full px-2.5 py-1 rounded-lg bg-white border border-black/10 text-[11px] text-[#1D1D1F] leading-snug">${escapeHtml((br.points || []).join("\n"))}</textarea>
+                </div>
+            `).join("");
+        }
+
+        window.updateMindMapCenterFromEditor = function() {
+            if (!currentMindMapData) return;
+            currentMindMapData.centralTopic = document.getElementById("mmEditCenterTitle")?.value || "";
+            currentMindMapData.subtitle = document.getElementById("mmEditCenterSubtitle")?.value || "";
+            currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
+            const previewBox = document.getElementById("mindMapCanvasPreview");
+            if (previewBox) {
+                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
+            }
+        };
+
+        window.updateMindMapBranchTitle = function(idx, val) {
+            if (!currentMindMapData?.branches?.[idx]) return;
+            currentMindMapData.branches[idx].title = val;
+            currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
+            const previewBox = document.getElementById("mindMapCanvasPreview");
+            if (previewBox) {
+                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
+            }
+        };
+
+        window.updateMindMapBranchPoints = function(idx, val) {
+            if (!currentMindMapData?.branches?.[idx]) return;
+            currentMindMapData.branches[idx].points = val.split("\n").map(s => s.trim()).filter(Boolean);
+            currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
+            const previewBox = document.getElementById("mindMapCanvasPreview");
+            if (previewBox) {
+                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
+            }
+        };
+
+        window.addMindMapBranchEasy = function() {
+            if (!currentMindMapData) {
+                initBlankEditableMindMap();
+                return;
+            }
+            if ((currentMindMapData.branches || []).length >= 12) {
+                showMessage("เพิ่มหัวข้อได้สูงสุด 12 เส้นสายเพื่อให้พอดีกับหน้ากระดาษ A4 ครับ", "info");
+                return;
+            }
+            const nextNum = (currentMindMapData.branches || []).length + 1;
+            currentMindMapData.branches.push({
+                title: `${nextNum}. หัวข้อเพิ่มเติม`,
+                points: ["รายละเอียดข้อที่ 1", "รายละเอียดข้อที่ 2"]
+            });
+            rerenderCurrentMindMap();
+        };
+
+        window.removeMindMapBranchEasy = function(idx) {
+            if (!currentMindMapData?.branches) return;
+            currentMindMapData.branches.splice(idx, 1);
+            rerenderCurrentMindMap();
         };
 
         window.openMindMapModal = function(preselectedCaseId = "") {
@@ -4364,7 +4529,7 @@ ${refPromptText}
             const sel = document.getElementById("mindMapCaseSelect");
             const visibleCases = getVisibleCasesForCurrentUser();
             if (sel) {
-                sel.innerHTML = `<option value="">-- พิมพ์หัวข้อเองด้านขวา --</option>` +
+                sel.innerHTML = `<option value="">-- พิมพ์หัวข้อเอง --</option>` +
                     visibleCases.map(c => `<option value="${c.id}">${escapeHtml(c.patientName)} (${escapeHtml(c.planType)})</option>`).join("");
                 const targetId = preselectedCaseId || appState.currentCaseId || "";
                 if (targetId && visibleCases.some(c => c.id === targetId)) {
@@ -4421,14 +4586,16 @@ ${refPromptText}
         }
 
         function buildCustomizableMindMapSvg(mapData) {
-            const W = 1280;
-            const H = 840;
+            const orientation = document.getElementById("mmA4Orientation")?.value || "landscape";
+            const isPortrait = orientation === "portrait";
+            const W = isPortrait ? 842 : 1190;
+            const H = isPortrait ? 1190 : 842;
             const cx = W / 2;
             const cy = H / 2;
 
             const boxStyle = document.getElementById("mmBoxStyle")?.value || "lace";
             const fontFamily = document.getElementById("mmFontFamily")?.value || "Anuphan, sans-serif";
-            const fontSize = parseInt(document.getElementById("mmFontSize")?.value || "13", 10);
+            const baseFontSize = parseInt(document.getElementById("mmFontSize")?.value || "13", 10);
             const primaryColor = document.getElementById("mmPrimaryColor")?.value || "#FF758F";
             const bgColor = document.getElementById("mmBgColor")?.value || "#FFF5F8";
             const textColor = document.getElementById("mmTextColor")?.value || "#3D2C33";
@@ -4436,148 +4603,154 @@ ${refPromptText}
             const headerBg = hexToRgba(primaryColor, 0.14);
             const softAccent = hexToRgba(primaryColor, 0.38);
 
-            const branches = (mapData.branches || []).slice(0, 6);
-            const nodePositions = [
-                { x: 240, y: 175, bakery: "cupcake" },
-                { x: 1040, y: 175, bakery: "macaron" },
-                { x: 215, y: 430, bakery: "strawberry_cake" },
-                { x: 1065, y: 430, bakery: "croissant" },
-                { x: 255, y: 685, bakery: "donut" },
-                { x: 1025, y: 685, bakery: "cookie" }
-            ];
+            const branches = (mapData.branches || []).slice(0, 12);
+            const count = Math.max(1, branches.length);
+            const bakeryTypes = ["cupcake", "macaron", "strawberry_cake", "donut", "cookie"];
+
+            const radiusX = isPortrait ? 275 : 420;
+            const radiusY = isPortrait ? 430 : 285;
+            const nodePositions = branches.map((_, idx) => {
+                const angle = (-Math.PI / 2) + (idx * (2 * Math.PI / count));
+                return {
+                    x: Math.round(cx + radiusX * Math.cos(angle)),
+                    y: Math.round(cy + radiusY * Math.sin(angle)),
+                    bakery: bakeryTypes[idx % bakeryTypes.length]
+                };
+            });
 
             let outerFrameSvg = "";
             if (boxStyle === "lace") {
                 let laceScallops = "";
-                for (let x = 36; x <= W - 36; x += 28) {
-                    laceScallops += `<circle cx="${x}" cy="24" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
-                    laceScallops += `<circle cx="${x}" cy="24" r="4" fill="${softAccent}"/>`;
-                    laceScallops += `<circle cx="${x}" cy="${H - 24}" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
-                    laceScallops += `<circle cx="${x}" cy="${H - 24}" r="4" fill="${softAccent}"/>`;
+                for (let x = 32; x <= W - 32; x += 26) {
+                    laceScallops += `<circle cx="${x}" cy="20" r="12" fill="none" stroke="${primaryColor}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="${x}" cy="20" r="3.5" fill="${softAccent}"/>`;
+                    laceScallops += `<circle cx="${x}" cy="${H - 20}" r="12" fill="none" stroke="${primaryColor}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="${x}" cy="${H - 20}" r="3.5" fill="${softAccent}"/>`;
                 }
-                for (let y = 44; y <= H - 44; y += 28) {
-                    laceScallops += `<circle cx="24" cy="${y}" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
-                    laceScallops += `<circle cx="24" cy="${y}" r="4" fill="${softAccent}"/>`;
-                    laceScallops += `<circle cx="${W - 24}" cy="${y}" r="14" fill="none" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="3 2"/>`;
-                    laceScallops += `<circle cx="${W - 24}" cy="${y}" r="4" fill="${softAccent}"/>`;
+                for (let y = 40; y <= H - 40; y += 26) {
+                    laceScallops += `<circle cx="20" cy="${y}" r="12" fill="none" stroke="${primaryColor}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="20" cy="${y}" r="3.5" fill="${softAccent}"/>`;
+                    laceScallops += `<circle cx="${W - 20}" cy="${y}" r="12" fill="none" stroke="${primaryColor}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+                    laceScallops += `<circle cx="${W - 20}" cy="${y}" r="3.5" fill="${softAccent}"/>`;
                 }
-                outerFrameSvg = `<rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="32" fill="#FFFFFF" fill-opacity="0.72" stroke="${softAccent}" stroke-width="2.5"/><g id="lace_border">${laceScallops}</g>`;
+                outerFrameSvg = `<rect x="20" y="20" width="${W - 40}" height="${H - 40}" rx="28" fill="#FFFFFF" fill-opacity="0.72" stroke="${softAccent}" stroke-width="2.2"/><g id="lace_border">${laceScallops}</g>`;
             } else if (boxStyle === "dashed") {
-                outerFrameSvg = `<rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="28" fill="#FFFFFF" fill-opacity="0.78" stroke="${primaryColor}" stroke-width="3" stroke-dasharray="10 6"/>`;
+                outerFrameSvg = `<rect x="20" y="20" width="${W - 40}" height="${H - 40}" rx="24" fill="#FFFFFF" fill-opacity="0.78" stroke="${primaryColor}" stroke-width="2.6" stroke-dasharray="10 6"/>`;
             } else {
-                outerFrameSvg = `<rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="28" fill="#FFFFFF" fill-opacity="0.82" stroke="${softAccent}" stroke-width="2.5"/>`;
+                outerFrameSvg = `<rect x="20" y="20" width="${W - 40}" height="${H - 40}" rx="24" fill="#FFFFFF" fill-opacity="0.82" stroke="${softAccent}" stroke-width="2.2"/>`;
             }
 
             function renderBakeryIcon(type, bx, by) {
                 if (boxStyle !== "lace") return "";
                 if (type === "cupcake") {
                     return `<g transform="translate(${bx},${by})">
-                        <path d="M-16 2 C-16 -10 -7 -16 0 -16 C7 -16 16 -10 16 2 Z" fill="${primaryColor}"/>
-                        <circle cx="0" cy="-19" r="4" fill="#D6336C"/>
-                        <polygon points="-13,2 13,2 9,18 -9,18" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.6"/>
+                        <path d="M-14 2 C-14 -9 -6 -14 0 -14 C6 -14 14 -9 14 2 Z" fill="${primaryColor}"/>
+                        <circle cx="0" cy="-16" r="3.5" fill="#D6336C"/>
+                        <polygon points="-11,2 11,2 8,15 -8,15" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.4"/>
                     </g>`;
                 }
                 if (type === "macaron") {
                     return `<g transform="translate(${bx},${by})">
-                        <rect x="-18" y="-12" width="36" height="9" rx="4.5" fill="${primaryColor}"/>
-                        <rect x="-16" y="-3" width="32" height="5" rx="2.5" fill="#FFFFFF"/>
-                        <rect x="-18" y="2" width="36" height="9" rx="4.5" fill="${softAccent}"/>
+                        <rect x="-15" y="-10" width="30" height="8" rx="4" fill="${primaryColor}"/>
+                        <rect x="-13" y="-2" width="26" height="4" rx="2" fill="#FFFFFF"/>
+                        <rect x="-15" y="2" width="30" height="8" rx="4" fill="${softAccent}"/>
                     </g>`;
                 }
                 if (type === "strawberry_cake") {
                     return `<g transform="translate(${bx},${by})">
-                        <polygon points="-18,12 18,12 18,-4 -18,4" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.6"/>
-                        <line x1="-18" y1="6" x2="18" y2="3" stroke="${primaryColor}" stroke-width="2.5"/>
-                        <circle cx="4" cy="-7" r="5" fill="#D6336C"/>
+                        <polygon points="-15,10 15,10 15,-3 -15,3" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.4"/>
+                        <line x1="-15" y1="5" x2="15" y2="2" stroke="${primaryColor}" stroke-width="2"/>
+                        <circle cx="3" cy="-6" r="4" fill="#D6336C"/>
                     </g>`;
                 }
                 if (type === "donut") {
                     return `<g transform="translate(${bx},${by})">
-                        <circle cx="0" cy="0" r="16" fill="#F4A261"/>
-                        <circle cx="0" cy="0" r="14" fill="${primaryColor}"/>
-                        <circle cx="0" cy="0" r="5.5" fill="#FFFFFF"/>
+                        <circle cx="0" cy="0" r="13" fill="#F4A261"/>
+                        <circle cx="0" cy="0" r="11" fill="${primaryColor}"/>
+                        <circle cx="0" cy="0" r="4.5" fill="#FFFFFF"/>
                     </g>`;
                 }
                 return `<g transform="translate(${bx},${by})">
-                    <circle cx="0" cy="0" r="16" fill="#F7C59F" stroke="${primaryColor}" stroke-width="1.5"/>
-                    <circle cx="-5" cy="-5" r="2" fill="#8C4A27"/>
-                    <circle cx="6" cy="-3" r="2" fill="#8C4A27"/>
-                    <circle cx="-2" cy="6" r="2" fill="#8C4A27"/>
+                    <circle cx="0" cy="0" r="13" fill="#F7C59F" stroke="${primaryColor}" stroke-width="1.4"/>
+                    <circle cx="-4" cy="-4" r="1.8" fill="#8C4A27"/>
+                    <circle cx="5" cy="-2" r="1.8" fill="#8C4A27"/>
+                    <circle cx="-2" cy="5" r="1.8" fill="#8C4A27"/>
                 </g>`;
             }
 
-            const centerTitleLines = wrapMindMapLines(mapData.centralTopic || "แผนการพยาบาล", 22, 3);
-            const centerSubtitleLines = wrapMindMapLines(mapData.subtitle || "Med Plan Studio", 26, 2);
+            const fontSize = count > 8 ? Math.max(10, baseFontSize - 2) : count > 6 ? Math.max(11, baseFontSize - 1) : baseFontSize;
+            const centerTitleLines = wrapMindMapLines(mapData.centralTopic || "แผนการพยาบาล", 20, 3);
+            const centerSubtitleLines = wrapMindMapLines(mapData.subtitle || "Med Plan Studio", 24, 2);
 
             let connectorsSvg = "";
             let branchesSvg = "";
 
-            const charLimit = fontSize >= 15 ? 24 : fontSize <= 11 ? 34 : 29;
-            const lineHeight = fontSize + 5;
+            const cardW = count > 8 ? 245 : count > 6 ? 275 : (isPortrait ? 255 : 315);
+            const charLimit = Math.max(18, Math.floor((cardW - 36) / (fontSize * 0.56)));
+            const lineHeight = fontSize + 4;
 
             branches.forEach((br, idx) => {
-                const pos = nodePositions[idx] || nodePositions[0];
+                const pos = nodePositions[idx] || { x: cx, y: cy, bakery: "cupcake" };
                 const ctrlX = (cx + pos.x) / 2;
                 const ctrlY = cy + (pos.y - cy) * 0.25;
 
                 connectorsSvg += `
                 <g id="connector_${idx + 1}">
-                    <path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="${primaryColor}" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="${primaryColor}" stroke-width="3.8" stroke-linecap="round"/>
                     ${boxStyle === "lace" || boxStyle === "dashed"
-                        ? `<path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round"/>`
+                        ? `<path d="M ${cx} ${cy} Q ${ctrlX} ${ctrlY} ${pos.x} ${pos.y}" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="5 5" stroke-linecap="round"/>`
                         : ""
                     }
                 </g>`;
 
-                const titleLines = wrapMindMapLines(br.title || `หัวข้อที่ ${idx + 1}`, 24, 2);
-                const items = (br.points || []).slice(0, 4);
-                const bulletLines = items.flatMap(pt => wrapMindMapLines("• " + pt, charLimit, 2)).slice(0, 6);
+                const titleLines = wrapMindMapLines(br.title || `หัวข้อที่ ${idx + 1}`, Math.max(16, charLimit - 2), 2);
+                const items = (br.points || []).slice(0, count > 8 ? 3 : 4);
+                const bulletLines = items.flatMap(pt => wrapMindMapLines("• " + pt, charLimit, 2)).slice(0, count > 8 ? 4 : 6);
 
-                const cardW = 356;
-                const titleBlockH = 18 + titleLines.length * (fontSize + 7);
-                const cardH = Math.max(140, 44 + titleBlockH + bulletLines.length * lineHeight);
-                const rx = pos.x - cardW / 2;
-                const ry = pos.y - cardH / 2;
+                const titleBlockH = 14 + titleLines.length * (fontSize + 5);
+                const cardH = Math.max(105, 34 + titleBlockH + bulletLines.length * lineHeight);
+                const rx = Math.max(30, Math.min(W - cardW - 30, pos.x - cardW / 2));
+                const ry = Math.max(30, Math.min(H - cardH - 30, pos.y - cardH / 2));
 
                 let cardFrameMarkup = "";
                 if (boxStyle === "lace") {
                     cardFrameMarkup = `
-                        <rect x="${rx - 5}" y="${ry - 5}" width="${cardW + 10}" height="${cardH + 10}" rx="28" fill="${headerBg}" stroke="${primaryColor}" stroke-width="2" stroke-dasharray="6 4"/>
-                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="24" fill="#FFFFFF" stroke="${softAccent}" stroke-width="2"/>
-                        <rect x="${rx + 12}" y="${ry + 12}" width="${cardW - 24}" height="${titleBlockH}" rx="14" fill="${headerBg}"/>
+                        <rect x="${rx - 4}" y="${ry - 4}" width="${cardW + 8}" height="${cardH + 8}" rx="24" fill="${headerBg}" stroke="${primaryColor}" stroke-width="1.8" stroke-dasharray="5 4"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="20" fill="#FFFFFF" stroke="${softAccent}" stroke-width="1.8"/>
+                        <rect x="${rx + 10}" y="${ry + 10}" width="${cardW - 20}" height="${titleBlockH}" rx="12" fill="${headerBg}"/>
                     `;
                 } else if (boxStyle === "dashed") {
                     cardFrameMarkup = `
-                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="20" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="2.4" stroke-dasharray="8 5"/>
-                        <rect x="${rx + 12}" y="${ry + 12}" width="${cardW - 24}" height="${titleBlockH}" rx="12" fill="${headerBg}"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="18" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="2.2" stroke-dasharray="7 4"/>
+                        <rect x="${rx + 10}" y="${ry + 10}" width="${cardW - 20}" height="${titleBlockH}" rx="10" fill="${headerBg}"/>
                     `;
                 } else if (boxStyle === "ribbon") {
                     cardFrameMarkup = `
-                        <rect x="${rx}" y="${ry + 10}" width="${cardW}" height="${cardH - 10}" rx="18" fill="#FFFFFF" stroke="${softAccent}" stroke-width="2"/>
-                        <rect x="${rx + 24}" y="${ry - 6}" width="${cardW - 48}" height="${titleBlockH + 4}" rx="14" fill="${primaryColor}"/>
+                        <rect x="${rx}" y="${ry + 8}" width="${cardW}" height="${cardH - 8}" rx="16" fill="#FFFFFF" stroke="${softAccent}" stroke-width="1.8"/>
+                        <rect x="${rx + 18}" y="${ry - 5}" width="${cardW - 36}" height="${titleBlockH + 4}" rx="12" fill="${primaryColor}"/>
                     `;
                 } else if (boxStyle === "cloud") {
                     cardFrameMarkup = `
-                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="42" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="2.5"/>
-                        <rect x="${rx + 18}" y="${ry + 12}" width="${cardW - 36}" height="${titleBlockH}" rx="20" fill="${headerBg}"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="34" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="2.2"/>
+                        <rect x="${rx + 14}" y="${ry + 10}" width="${cardW - 28}" height="${titleBlockH}" rx="16" fill="${headerBg}"/>
                     `;
                 } else {
                     cardFrameMarkup = `
-                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="16" fill="#FFFFFF" stroke="${softAccent}" stroke-width="2"/>
-                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${titleBlockH + 12}" rx="16" fill="${headerBg}"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${cardH}" rx="14" fill="#FFFFFF" stroke="${softAccent}" stroke-width="1.8"/>
+                        <rect x="${rx}" y="${ry}" width="${cardW}" height="${titleBlockH + 10}" rx="14" fill="${headerBg}"/>
                     `;
                 }
 
                 const titleColor = boxStyle === "ribbon" ? "#FFFFFF" : primaryColor;
-                const titleStartY = boxStyle === "ribbon" ? ry + 18 : ry + 34;
+                const titleStartY = boxStyle === "ribbon" ? ry + 15 : ry + 28;
 
                 const titleSvg = titleLines.map((ln, li) =>
-                    `<text x="${pos.x}" y="${titleStartY + li * (fontSize + 7)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fontSize + 2}" font-weight="700" fill="${titleColor}">${escapeXml(ln)}</text>`
+                    `<text x="${rx + cardW / 2}" y="${titleStartY + li * (fontSize + 5)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fontSize + 1}" font-weight="700" fill="${titleColor}">${escapeXml(ln)}</text>`
                 ).join("");
 
-                const bulletsStartY = ry + 36 + titleBlockH;
+                const bulletsStartY = ry + 30 + titleBlockH;
                 const bulletsSvg = bulletLines.map((ln, bi) =>
-                    `<text x="${rx + 22}" y="${bulletsStartY + bi * lineHeight}" text-anchor="start" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" font-weight="${fontWeight}" fill="${textColor}">${escapeXml(ln)}</text>`
+                    `<text x="${rx + 18}" y="${bulletsStartY + bi * lineHeight}" text-anchor="start" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" font-weight="${fontWeight}" fill="${textColor}">${escapeXml(ln)}</text>`
                 ).join("");
 
                 branchesSvg += `
@@ -4585,16 +4758,16 @@ ${refPromptText}
                     ${cardFrameMarkup}
                     ${titleSvg}
                     ${bulletsSvg}
-                    ${renderBakeryIcon(pos.bakery, rx + cardW - 26, ry + 14)}
+                    ${renderBakeryIcon(pos.bakery, rx + cardW - 22, ry + 12)}
                 </g>`;
             });
 
             const centerTextSvg = centerTitleLines.map((ln, i) =>
-                `<text x="${cx}" y="${cy - 8 + i * (fontSize + 9)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fontSize + 5}" font-weight="700" fill="#FFFFFF">${escapeXml(ln)}</text>`
+                `<text x="${cx}" y="${cy - 8 + i * (fontSize + 7)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fontSize + 4}" font-weight="700" fill="#FFFFFF">${escapeXml(ln)}</text>`
             ).join("");
 
             const centerSubSvg = centerSubtitleLines.map((ln, i) =>
-                `<text x="${cx}" y="${cy + 36 + i * (fontSize + 3)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${Math.max(10, fontSize - 1)}" font-weight="500" fill="#FFFFFF" fill-opacity="0.92">${escapeXml(ln)}</text>`
+                `<text x="${cx}" y="${cy + 32 + i * (fontSize + 2)}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${Math.max(10, fontSize - 1)}" font-weight="500" fill="#FFFFFF" fill-opacity="0.92">${escapeXml(ln)}</text>`
             ).join("");
 
             return `<?xml version="1.0" encoding="UTF-8"?>
@@ -4605,12 +4778,12 @@ ${refPromptText}
   ${branchesSvg}
 
   <g id="central_topic_node">
-    <circle cx="${cx}" cy="${cy}" r="118" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="3" stroke-dasharray="${boxStyle === 'lace' || boxStyle === 'dashed' ? '8 5' : 'none'}"/>
-    <circle cx="${cx}" cy="${cy}" r="106" fill="${primaryColor}" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="${cx}" cy="${cy}" r="${count > 8 ? 92 : 106}" fill="#FFFFFF" stroke="${primaryColor}" stroke-width="3" stroke-dasharray="${boxStyle === 'lace' || boxStyle === 'dashed' ? '8 5' : 'none'}"/>
+    <circle cx="${cx}" cy="${cy}" r="${count > 8 ? 82 : 95}" fill="${primaryColor}" stroke="#FFFFFF" stroke-width="3"/>
     ${centerTextSvg}
     ${centerSubSvg}
   </g>
-</svg>`;
+<\/svg>`;
         }
 
         window.generateCustomMindMap = async function() {
@@ -4625,10 +4798,10 @@ ${refPromptText}
             const topicInp = document.getElementById("mindMapTopicInput");
             const selectedCaseId = document.getElementById("mindMapCaseSelect")?.value;
             const targetCase = appState.caseLogs.find(c => c.id === selectedCaseId);
-            const topicText = (topicInp?.value || "").trim() || (targetCase ? `แผนการพยาบาล: ${targetCase.patientName}` : "");
+            const topicText = (topicInp?.value || "").trim() || (targetCase ? `แผนการพยาบาล: ${targetCase.patientName}` : (mindMapAttachedFiles.length > 0 ? "สรุปข้อมูลจากไฟล์ที่แนบ" : ""));
 
             if (!topicText) {
-                showMessage("กรุณาเลือกแฟ้มประวัติผู้ป่วย หรือพิมพ์หัวข้อที่ต้องการสร้างมายแมพก่อนครับ", "error");
+                showMessage("กรุณาเลือกแฟ้มประวัติผู้ป่วย แนบไฟล์ หรือพิมพ์หัวข้อที่ต้องการสร้างมายแมพก่อนครับ", "error");
                 return;
             }
 
@@ -4636,24 +4809,46 @@ ${refPromptText}
             const previewBox = document.getElementById("mindMapCanvasPreview");
             btn.disabled = true;
             btn.textContent = "กำลังสร้าง...";
-            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#0071E3] animate-pulse">กำลังจัดโครงสร้างมายแมพและเรียบเรียงข้อมูล...</div>`;
+            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#0071E3] animate-pulse">กำลังอ่านข้อมูลและจัดโครงสร้างมายแมพขนาดกระดาษ A4...</div>`;
 
             try {
                 let contextStr = "";
                 if (targetCase) {
-                    const fieldsSummary = (targetCase.fieldsSnapshot || []).slice(0, 25)
+                    const fieldsSummary = (targetCase.fieldsSnapshot || []).slice(0, 30)
                         .map(f => `- ${f.label}: ${f.answer}`)
                         .join("\n");
                     contextStr = `\nข้อมูลจากแฟ้มประวัติผู้ป่วย:\n- ชื่อผู้ป่วย: ${targetCase.patientName}\n- อาการ/วินิจฉัย: ${targetCase.symptoms}\n- การรักษาและยา: ${targetCase.treatment}\n- กิจกรรมวันนี้: ${targetCase.dailyAction}\n${fieldsSummary}`;
                 }
 
+                const parts = [];
+                for (const file of mindMapAttachedFiles) {
+                    const lowerName = file.name.toLowerCase();
+                    if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
+                        parts.push({ text: `ข้อมูลจากไฟล์ ${file.name}:\n${await file.text()}` });
+                    } else if (lowerName.endsWith(".docx")) {
+                        try {
+                            const docxText = await extractPlainTextFromDocxFile(file);
+                            if (docxText) parts.push({ text: `ข้อมูลจากไฟล์ Word (${file.name}):\n${docxText}` });
+                        } catch (docxErr) {
+                            console.warn("อ่านไฟล์ Word สำหรับมายแมพไม่สำเร็จ:", docxErr);
+                        }
+                    } else {
+                        const mime = file.type || guessMimeType(file.name);
+                        const b64 = mime.startsWith("image/") ? await compressImageForAi(file, true) : await fileToBase64(file);
+                        parts.push({ inlineData: { mimeType: mime.startsWith("image/") ? "image/jpeg" : mime, data: b64 } });
+                    }
+                }
+
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญในการสรุปข้อมูลเป็น Mind Map ทางการพยาบาลที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
 จงสรุปหัวข้อ "${topicText}" ${contextStr}
-ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map 6 กิ่งหลัก (เช่น 1. ข้อมูลทั่วไปและอาการสำคัญ 2. พยาธิสภาพและการวินิจฉัย 3. ผลตรวจทางห้องปฏิบัติการ/สัญญาณชีพ 4. แผนการรักษาและยา 5. ข้อวินิจฉัยและกิจกรรมการพยาบาล 6. การเฝ้าระวังและคำแนะนำก่อนกลับบ้าน)
+ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map ขนาดกระดาษ A4 โดยแตกกิ่งหลัก 6 ถึง 8 กิ่งตามความครอบคลุมของเนื้อหา (เช่น 1. ข้อมูลทั่วไปและอาการสำคัญ 2. พยาธิสภาพและการวินิจฉัย 3. ผลตรวจทางห้องปฏิบัติการ 4. สัญญาณชีพและการประเมิน 5. แผนการรักษาและยา 6. ข้อวินิจฉัยการพยาบาล 7. กิจกรรมการพยาบาล 8. การเฝ้าระวังและคำแนะนำก่อนกลับบ้าน)
 โดยแต่ละกิ่งให้มีจุดสรุปสั้นๆ 3-4 ข้อ ข้อละไม่เกิน 45 ตัวอักษร`;
 
-                const models = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+                parts.push({ text: prompt });
+
+                const models = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
                 let mapJson = null;
+                let firstErr = null;
                 let lastErr = null;
 
                 for (const mName of models) {
@@ -4664,7 +4859,7 @@ ${refPromptText}
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({
-                                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                                    contents: [{ role: "user", parts }],
                                     generationConfig: {
                                         responseMimeType: "application/json",
                                         responseSchema: {
@@ -4697,18 +4892,21 @@ ${refPromptText}
                                     break;
                                 }
                             }
-                            lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                            const errObj = new Error(data.error?.message || `HTTP ${res.status}`);
+                            if (!firstErr) firstErr = errObj;
+                            lastErr = errObj;
                         } catch (e) {
+                            if (!firstErr) firstErr = e;
                             lastErr = e;
                         }
                     }
                     if (mapJson) break;
                 }
 
-                if (!mapJson) throw lastErr || new Error("ไม่สามารถสร้างมายแมพได้ในขณะนี้");
+                if (!mapJson) throw firstErr || lastErr || new Error("ไม่สามารถสร้างมายแมพได้ในขณะนี้");
 
                 currentMindMapData = mapJson;
-                currentMindMapTitle = (mapJson.centralTopic || "MedPlan_MindMap").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+                currentMindMapTitle = (mapJson.centralTopic || "MedPlan_MindMap_A4").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
                 rerenderCurrentMindMap();
                 document.getElementById("mindMapExportBar")?.classList.remove("hidden");
             } catch (err) {
@@ -4722,23 +4920,28 @@ ${refPromptText}
         window.downloadMindMapSvgForCanva = function() {
             if (!currentMindMapSvgString) return;
             const blob = new Blob([currentMindMapSvgString], { type: "image/svg+xml;charset=utf-8" });
-            triggerBlobDownload(blob, `${currentMindMapTitle}_Editable.svg`);
-            showMessage("ส่งออกไฟล์ <strong>.SVG</strong> เรียบร้อยแล้ว สามารถนำไปเปิดแก้ไขแยกชิ้นส่วนต่อใน Canva ได้ทันทีครับ", "success");
+            triggerBlobDownload(blob, `${currentMindMapTitle}_A4_Editable.svg`);
+            showMessage("ส่งออกไฟล์ <strong>.SVG ขนาด A4</strong> เรียบร้อยแล้ว สามารถนำไปเปิดแก้ไขแยกชิ้นส่วนต่อใน Canva ได้ทันทีครับ", "success");
         };
 
         function renderMindMapToCanvas(callback) {
             if (!currentMindMapSvgString) return;
+            const isPortrait = (document.getElementById("mmA4Orientation")?.value || "landscape") === "portrait";
             const svgBlob = new Blob([currentMindMapSvgString], { type: "image/svg+xml;charset=utf-8" });
             const url = URL.createObjectURL(svgBlob);
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement("canvas");
-                canvas.width = 2560;
-                canvas.height = 1680;
+                canvas.width = isPortrait ? 2480 : 3508;
+                canvas.height = isPortrait ? 3508 : 2480;
                 const ctx = canvas.getContext("2d");
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 URL.revokeObjectURL(url);
                 callback(canvas);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                showMessage("ไม่สามารถเรนเดอร์รูปภาพมายแมพได้ แนะนำให้กดส่งออกเป็นไฟล์ .SVG เพื่อเปิดแก้ไขต่อได้เลยครับ", "error");
             };
             img.src = url;
         }
@@ -4746,24 +4949,27 @@ ${refPromptText}
         window.downloadMindMapPng = function() {
             renderMindMapToCanvas(canvas => {
                 canvas.toBlob(pngBlob => {
-                    if (pngBlob) triggerBlobDownload(pngBlob, `${currentMindMapTitle}.png`);
+                    if (pngBlob) triggerBlobDownload(pngBlob, `${currentMindMapTitle}_A4.png`);
                 }, "image/png");
             });
         };
 
         window.downloadMindMapPdf = function() {
+            const isPortrait = (document.getElementById("mmA4Orientation")?.value || "landscape") === "portrait";
             renderMindMapToCanvas(canvas => {
-                const imgData = canvas.toDataURL("image/jpeg", 0.95);
+                const imgData = canvas.toDataURL("image/jpeg", 0.96);
                 if (window.jspdf && window.jspdf.jsPDF) {
                     const pdf = new window.jspdf.jsPDF({
-                        orientation: "landscape",
-                        unit: "px",
-                        format: [1280, 840]
+                        orientation: isPortrait ? "portrait" : "landscape",
+                        unit: "mm",
+                        format: "a4"
                     });
-                    pdf.addImage(imgData, "JPEG", 0, 0, 1280, 840);
-                    pdf.save(`${currentMindMapTitle}.pdf`);
+                    const pageW = pdf.internal.pageSize.getWidth();
+                    const pageH = pdf.internal.pageSize.getHeight();
+                    pdf.addImage(imgData, "JPEG", 0, 0, pageW, pageH);
+                    pdf.save(`${currentMindMapTitle}_A4.pdf`);
                 } else {
-                    triggerBlobDownload(dataUrlToBlob(imgData), `${currentMindMapTitle}.jpg`);
+                    triggerBlobDownload(dataUrlToBlob(imgData), `${currentMindMapTitle}_A4.jpg`);
                 }
             });
         };
@@ -4967,7 +5173,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // แฟ้มประวัติเคสผู้ป่วย (รวมหัวข้อ "คำแนะนำการรักษาที่เลือกไว้" + "คำปรึกษาน้องเนิส")
+        // แฟ้มประวัติเคสผู้ป่วย (ประวัติการอัปเดตเคสแสดงเฉพาะ 3 ครั้งล่าสุด)
         // ============================================================================
         window.saveCurrentCaseToHistory = async function(notifyUser = false) {
             const meta = appState.extractedCaseMeta || {};
@@ -5019,6 +5225,18 @@ ${refPromptText}
                 (existingCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
                 newFields.forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
                 existingCase.fieldsSnapshot = Array.from(fieldMap.values());
+
+                existingCase.historyRevisions = [
+                    {
+                        updatedAtMs: now.getTime(),
+                        dateStr,
+                        timeStr,
+                        planType: appState.selectedPlanType,
+                        templateName: appState.templateFile?.name || "",
+                        sourceFiles: appState.caseFiles.map(f => f.name)
+                    },
+                    ...(existingCase.historyRevisions || [])
+                ].slice(0, 3);
             } else {
                 const caseId = `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
                 appState.currentCaseId = caseId;
@@ -5201,7 +5419,7 @@ ${refPromptText}
             container.innerHTML = visibleCases.map(c => {
                 const fields = c.fieldsSnapshot || [];
                 const sourceFiles = c.sourceFiles || [];
-                const revs = c.historyRevisions || [];
+                const revs = (c.historyRevisions || []).slice(0, 3);
                 const selectedRec = c.selectedCareRecommendation;
                 const consults = c.nurseConsultations || [];
                 const isEditingThis = isAdmin && appState.editingCaseId === c.id;
@@ -5310,7 +5528,7 @@ ${refPromptText}
                         </div>
                         ${revs.length > 1 ? `
                             <div class="mt-2 pt-2 border-t border-black/5 text-[10px] text-[#86868B]">
-                                ประวัติการอัปเดตเคสนี้ (${revs.length} ครั้ง): ${revs.map(r => `${r.dateStr} ${r.timeStr || ""} (${r.planType})`).join(" • ")}
+                                ประวัติการอัปเดตเคสล่าสุด (${revs.length} ครั้งล่าสุด): ${revs.map(r => `${r.dateStr} ${r.timeStr || ""} (${r.planType})`).join(" • ")}
                             </div>
                         ` : ""}
                     </details>
@@ -5624,27 +5842,35 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
 
             try {
                 let replyText = null;
+                let firstErr = null;
                 let lastErr = null;
-                const chatModels = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+                const chatModels = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
                 for (const mName of chatModels) {
                     for (let idx = 0; idx < keys.length; idx++) {
-                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
-                        const res = await fetch(url, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ contents: [{ role: "user", parts }] })
-                        });
-                        const data = await res.json();
-                        if (res.ok) {
-                            replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                            break;
+                        try {
+                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
+                            const res = await fetch(url, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ contents: [{ role: "user", parts }] })
+                            });
+                            const data = await res.json();
+                            if (res.ok) {
+                                replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                                break;
+                            }
+                            const errObj = new Error(data.error?.message || `HTTP ${res.status}`);
+                            if (!firstErr) firstErr = errObj;
+                            lastErr = errObj;
+                        } catch (reqErr) {
+                            if (!firstErr) firstErr = reqErr;
+                            lastErr = reqErr;
                         }
-                        lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
                     }
                     if (replyText) break;
                 }
                 typingEl.remove();
-                if (!replyText) throw lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
+                if (!replyText) throw firstErr || lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
 
                 const formalReply = stripEmojisAndStrangeWords(replyText);
                 const replyId = `consult_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
