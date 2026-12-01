@@ -184,9 +184,9 @@
         input:checked + .ios-slider { background-color: #34C759; }
         input:checked + .ios-slider:before { transform: translateX(18px); }
 
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #D1D1D6; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: #C7C7CC; border-radius: 999px; }
 
         @keyframes pulse-subtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
         .animate-pulse-subtle { animation: pulse-subtle 2s ease-in-out infinite; }
@@ -234,6 +234,16 @@
             background-color: #FFFFFF;
             box-shadow: 0 6px 18px rgba(244, 156, 178, 0.25);
             border: 2px solid rgba(255, 194, 209, 0.65);
+        }
+
+        /* พื้นที่ซูมและลากดูมายแมพบน iPad และคอมพิวเตอร์ */
+        #mmViewportScroller {
+            touch-action: pan-x pan-y;
+            -webkit-overflow-scrolling: touch;
+            cursor: grab;
+        }
+        #mmViewportScroller:active {
+            cursor: grabbing;
         }
     </style>
 </head>
@@ -1045,8 +1055,8 @@
         </div>
     </div>
 
-    <!-- หน้าต่างสร้างมายแมพเต็มหน้าจอ (Full-Screen Studio + ซูมเข้าออก + ดึงจากแฟ้มประวัติ/น้องเนิส/สร้างอิสระ) -->
-    <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-white flex flex-col">
+    <!-- หน้าต่างสร้างมายแมพเต็มหน้าจอ 100% (Full-Screen Studio + Pinch-to-Zoom + ดึงข้อมูลได้ครบทุกแหล่ง) -->
+    <div id="mindMapModal" class="hidden fixed inset-0 z-50 w-screen h-[100dvh] bg-white flex flex-col overflow-hidden">
         <!-- แถบหัวข้อด้านบน -->
         <div class="px-4 sm:px-6 h-14 bg-[#F5F5F7] border-b border-black/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1061,7 +1071,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-bold text-[#1D1D1F] truncate">สร้างมายแมพ (ขนาดกระดาษ A4 เต็มจอ)</h3>
+                    <h3 class="text-sm sm:text-base font-bold text-[#1D1D1F] truncate">สร้างมายแมพ (ขนาดกระดาษ A4 เต็มหน้าจอ)</h3>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -1074,10 +1084,9 @@
             </div>
         </div>
 
-        <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ (ย่อ/ขยายได้) -->
-        <div id="mmControlsCollapsibleWrap" class="px-4 sm:px-6 py-3 bg-white border-b border-black/10 space-y-2.5 shrink-0">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
-                <!-- ช่องดึงข้อมูลจากแฟ้มประวัติหรือคำปรึกษาน้องเนิส (ไม่บังคับ) -->
+        <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ -->
+        <div id="mmControlsCollapsibleWrap" class="px-4 sm:px-6 py-2.5 bg-white border-b border-black/10 space-y-2 shrink-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-end">
                 <div class="lg:col-span-4">
                     <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">ดึงข้อมูลจากแฟ้มประวัติ / น้องเนิส (ไม่บังคับ):</label>
                     <select id="mmImportSourceSelect" onchange="onSelectMindMapImportSource()" class="w-full px-3 py-2 rounded-xl bg-[#F5F9FF] border border-[#0071E3]/25 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
@@ -1085,7 +1094,6 @@
                     </select>
                 </div>
 
-                <!-- ช่องแนบไฟล์เสริม -->
                 <div class="lg:col-span-3">
                     <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">แนบไฟล์ช่วยสรุป (ไม่บังคับ):</label>
                     <div class="flex items-center gap-1.5">
@@ -1100,11 +1108,10 @@
                     </div>
                 </div>
 
-                <!-- ช่องพิมพ์หัวข้อ + ปุ่มสร้าง -->
                 <div class="lg:col-span-5">
                     <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">หัวข้อหลักหรือรายละเอียดที่ต้องการสร้าง:</label>
                     <div class="flex flex-wrap sm:flex-nowrap gap-2">
-                        <input type="text" id="mindMapTopicInput" placeholder="พิมพ์หัวข้ออิสระ เช่น แผนการพยาบาลโรคปอดอักเสบ..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                        <input type="text" id="mindMapTopicInput" placeholder="พิมพ์หัวข้ออิสระ หรือเลือกดึงข้อมูลด้านซ้าย..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
                         <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-4 py-2 text-xs font-bold shrink-0">
                             สร้างมายแมพ
                         </button>
@@ -1119,7 +1126,7 @@
             <div class="p-2.5 rounded-2xl bg-[#F5F5F7]/80 border border-black/5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end text-xs">
                 <div>
                     <label class="block text-[10px] font-semibold text-[#86868B] mb-1">การวางกระดาษ A4</label>
-                    <select id="mmA4Orientation" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                    <select id="mmA4Orientation" onchange="resetMindMapZoomFit(); rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
                         <option value="landscape" selected>A4 แนวนอน</option>
                         <option value="portrait">A4 แนวตั้ง</option>
                     </select>
@@ -1203,31 +1210,31 @@
         <!-- พื้นที่พรีวิวมายแมพเต็มตา + ปุ่มซูมเข้าออก + แผงแก้ไขหัวข้อและกิ่งย่อย -->
         <div class="flex-1 overflow-y-auto bg-[#EBEBF0]/70 flex flex-col">
             <!-- แถบควบคุมการซูมเข้า-ออกแผ่นมายแมพ -->
-            <div id="mmZoomToolbar" class="hidden sticky top-0 z-20 px-4 py-2 bg-white/90 backdrop-blur-md border-b border-black/10 flex flex-wrap items-center justify-between gap-2">
+            <div id="mmZoomToolbar" class="hidden sticky top-0 z-20 px-4 py-2 bg-white/95 backdrop-blur-md border-b border-black/10 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] font-bold text-[#1D1D1F]">ซูมดูแผ่นมายแมพ:</span>
-                    <button type="button" onclick="adjustMindMapZoom(-15)" class="w-7 h-7 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 font-bold text-sm text-[#1D1D1F] flex items-center justify-center transition" title="ซูมออก">
+                    <span class="text-[11px] font-bold text-[#1D1D1F]">ซูมดูแผ่นมายแมพ (ใช้นิ้วจีบขยายบนจอได้):</span>
+                    <button type="button" onclick="adjustMindMapZoom(-15)" class="w-8 h-8 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 font-bold text-base text-[#1D1D1F] flex items-center justify-center transition" title="ซูมออก">
                         −
                     </button>
-                    <span id="mmZoomLevelText" class="px-2.5 py-0.5 rounded-full bg-[#F5F9FF] text-[#0071E3] text-xs font-bold tabular-nums min-w-[52px] text-center">พอดีจอ</span>
-                    <button type="button" onclick="adjustMindMapZoom(15)" class="w-7 h-7 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 font-bold text-sm text-[#1D1D1F] flex items-center justify-center transition" title="ซูมเข้า">
+                    <span id="mmZoomLevelText" class="px-2.5 py-1 rounded-full bg-[#F5F9FF] text-[#0071E3] text-xs font-bold tabular-nums min-w-[78px] text-center">พอดีจอ</span>
+                    <button type="button" onclick="adjustMindMapZoom(15)" class="w-8 h-8 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 font-bold text-base text-[#1D1D1F] flex items-center justify-center transition" title="ซูมเข้า">
                         +
                     </button>
-                    <button type="button" onclick="resetMindMapZoomFit()" class="px-3 py-1 rounded-full bg-[#E8F2FF] hover:bg-[#D6E8FF] text-[#0071E3] text-[11px] font-semibold transition ml-1">
+                    <button type="button" onclick="resetMindMapZoomFit()" class="px-3 py-1.5 rounded-full bg-[#E8F2FF] hover:bg-[#D6E8FF] text-[#0071E3] text-[11px] font-semibold transition ml-1">
                         พอดีทั้งแผ่น
                     </button>
-                    <button type="button" onclick="setMindMapZoomExact(100)" class="px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-semibold transition">
+                    <button type="button" onclick="setMindMapZoomExact(100)" class="px-2.5 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-semibold transition">
                         100%
                     </button>
                 </div>
-                <a href="#mindMapEasyEditorPanel" class="px-3 py-1 rounded-full bg-[#FFF0F5] text-[#B53358] text-[11px] font-semibold border border-[#FF8FAB]/30 hover:bg-[#FFE0EB] transition">
+                <a href="#mindMapEasyEditorPanel" class="px-3 py-1.5 rounded-full bg-[#FFF0F5] text-[#B53358] text-[11px] font-semibold border border-[#FF8FAB]/30 hover:bg-[#FFE0EB] transition">
                     เลื่อนลงไปแก้ไขข้อความ & เพิ่มเส้นสาย ↓
                 </a>
             </div>
 
-            <!-- กรอบแสดงผลกระดาษ A4 ที่เห็นครบทั้งแผ่นและซูมเข้าออกได้ -->
-            <div id="mmViewportScroller" class="w-full overflow-auto p-3 sm:p-6 flex items-center justify-center min-h-[380px]">
-                <div id="mindMapCanvasPreview" class="flex items-center justify-center transition-all duration-200">
+            <!-- กรอบแสดงผลกระดาษ A4 ที่เห็นครบทั้งแผ่นและซูมเข้าออก/ลากเลื่อนได้อิสระ -->
+            <div id="mmViewportScroller" class="w-full overflow-auto p-3 sm:p-5 flex items-start justify-center min-h-[420px]">
+                <div id="mindMapCanvasPreview" class="flex items-center justify-center m-auto">
                     <div class="text-center p-8 rounded-3xl bg-white border border-black/10 max-w-md space-y-2 shadow-2xs">
                         <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพขนาดกระดาษ A4 เต็มหน้าจอ</p>
                         <p class="text-xs text-[#86868B] leading-relaxed">พิมพ์หัวข้ออิสระด้านบน เลือกดึงข้อมูลจากแฟ้มประวัติ/น้องเนิส หรือกด <strong>"+ สร้างเอง"</strong> เพื่อเพิ่มหัวข้อและซูมดูได้ทั้งแผ่น</p>
@@ -1786,8 +1793,12 @@
             updateBodyScrollLock();
         };
 
-        document.addEventListener("gesturestart", e => e.preventDefault());
-        document.addEventListener("gesturechange", e => e.preventDefault());
+        document.addEventListener("gesturestart", e => {
+            if (!e.target.closest("#mmViewportScroller")) e.preventDefault();
+        });
+        document.addEventListener("gesturechange", e => {
+            if (!e.target.closest("#mmViewportScroller")) e.preventDefault();
+        });
 
         function getRealTimeThaiContext() {
             const now = new Date();
@@ -4374,16 +4385,49 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ระบบสร้าง Mind Map เต็มหน้าจอ + ซูมเข้าออก + ดึงจากแฟ้มประวัติ/น้องเนิส/สร้างอิสระ
+        // ระบบสร้าง Mind Map เต็มหน้าจอ + Pinch-to-Zoom + ดึงจากแฟ้มประวัติ/น้องเนิส/สร้างอิสระ
         // ============================================================================
         let currentMindMapData = null;
         let currentMindMapSvgString = "";
         let currentMindMapTitle = "MedPlan_MindMap_A4";
         let currentMindMapIsBold = false;
         let mindMapAttachedFiles = [];
-        let currentMindMapZoomMode = "fit"; // "fit" หรือตัวเลขเปอร์เซ็นต์เช่น 60..200
+        let currentMindMapZoomMode = "fit";
         let currentMindMapZoomPct = 100;
         let mmControlsCollapsed = false;
+
+        // รองรับการใช้นิ้วจีบซูม (Pinch-to-Zoom) บน iPad / มือถือในพื้นที่มายแมพ
+        (function initMindMapPinchZoom() {
+            const scroller = document.getElementById("mmViewportScroller");
+            if (!scroller) return;
+            let initialPinchDist = null;
+            let initialZoomPct = 100;
+
+            scroller.addEventListener("touchstart", (e) => {
+                if (e.touches.length === 2 && currentMindMapData) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    initialPinchDist = Math.hypot(dx, dy);
+                    initialZoomPct = currentMindMapZoomPct || 100;
+                }
+            }, { passive: true });
+
+            scroller.addEventListener("touchmove", (e) => {
+                if (e.touches.length === 2 && initialPinchDist && currentMindMapData) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    const ratio = dist / initialPinchDist;
+                    currentMindMapZoomMode = "custom";
+                    currentMindMapZoomPct = Math.min(220, Math.max(30, Math.round(initialZoomPct * ratio)));
+                    applyMindMapPreviewScale();
+                }
+            }, { passive: true });
+
+            scroller.addEventListener("touchend", () => {
+                initialPinchDist = null;
+            }, { passive: true });
+        })();
 
         window.toggleMindMapControlsBar = function() {
             mmControlsCollapsed = !mmControlsCollapsed;
@@ -4391,6 +4435,9 @@ ${refPromptText}
             const btn = document.getElementById("mmToggleControlsBtn");
             if (wrap) wrap.classList.toggle("hidden", mmControlsCollapsed);
             if (btn) btn.textContent = mmControlsCollapsed ? "แสดงแถบเครื่องมือ ▼" : "ย่อแถบเครื่องมือ ▲";
+            if (currentMindMapData && currentMindMapZoomMode === "fit") {
+                setTimeout(applyMindMapPreviewScale, 40);
+            }
         };
 
         function populateMindMapImportSources() {
@@ -4495,8 +4542,9 @@ ${fieldsSummary}`;
             let renderH = baseH;
 
             if (currentMindMapZoomMode === "fit") {
-                const availW = Math.max(300, (scroller?.clientWidth || window.innerWidth) - 36);
-                const availH = Math.max(280, window.innerHeight - 280);
+                const controlsH = document.getElementById("mmControlsCollapsibleWrap")?.offsetHeight || 0;
+                const availW = Math.max(280, (scroller?.clientWidth || window.innerWidth) - 32);
+                const availH = Math.max(240, window.innerHeight - controlsH - 165);
                 const scale = Math.min(1, availW / baseW, availH / baseH);
                 renderW = Math.round(baseW * scale);
                 renderH = Math.round(baseH * scale);
@@ -4513,13 +4561,13 @@ ${fieldsSummary}`;
                 .replace(/width="[^"]+"/, `width="100%"`)
                 .replace(/height="[^"]+"/, `height="100%"`);
 
-            previewBox.innerHTML = `<div style="width:${renderW}px; height:${renderH}px;" class="rounded-2xl overflow-hidden shadow-lg border border-black/15 bg-white shrink-0 transition-all duration-150">${svgWithFluidSize}</div>`;
+            previewBox.innerHTML = `<div style="width:${renderW}px; height:${renderH}px;" class="rounded-2xl overflow-hidden shadow-lg border border-black/15 bg-white shrink-0">${svgWithFluidSize}</div>`;
         }
 
         window.adjustMindMapZoom = function(delta) {
             if (!currentMindMapData) return;
             currentMindMapZoomMode = "custom";
-            currentMindMapZoomPct = Math.min(200, Math.max(35, currentMindMapZoomPct + delta));
+            currentMindMapZoomPct = Math.min(220, Math.max(30, currentMindMapZoomPct + delta));
             applyMindMapPreviewScale();
         };
 
@@ -4721,7 +4769,7 @@ ${fieldsSummary}`;
             openModalById("mindMapModal");
             if (currentMindMapData) {
                 currentMindMapZoomMode = "fit";
-                applyMindMapPreviewScale();
+                setTimeout(applyMindMapPreviewScale, 40);
             }
         };
 
@@ -4983,11 +5031,46 @@ ${fieldsSummary}`;
             const previewBox = document.getElementById("mindMapCanvasPreview");
             btn.disabled = true;
             btn.textContent = "กำลังประมวลผล...";
-            previewBox.innerHTML = `<div class="p-8 text-center text-xs font-semibold text-[#0071E3] animate-pulse">กำลังประมวลผลและจัดโครงสร้างมายแมพขนาดกระดาษ A4...</div>`;
+
+            let mmProgressTimer = null;
+            let mmPct = 8;
+            const updateMmProgressUi = (pct, labelText) => {
+                const safePct = Math.min(100, Math.max(0, Math.round(pct)));
+                const barEl = document.getElementById("mmGenProgressBar");
+                const pctEl = document.getElementById("mmGenProgressPct");
+                const lblEl = document.getElementById("mmGenProgressLabel");
+                if (barEl) barEl.style.width = `${Math.max(6, safePct)}%`;
+                if (pctEl) pctEl.textContent = `${safePct}%`;
+                if (lblEl && labelText) lblEl.textContent = labelText;
+            };
+
+            previewBox.innerHTML = `
+                <div class="w-full max-w-md p-6 rounded-3xl bg-white border border-[#FFCCD5] shadow-md space-y-3">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <div class="flex items-center gap-2 text-[#B53358]">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#FFF0F5] border border-[#FFCCD5] animate-cake-bounce">
+                                <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none">
+                                    <rect x="7" y="18.5" width="22" height="10.5" rx="3.5" fill="#F8C8D4" stroke="#FF8FAB" stroke-width="1.5"/>
+                                    <path d="M7 16.5C7 13.2 12 11 18 11C24 11 29 13.2 29 16.5V19.3H7V16.5Z" fill="#FFF0F5"/>
+                                    <circle cx="18" cy="8" r="3" fill="#FF4D6D"/>
+                                </svg>
+                            </span>
+                            <span id="mmGenProgressLabel" class="animate-pulse-subtle">กำลังเตรียมข้อมูลสร้างมายแมพ...</span>
+                        </div>
+                        <span id="mmGenProgressPct" class="px-2.5 py-0.5 rounded-full bg-[#FFF0F5] text-[#D6336C] border border-[#FFCCD5] font-bold tabular-nums text-[11px]">8%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-[#FFE5EC] rounded-full overflow-hidden p-0.5 border border-[#FFCCD5]/70">
+                        <div id="mmGenProgressBar" class="h-full pink-cake-bar rounded-full transition-all duration-300 ease-out flex items-center justify-end pr-1" style="width: 8%">
+                            <span class="w-2 h-2 rounded-full bg-white/90"></span>
+                        </div>
+                    </div>
+                </div>`;
 
             try {
                 const parts = [];
-                for (const file of mindMapAttachedFiles) {
+                const totalFiles = mindMapAttachedFiles.length;
+                for (let fIdx = 0; fIdx < totalFiles; fIdx++) {
+                    const file = mindMapAttachedFiles[fIdx];
                     const lowerName = file.name.toLowerCase();
                     if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
                         parts.push({ text: `ข้อมูลจากไฟล์ ${file.name}:\n${await file.text()}` });
@@ -5003,7 +5086,22 @@ ${fieldsSummary}`;
                         const b64 = mime.startsWith("image/") ? await compressImageForAi(file, true) : await fileToBase64(file);
                         parts.push({ inlineData: { mimeType: mime.startsWith("image/") ? "image/jpeg" : mime, data: b64 } });
                     }
+                    mmPct = 10 + Math.round(((fIdx + 1) / totalFiles) * 25);
+                    updateMmProgressUi(mmPct, `กำลังอ่านไฟล์ที่แนบ (${fIdx + 1}/${totalFiles})...`);
                 }
+
+                mmPct = Math.max(mmPct, 35);
+                updateMmProgressUi(mmPct, "กำลังวิเคราะห์และแตกกิ่งหัวข้อมายแมพ...");
+
+                mmProgressTimer = setInterval(() => {
+                    if (mmPct < 88) {
+                        mmPct += mmPct < 65 ? 4 : 2;
+                        const statusMsg = mmPct < 60
+                            ? "กำลังสรุปใจความสำคัญ..."
+                            : "กำลังจัดเรียงเส้นสายลงกระดาษ A4...";
+                        updateMmProgressUi(mmPct, statusMsg);
+                    }
+                }, 450);
 
                 const prompt = `คุณคือผู้เชี่ยวชาญในการสรุปและจัดระบบข้อมูลเป็น Mind Map ที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
 จงสรุปหัวข้อ "${topicText}" ${importedContext} จากความรู้และเอกสารที่แนบ (ถ้ามี)
@@ -5069,7 +5167,15 @@ ${fieldsSummary}`;
                     if (mapJson) break;
                 }
 
+                if (mmProgressTimer) {
+                    clearInterval(mmProgressTimer);
+                    mmProgressTimer = null;
+                }
+
                 if (!mapJson) throw firstErr || lastErr || new Error("ไม่สามารถสร้างมายแมพได้ในขณะนี้");
+
+                updateMmProgressUi(100, "สร้างมายแมพเสร็จสมบูรณ์ 100%");
+                await new Promise(r => setTimeout(r, 220));
 
                 currentMindMapData = mapJson;
                 currentMindMapTitle = (mapJson.centralTopic || "MedPlan_MindMap_A4").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
@@ -5077,6 +5183,10 @@ ${fieldsSummary}`;
                 rerenderCurrentMindMap();
                 document.getElementById("mindMapExportBar")?.classList.remove("hidden");
             } catch (err) {
+                if (mmProgressTimer) {
+                    clearInterval(mmProgressTimer);
+                    mmProgressTimer = null;
+                }
                 previewBox.innerHTML = `<div class="p-4 rounded-2xl bg-[#FFEBEB] text-[#D70015] text-xs font-medium">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
             } finally {
                 btn.disabled = false;
