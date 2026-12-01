@@ -356,7 +356,7 @@
         </div>
     </header>
 
-    <!-- แถบเมนูเลื่อนด้านข้าง (Slide-over Side Drawer พร้อมไอคอน 3D และมาสคอตแมวพยาบาลขนปุย) -->
+    <!-- แถบเมนูเลื่อนด้านข้าง -->
     <div id="sideDrawerBackdrop" onclick="toggleSideDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/35"></div>
     <aside id="sideDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white shadow-2xl border-l border-black/10 flex flex-col side-drawer-panel side-drawer-closed">
         <div class="px-5 h-14 border-b border-black/5 flex items-center justify-between shrink-0">
@@ -451,7 +451,7 @@
             </div>
         </div>
 
-        <!-- โซนแยกอิสระสำหรับปุ่มสลับโหมดกลางวัน / กลางคืน ในแถบสามขีด -->
+        <!-- โซนสลับโหมดกลางวัน / กลางคืน -->
         <div class="px-4 py-3 border-t border-black/5 bg-[#F5F5F7]/60 shrink-0">
             <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-white border border-black/5 shadow-2xs">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -476,7 +476,7 @@
         </div>
     </aside>
 
-    <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งานทุกสิ่ง (น้องเนิสยืนเป็นตัวๆ ไม่มีกรอบพื้นหลัง) -->
+    <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งาน -->
     <section id="authGateLockScreen" class="flex-1 max-w-lg w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center justify-center text-center">
         <div class="apple-card w-full p-7 sm:p-9 space-y-5 border border-black/10">
             <div class="w-36 h-36 mx-auto flex items-center justify-center animate-float-nurse">
@@ -497,10 +497,9 @@
         </div>
     </section>
 
-    <!-- เนื้อหาหลัก (ปลดล็อกเมื่อเข้าสู่ระบบแล้วเท่านั้น) -->
+    <!-- เนื้อหาหลัก -->
     <main id="authenticatedMainApp" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
 
-        <!-- ส่วนหัวแนะนำพร้อมมาสคอตแมวพยาบาลขนปุย 3D -->
         <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/5 shadow-xs text-xs font-medium text-[#86868B]">
                 <span class="w-4 h-4 rounded-full bg-[#FFE5EC] flex items-center justify-center">
@@ -524,7 +523,7 @@
             </p>
         </section>
 
-        <!-- แถบควบคุม Google Drive Server (แสดงเฉพาะเมื่อล็อกอินแอดมินเท่านั้น) -->
+        <!-- แถบควบคุม Google Drive Server (เฉพาะแอดมิน) -->
         <section id="adminOnlyDriveSection" class="hidden apple-card p-5 sm:p-6 bg-gradient-to-r from-white via-[#F5F9FF] to-white border border-[#0071E3]/25">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-3.5">
@@ -691,7 +690,6 @@
                 </div>
             </div>
 
-            <!-- กล่องแสดงไฟล์ข้อมูลเคสที่อัปโหลด -->
             <div id="previewGridWrap" class="hidden space-y-2">
                 <div class="flex items-center justify-between text-xs text-[#86868B]">
                     <span id="previewSummaryInfo">รายการไฟล์ข้อมูลเคสที่พร้อมวิเคราะห์</span>
@@ -768,7 +766,6 @@
                 <span>เริ่มวิเคราะห์และกรอกข้อมูลลงแบบฟอร์ม</span>
             </button>
 
-            <!-- แถบสถานะขนมเค้กสีชมพูอ่อนน่ารักๆ + กล่องสถานะขนาดกะทัดรัด -->
             <div id="progressSection" class="hidden space-y-2.5 pt-2">
                 <div class="p-3.5 rounded-2xl bg-gradient-to-r from-[#FFF5F8] via-[#FFF0F5] to-[#FFF5F8] border border-[#FFCCD5] space-y-2 shadow-2xs">
                     <div class="flex items-center justify-between text-xs font-semibold">
@@ -865,7 +862,6 @@
                 </div>
             </details>
 
-            <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา -->
             <div id="careRecommendationBadgeWrap" class="hidden">
                 <details class="citation-box rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/30 p-3.5">
                     <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
@@ -961,7 +957,7 @@
 
     </main>
 
-    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (ยืนเป็นตัวๆ ไร้กรอบพื้นหลัง) -->
+    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส -->
     <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#FFF5F8] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
             <div class="w-12 h-12 flex items-center justify-center relative">
@@ -975,9 +971,8 @@
         </button>
     </div>
 
-    <!-- หน้าต่างแชทน้องเนิสแบบเต็มหน้าจอ (Full-Screen Nursing Consultation Modal) -->
+    <!-- หน้าต่างแชทน้องเนิสแบบเต็มหน้าจอ -->
     <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-white flex flex-col">
-        <!-- แถบหัวข้อด้านบน -->
         <div class="px-4 sm:px-6 h-16 border-b border-black/10 bg-[#F5F5F7]/80 backdrop-blur-md flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-12 h-12 flex items-center justify-center shrink-0">
@@ -1001,7 +996,6 @@
             </div>
         </div>
 
-        <!-- แถบเลือกดึงข้อมูลแฟ้มประวัติผู้ป่วย -->
         <div class="px-4 sm:px-6 py-2.5 bg-[#F5F9FF] border-b border-[#0071E3]/15 flex flex-col sm:flex-row sm:items-center justify-center gap-2 shrink-0">
             <label for="nurseChatCaseSelect" class="text-xs font-bold text-[#0071E3] shrink-0">ดึงข้อมูลแฟ้มประวัติผู้ป่วย:</label>
             <select id="nurseChatCaseSelect" onchange="onSelectNurseChatCase()" class="w-full sm:max-w-md px-3.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
@@ -1009,7 +1003,6 @@
             </select>
         </div>
 
-        <!-- พื้นที่ข้อความสนทนา -->
         <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F5F5F7]/50">
             <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-3.5">
                 <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%] leading-relaxed">
@@ -1018,7 +1011,6 @@
             </div>
         </div>
 
-        <!-- ปุ่มคำถามแนะนำด่วน & ช่องพิมพ์ข้อความด้านล่าง -->
         <div class="bg-white border-t border-black/10 px-4 sm:px-6 py-3 shrink-0">
             <div class="max-w-3xl mx-auto space-y-2.5">
                 <div class="flex items-center gap-2 overflow-x-auto pb-1">
@@ -1053,157 +1045,199 @@
         </div>
     </div>
 
-    <!-- โมดัลสร้างมายแมพ (สร้างได้อิสระ ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ) -->
-    <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
-            <div class="px-4 sm:px-6 py-3.5 bg-[#F5F5F7] border-b border-black/10 flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-2xl bg-[#0071E3] text-white flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="3"/>
-                            <circle cx="4" cy="6" r="2"/>
-                            <circle cx="20" cy="6" r="2"/>
-                            <circle cx="4" cy="18" r="2"/>
-                            <circle cx="20" cy="18" r="2"/>
-                            <path d="M9.5 10.5L5.8 7.5M14.5 10.5L18.2 7.5M9.5 13.5L5.8 16.5M14.5 13.5L18.2 16.5"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-sm sm:text-lg font-bold text-[#1D1D1F] leading-tight">สร้างมายแมพ (ขนาดกระดาษ A4)</h3>
-                        <p class="text-[11px] text-[#86868B]">พิมพ์หัวข้อเอง แนบไฟล์ช่วยสรุป หรือกดสร้างเองเพื่อเพิ่มหัวข้อและแตกเส้นสายได้อย่างอิสระ</p>
-                    </div>
+    <!-- หน้าต่างสร้างมายแมพเต็มหน้าจอ (Full-Screen Studio + ซูมเข้าออก + ดึงจากแฟ้มประวัติ/น้องเนิส/สร้างอิสระ) -->
+    <div id="mindMapModal" class="hidden fixed inset-0 z-50 bg-white flex flex-col">
+        <!-- แถบหัวข้อด้านบน -->
+        <div class="px-4 sm:px-6 h-14 bg-[#F5F5F7] border-b border-black/10 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-[#0071E3] text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <circle cx="4" cy="6" r="2"/>
+                        <circle cx="20" cy="6" r="2"/>
+                        <circle cx="4" cy="18" r="2"/>
+                        <circle cx="20" cy="18" r="2"/>
+                        <path d="M9.5 10.5L5.8 7.5M14.5 10.5L18.2 7.5M9.5 13.5L5.8 16.5M14.5 13.5L18.2 16.5"/>
+                    </svg>
                 </div>
-                <button type="button" onclick="closeModalById('mindMapModal')" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B] transition">
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-bold text-[#1D1D1F] truncate">สร้างมายแมพ (ขนาดกระดาษ A4 เต็มจอ)</h3>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="mmToggleControlsBtn" onclick="toggleMindMapControlsBar()" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#E5E5EA] border border-black/10 text-xs font-semibold text-[#1D1D1F] transition">
+                    ย่อแถบเครื่องมือ ▲
+                </button>
+                <button type="button" onclick="closeModalById('mindMapModal')" class="p-2 rounded-full bg-white hover:bg-[#E5E5EA] border border-black/10 text-[#1D1D1F] transition" title="ปิดหน้าต่างสร้างมายแมพ">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
+        </div>
 
-            <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ -->
-            <div class="p-3.5 sm:p-4 bg-white border-b border-black/10 space-y-3 shrink-0">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                    <div class="sm:col-span-4">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">1. แนบไฟล์ช่วยสรุป (ไม่บังคับ):</label>
-                        <div class="flex items-center gap-1.5">
-                            <label class="flex-1 px-3 py-2 rounded-xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/25 text-xs font-semibold text-[#0071E3] flex items-center justify-between cursor-pointer transition min-w-0">
-                                <span id="mmFilesCountLabel" class="truncate">แนบไฟล์รูป / PDF / Word</span>
-                                <span class="px-1.5 py-0.5 rounded bg-white text-[10px] shrink-0 ml-1">+ เลือกไฟล์</span>
-                                <input type="file" id="mmAttachFilesInput" multiple class="hidden">
-                            </label>
-                            <button type="button" id="mmClearFilesBtn" onclick="clearMindMapAttachedFiles()" class="hidden px-2.5 py-2 rounded-xl bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] text-xs font-bold shrink-0 transition" title="ล้างไฟล์แนบ">
-                                ✕
-                            </button>
-                        </div>
-                    </div>
-                    <div class="sm:col-span-8">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">2. พิมพ์หัวข้อหลักหรือรายละเอียดที่ต้องการสร้างมายแมพ (ขนาด A4):</label>
-                        <div class="flex flex-wrap sm:flex-nowrap gap-2">
-                            <input type="text" id="mindMapTopicInput" placeholder="พิมพ์หัวข้ออิสระ เช่น แผนการพยาบาลโรคปอดอักเสบ, สรุปเนื้อหาสอบ, แผนงาน..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
-                            <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-4 py-2 text-xs font-bold shrink-0">
-                                สร้างมายแมพ
-                            </button>
-                            <button type="button" onclick="initBlankEditableMindMap()" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold shrink-0 border border-black/10 transition" title="สร้างแบบกำหนดหัวข้อเองทั้งหมด">
-                                + สร้างเองอิสระ
-                            </button>
-                        </div>
+        <!-- แถบป้อนหัวข้อ & แถบเครื่องมือปรับแต่งดีไซน์ (ย่อ/ขยายได้) -->
+        <div id="mmControlsCollapsibleWrap" class="px-4 sm:px-6 py-3 bg-white border-b border-black/10 space-y-2.5 shrink-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+                <!-- ช่องดึงข้อมูลจากแฟ้มประวัติหรือคำปรึกษาน้องเนิส (ไม่บังคับ) -->
+                <div class="lg:col-span-4">
+                    <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">ดึงข้อมูลจากแฟ้มประวัติ / น้องเนิส (ไม่บังคับ):</label>
+                    <select id="mmImportSourceSelect" onchange="onSelectMindMapImportSource()" class="w-full px-3 py-2 rounded-xl bg-[#F5F9FF] border border-[#0071E3]/25 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                        <option value="">-- สร้างอิสระ (พิมพ์หัวข้อเอง หรือแนบไฟล์) --</option>
+                    </select>
+                </div>
+
+                <!-- ช่องแนบไฟล์เสริม -->
+                <div class="lg:col-span-3">
+                    <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">แนบไฟล์ช่วยสรุป (ไม่บังคับ):</label>
+                    <div class="flex items-center gap-1.5">
+                        <label class="flex-1 px-3 py-2 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 text-xs font-semibold text-[#1D1D1F] flex items-center justify-between cursor-pointer transition min-w-0">
+                            <span id="mmFilesCountLabel" class="truncate">รูปภาพ / PDF / Word</span>
+                            <span class="px-1.5 py-0.5 rounded bg-white text-[#0071E3] text-[10px] shrink-0 ml-1">+ แนบ</span>
+                            <input type="file" id="mmAttachFilesInput" multiple class="hidden">
+                        </label>
+                        <button type="button" id="mmClearFilesBtn" onclick="clearMindMapAttachedFiles()" class="hidden px-2.5 py-2 rounded-xl bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] text-xs font-bold shrink-0 transition" title="ล้างไฟล์แนบ">
+                            ✕
+                        </button>
                     </div>
                 </div>
 
-                <!-- แถบเครื่องมือปรับแต่งรูปแบบกรอบ ฟอนต์ ขนาดตัวอักษร สีธีม พื้นหลัง สีตัวอักษร ตัวหนา -->
-                <div class="p-3 rounded-2xl bg-[#F5F5F7]/80 border border-black/5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end text-xs">
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">การวางกระดาษ A4</label>
-                        <select id="mmA4Orientation" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
-                            <option value="landscape" selected>A4 แนวนอน</option>
-                            <option value="portrait">A4 แนวตั้ง</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">รูปแบบกรอบข้อความ</label>
-                        <select id="mmBoxStyle" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
-                            <option value="lace">กรอบลูกไม้ & เบเกอรี่</option>
-                            <option value="rounded">กรอบโค้งมนโมเดิร์น</option>
-                            <option value="dashed">กรอบเส้นประพาสเทล</option>
-                            <option value="ribbon">กรอบแถบหัวข้อริบบิ้น</option>
-                            <option value="cloud">กรอบก้อนเมฆนุ่มนวล</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ฟอนต์ตัวอักษร</label>
-                        <select id="mmFontFamily" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
-                            <option value="Anuphan, sans-serif">Anuphan (ทันสมัย)</option>
-                            <option value="Sarabun, sans-serif">Sarabun (ทางการ)</option>
-                            <option value="Prompt, sans-serif">Prompt (กลมมน)</option>
-                            <option value="Kanit, sans-serif">Kanit (คมชัด)</option>
-                            <option value="Mali, cursive">Mali (ลายมือน่ารัก)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ขนาด & ตัวหนา</label>
-                        <div class="flex items-center gap-1.5">
-                            <select id="mmFontSize" onchange="rerenderCurrentMindMap()" class="flex-1 px-2 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
-                                <option value="11">เล็ก (11)</option>
-                                <option value="13" selected>กลาง (13)</option>
-                                <option value="15">ใหญ่ (15)</option>
-                                <option value="17">ใหญ่มาก (17)</option>
-                            </select>
-                            <button type="button" id="mmBoldToggleBtn" onclick="toggleMindMapBold()" class="px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-[#1D1D1F] hover:bg-[#E5E5EA] transition" title="ตัวหนา">
-                                B
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ชุดเฉดสีธีม</label>
-                        <select id="mmThemePreset" onchange="applyMindMapThemePreset()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
-                            <option value="pink">ชมพูพาสเทล</option>
-                            <option value="blue">ฟ้าสะอาดตา</option>
-                            <option value="mint">เขียวมิ้นต์</option>
-                            <option value="lavender">ม่วงลาเวนเดอร์</option>
-                            <option value="peach">ส้มพีชละมุน</option>
-                            <option value="cream">ครีมมินิมอล</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีธีมหลัก</label>
-                        <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
-                            <input type="color" id="mmPrimaryColor" value="#FF758F" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
-                            <span id="mmPrimaryHex" class="text-[10px] font-mono text-[#86868B]">#FF758F</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีพื้นหลัง</label>
-                        <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
-                            <input type="color" id="mmBgColor" value="#FFF5F8" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
-                            <span id="mmBgHex" class="text-[10px] font-mono text-[#86868B]">#FFF5F8</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีตัวอักษร</label>
-                        <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
-                            <input type="color" id="mmTextColor" value="#3D2C33" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
-                            <span id="mmTextHex" class="text-[10px] font-mono text-[#86868B]">#3D2C33</span>
-                        </div>
+                <!-- ช่องพิมพ์หัวข้อ + ปุ่มสร้าง -->
+                <div class="lg:col-span-5">
+                    <label class="block text-[11px] font-semibold text-[#1D1D1F] mb-1">หัวข้อหลักหรือรายละเอียดที่ต้องการสร้าง:</label>
+                    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                        <input type="text" id="mindMapTopicInput" placeholder="พิมพ์หัวข้ออิสระ เช่น แผนการพยาบาลโรคปอดอักเสบ..." class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                        <button type="button" id="generateMindMapBtn" onclick="generateCustomMindMap()" class="apple-btn-primary px-4 py-2 text-xs font-bold shrink-0">
+                            สร้างมายแมพ
+                        </button>
+                        <button type="button" onclick="initBlankEditableMindMap()" class="px-3 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-xs font-semibold shrink-0 border border-black/10 transition" title="สร้างแบบกำหนดหัวข้อเองทั้งหมด">
+                            + สร้างเอง
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- พื้นที่พรีวิวมายแมพ + แผงแก้ไขหัวข้อและกิ่งย่อยแบบง่าย -->
-            <div class="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#F5F5F7]/60 space-y-4">
-                <div id="mindMapCanvasPreview" class="w-full overflow-x-auto flex items-center justify-center">
-                    <div class="text-center p-8 rounded-3xl bg-white border border-black/10 max-w-md space-y-2 shadow-2xs">
-                        <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพขนาดกระดาษ A4</p>
-                        <p class="text-xs text-[#86868B] leading-relaxed">พิมพ์หัวข้ออิสระด้านบน แนบไฟล์ช่วยสรุป หรือกด <strong>"+ สร้างเองอิสระ"</strong> เพื่อเพิ่มหัวข้อและแตกเส้นสายได้ตามต้องการ</p>
+            <!-- แถบเครื่องมือปรับแต่งรูปแบบกรอบ ฟอนต์ ขนาดตัวอักษร สีธีม พื้นหลัง สีตัวอักษร ตัวหนา -->
+            <div class="p-2.5 rounded-2xl bg-[#F5F5F7]/80 border border-black/5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-end text-xs">
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">การวางกระดาษ A4</label>
+                    <select id="mmA4Orientation" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                        <option value="landscape" selected>A4 แนวนอน</option>
+                        <option value="portrait">A4 แนวตั้ง</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">รูปแบบกรอบข้อความ</label>
+                    <select id="mmBoxStyle" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                        <option value="lace">กรอบลูกไม้ & เบเกอรี่</option>
+                        <option value="rounded">กรอบโค้งมนโมเดิร์น</option>
+                        <option value="dashed">กรอบเส้นประพาสเทล</option>
+                        <option value="ribbon">กรอบแถบหัวข้อริบบิ้น</option>
+                        <option value="cloud">กรอบก้อนเมฆนุ่มนวล</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ฟอนต์ตัวอักษร</label>
+                    <select id="mmFontFamily" onchange="rerenderCurrentMindMap()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                        <option value="Anuphan, sans-serif">Anuphan (ทันสมัย)</option>
+                        <option value="Sarabun, sans-serif">Sarabun (ทางการ)</option>
+                        <option value="Prompt, sans-serif">Prompt (กลมมน)</option>
+                        <option value="Kanit, sans-serif">Kanit (คมชัด)</option>
+                        <option value="Mali, cursive">Mali (ลายมือน่ารัก)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ขนาด & ตัวหนา</label>
+                    <div class="flex items-center gap-1.5">
+                        <select id="mmFontSize" onchange="rerenderCurrentMindMap()" class="flex-1 px-2 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                            <option value="11">เล็ก (11)</option>
+                            <option value="13" selected>กลาง (13)</option>
+                            <option value="15">ใหญ่ (15)</option>
+                            <option value="17">ใหญ่มาก (17)</option>
+                        </select>
+                        <button type="button" id="mmBoldToggleBtn" onclick="toggleMindMapBold()" class="px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-[#1D1D1F] hover:bg-[#E5E5EA] transition" title="ตัวหนา">
+                            B
+                        </button>
                     </div>
                 </div>
 
-                <!-- แผงแก้ไขข้อความและเพิ่ม/ลบหัวข้อแบบง่าย -->
-                <div id="mindMapEasyEditorPanel" class="hidden max-w-4xl mx-auto p-4 rounded-2xl bg-white border border-black/10 shadow-2xs space-y-3">
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">ชุดเฉดสีธีม</label>
+                    <select id="mmThemePreset" onchange="applyMindMapThemePreset()" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-medium text-[#1D1D1F]">
+                        <option value="pink">ชมพูพาสเทล</option>
+                        <option value="blue">ฟ้าสะอาดตา</option>
+                        <option value="mint">เขียวมิ้นต์</option>
+                        <option value="lavender">ม่วงลาเวนเดอร์</option>
+                        <option value="peach">ส้มพีชละมุน</option>
+                        <option value="cream">ครีมมินิมอล</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีธีมหลัก</label>
+                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
+                        <input type="color" id="mmPrimaryColor" value="#FF758F" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                        <span id="mmPrimaryHex" class="text-[10px] font-mono text-[#86868B]">#FF758F</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีพื้นหลัง</label>
+                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
+                        <input type="color" id="mmBgColor" value="#FFF5F8" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                        <span id="mmBgHex" class="text-[10px] font-mono text-[#86868B]">#FFF5F8</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-semibold text-[#86868B] mb-1">สีตัวอักษร</label>
+                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-black/10">
+                        <input type="color" id="mmTextColor" value="#3D2C33" oninput="rerenderCurrentMindMap()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0">
+                        <span id="mmTextHex" class="text-[10px] font-mono text-[#86868B]">#3D2C33</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- พื้นที่พรีวิวมายแมพเต็มตา + ปุ่มซูมเข้าออก + แผงแก้ไขหัวข้อและกิ่งย่อย -->
+        <div class="flex-1 overflow-y-auto bg-[#EBEBF0]/70 flex flex-col">
+            <!-- แถบควบคุมการซูมเข้า-ออกแผ่นมายแมพ -->
+            <div id="mmZoomToolbar" class="hidden sticky top-0 z-20 px-4 py-2 bg-white/90 backdrop-blur-md border-b border-black/10 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold text-[#1D1D1F]">ซูมดูแผ่นมายแมพ:</span>
+                    <button type="button" onclick="adjustMindMapZoom(-15)" class="w-7 h-7 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 font-bold text-sm text-[#1D1D1F] flex items-center justify-center transition" title="ซูมออก">
+                        −
+                    </button>
+                    <span id="mmZoomLevelText" class="px-2.5 py-0.5 rounded-full bg-[#F5F9FF] text-[#0071E3] text-xs font-bold tabular-nums min-w-[52px] text-center">พอดีจอ</span>
+                    <button type="button" onclick="adjustMindMapZoom(15)" class="w-7 h-7 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] border border-black/10 font-bold text-sm text-[#1D1D1F] flex items-center justify-center transition" title="ซูมเข้า">
+                        +
+                    </button>
+                    <button type="button" onclick="resetMindMapZoomFit()" class="px-3 py-1 rounded-full bg-[#E8F2FF] hover:bg-[#D6E8FF] text-[#0071E3] text-[11px] font-semibold transition ml-1">
+                        พอดีทั้งแผ่น
+                    </button>
+                    <button type="button" onclick="setMindMapZoomExact(100)" class="px-2.5 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-semibold transition">
+                        100%
+                    </button>
+                </div>
+                <a href="#mindMapEasyEditorPanel" class="px-3 py-1 rounded-full bg-[#FFF0F5] text-[#B53358] text-[11px] font-semibold border border-[#FF8FAB]/30 hover:bg-[#FFE0EB] transition">
+                    เลื่อนลงไปแก้ไขข้อความ & เพิ่มเส้นสาย ↓
+                </a>
+            </div>
+
+            <!-- กรอบแสดงผลกระดาษ A4 ที่เห็นครบทั้งแผ่นและซูมเข้าออกได้ -->
+            <div id="mmViewportScroller" class="w-full overflow-auto p-3 sm:p-6 flex items-center justify-center min-h-[380px]">
+                <div id="mindMapCanvasPreview" class="flex items-center justify-center transition-all duration-200">
+                    <div class="text-center p-8 rounded-3xl bg-white border border-black/10 max-w-md space-y-2 shadow-2xs">
+                        <p class="text-sm font-bold text-[#1D1D1F]">พร้อมสร้างมายแมพขนาดกระดาษ A4 เต็มหน้าจอ</p>
+                        <p class="text-xs text-[#86868B] leading-relaxed">พิมพ์หัวข้ออิสระด้านบน เลือกดึงข้อมูลจากแฟ้มประวัติ/น้องเนิส หรือกด <strong>"+ สร้างเอง"</strong> เพื่อเพิ่มหัวข้อและซูมดูได้ทั้งแผ่น</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แผงแก้ไขข้อความและเพิ่ม/ลบหัวข้อแบบง่าย -->
+            <div id="mindMapEasyEditorPanel" class="hidden max-w-5xl w-full mx-auto px-4 pb-6">
+                <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-sm space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-2.5">
                         <div>
                             <h4 class="text-xs sm:text-sm font-bold text-[#1D1D1F]">แก้ไขข้อความ & เพิ่มเส้นสายมายแมพ (อัปเดตภาพทันที)</h4>
@@ -1228,28 +1262,28 @@
                     <div id="mmEasyBranchesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
                 </div>
             </div>
+        </div>
 
-            <!-- แถบส่งออกไฟล์ -->
-            <div id="mindMapExportBar" class="hidden px-4 sm:px-6 py-3 bg-white border-t border-black/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <p class="text-[11px] text-[#86868B] font-medium">
-                    ขนาดกระดาษมาตรฐาน A4 พร้อมส่งออกทันที
-                </p>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="downloadMindMapPng()" class="apple-btn-primary px-4 py-2 text-xs font-bold">
-                        ส่งออกรูปภาพ (.PNG)
-                    </button>
-                    <button type="button" onclick="downloadMindMapPdf()" class="px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-bold transition">
-                        ส่งออกไฟล์ A4 (.PDF)
-                    </button>
-                    <button type="button" onclick="downloadMindMapSvgForCanva()" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-black/10 text-xs font-semibold transition">
-                        ส่งออก .SVG (แก้ไขต่อใน Canva)
-                    </button>
-                </div>
+        <!-- แถบส่งออกไฟล์ -->
+        <div id="mindMapExportBar" class="hidden px-4 sm:px-6 py-3 bg-white border-t border-black/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <p class="text-[11px] text-[#86868B] font-medium">
+                ขนาดกระดาษมาตรฐาน A4 พร้อมส่งออกทันที
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="downloadMindMapPng()" class="apple-btn-primary px-4 py-2 text-xs font-bold">
+                    ส่งออกรูปภาพ (.PNG)
+                </button>
+                <button type="button" onclick="downloadMindMapPdf()" class="px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-xs font-bold transition">
+                    ส่งออกไฟล์ A4 (.PDF)
+                </button>
+                <button type="button" onclick="downloadMindMapSvgForCanva()" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-black/10 text-xs font-semibold transition">
+                    ส่งออก .SVG (แก้ไขต่อใน Canva)
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- โมดัลยืนยันการลบข้อมูล (Confirm Delete Modal) -->
+    <!-- โมดัลยืนยันการลบข้อมูล -->
     <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[60] bg-black/45 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-black/10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-[#FFEBEB] text-[#D70015] mx-auto flex items-center justify-center">
@@ -2789,6 +2823,7 @@
                     appState.chatSelectedCaseId = prevChatCase;
                 }
             }
+            populateMindMapImportSources();
             updateDriveConnectionUI();
         }
 
@@ -4339,13 +4374,167 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ระบบสร้าง Mind Map (สร้างได้อิสระ ขนาดกระดาษ A4 เท่านั้น + แก้ไขง่าย + แนบไฟล์ + แตกกิ่งได้เยอะ)
+        // ระบบสร้าง Mind Map เต็มหน้าจอ + ซูมเข้าออก + ดึงจากแฟ้มประวัติ/น้องเนิส/สร้างอิสระ
         // ============================================================================
         let currentMindMapData = null;
         let currentMindMapSvgString = "";
         let currentMindMapTitle = "MedPlan_MindMap_A4";
         let currentMindMapIsBold = false;
         let mindMapAttachedFiles = [];
+        let currentMindMapZoomMode = "fit"; // "fit" หรือตัวเลขเปอร์เซ็นต์เช่น 60..200
+        let currentMindMapZoomPct = 100;
+        let mmControlsCollapsed = false;
+
+        window.toggleMindMapControlsBar = function() {
+            mmControlsCollapsed = !mmControlsCollapsed;
+            const wrap = document.getElementById("mmControlsCollapsibleWrap");
+            const btn = document.getElementById("mmToggleControlsBtn");
+            if (wrap) wrap.classList.toggle("hidden", mmControlsCollapsed);
+            if (btn) btn.textContent = mmControlsCollapsed ? "แสดงแถบเครื่องมือ ▼" : "ย่อแถบเครื่องมือ ▲";
+        };
+
+        function populateMindMapImportSources() {
+            const sel = document.getElementById("mmImportSourceSelect");
+            if (!sel) return;
+            const visibleCases = getVisibleCasesForCurrentUser();
+            let optionsHtml = `<option value="">-- สร้างอิสระ (พิมพ์หัวข้อเอง หรือแนบไฟล์) --</option>`;
+
+            if (appState.chatHistory.length > 0) {
+                const lastBotMsg = [...appState.chatHistory].reverse().find(m => m.role === "model");
+                if (lastBotMsg) {
+                    optionsHtml += `<option value="nurse_chat_latest">คำปรึกษาล่าสุดจากน้องเนิสในแชท</option>`;
+                }
+            }
+
+            visibleCases.forEach(c => {
+                optionsHtml += `<option value="case:${c.id}">แฟ้มประวัติ: ${escapeHtml(c.patientName)} (${escapeHtml(c.planType)})</option>`;
+                (c.nurseConsultations || []).forEach((cn, idx) => {
+                    optionsHtml += `<option value="consult:${c.id}:${cn.id}">คำปรึกษาน้องเนิสของ ${escapeHtml(c.patientName)} (#${idx + 1})</option>`;
+                });
+            });
+
+            const prevVal = sel.value;
+            sel.innerHTML = optionsHtml;
+            if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+                sel.value = prevVal;
+            }
+        }
+
+        window.onSelectMindMapImportSource = function() {
+            const sel = document.getElementById("mmImportSourceSelect");
+            const topicInp = document.getElementById("mindMapTopicInput");
+            if (!sel || !topicInp) return;
+            const val = sel.value;
+            if (!val) return;
+
+            if (val === "nurse_chat_latest") {
+                topicInp.value = "สรุปคำปรึกษาทางการพยาบาลล่าสุดจากน้องเนิส";
+            } else if (val.startsWith("case:")) {
+                const cId = val.slice(5);
+                const c = appState.caseLogs.find(item => item.id === cId);
+                if (c) topicInp.value = `แผนการดูแลรักษาและพยาบาล: ${c.patientName} (${c.symptoms || c.planType})`;
+            } else if (val.startsWith("consult:")) {
+                const [, cId] = val.split(":");
+                const c = appState.caseLogs.find(item => item.id === cId);
+                if (c) topicInp.value = `สรุปคำปรึกษาน้องเนิส: ${c.patientName}`;
+            }
+        };
+
+        function getMindMapImportedContextText() {
+            const val = document.getElementById("mmImportSourceSelect")?.value || "";
+            if (!val) return "";
+
+            if (val === "nurse_chat_latest") {
+                const recent = appState.chatHistory.slice(-6)
+                    .map(m => `${m.role === "user" ? "คำถาม" : "คำแนะนำน้องเนิส"}: ${m.text}`)
+                    .join("\n");
+                return `\n[ข้อมูลจากห้องปรึกษาน้องเนิส]:\n${recent}`;
+            }
+
+            if (val.startsWith("case:")) {
+                const cId = val.slice(5);
+                const c = appState.caseLogs.find(item => item.id === cId);
+                if (!c) return "";
+                const fieldsSummary = (c.fieldsSnapshot || []).slice(0, 28)
+                    .map(f => `- ${f.label}: ${f.answer}`)
+                    .join("\n");
+                const recStr = c.selectedCareRecommendation
+                    ? `\n- คำแนะนำการรักษาที่เลือกไว้: ${c.selectedCareRecommendation.nursingCare} | ยา: ${c.selectedCareRecommendation.medicationGuide}`
+                    : "";
+                return `\n[ข้อมูลจากแฟ้มประวัติผู้ป่วย]:
+- ชื่อผู้ป่วย: ${c.patientName} (${c.planType})
+- อาการสำคัญ/วินิจฉัย: ${c.symptoms}
+- การรักษาและยา: ${c.treatment}
+- กิจกรรมวันนี้: ${c.dailyAction}${recStr}
+${fieldsSummary}`;
+            }
+
+            if (val.startsWith("consult:")) {
+                const [, cId, consultId] = val.split(":");
+                const c = appState.caseLogs.find(item => item.id === cId);
+                const cn = (c?.nurseConsultations || []).find(item => item.id === consultId);
+                if (!c || !cn) return "";
+                return `\n[ข้อมูลคำปรึกษาน้องเนิสของผู้ป่วย ${c.patientName}]:
+- หัวข้อที่ถาม: ${cn.question}
+- คำแนะนำจากน้องเนิส: ${cn.advice}`;
+            }
+            return "";
+        }
+
+        function applyMindMapPreviewScale() {
+            const previewBox = document.getElementById("mindMapCanvasPreview");
+            const zoomLabel = document.getElementById("mmZoomLevelText");
+            const scroller = document.getElementById("mmViewportScroller");
+            if (!previewBox || !currentMindMapSvgString) return;
+
+            const isPortrait = (document.getElementById("mmA4Orientation")?.value || "landscape") === "portrait";
+            const baseW = isPortrait ? 842 : 1190;
+            const baseH = isPortrait ? 1190 : 842;
+
+            let renderW = baseW;
+            let renderH = baseH;
+
+            if (currentMindMapZoomMode === "fit") {
+                const availW = Math.max(300, (scroller?.clientWidth || window.innerWidth) - 36);
+                const availH = Math.max(280, window.innerHeight - 280);
+                const scale = Math.min(1, availW / baseW, availH / baseH);
+                renderW = Math.round(baseW * scale);
+                renderH = Math.round(baseH * scale);
+                currentMindMapZoomPct = Math.round(scale * 100);
+                if (zoomLabel) zoomLabel.textContent = `พอดี (${currentMindMapZoomPct}%)`;
+            } else {
+                const scale = currentMindMapZoomPct / 100;
+                renderW = Math.round(baseW * scale);
+                renderH = Math.round(baseH * scale);
+                if (zoomLabel) zoomLabel.textContent = `${currentMindMapZoomPct}%`;
+            }
+
+            const svgWithFluidSize = currentMindMapSvgString
+                .replace(/width="[^"]+"/, `width="100%"`)
+                .replace(/height="[^"]+"/, `height="100%"`);
+
+            previewBox.innerHTML = `<div style="width:${renderW}px; height:${renderH}px;" class="rounded-2xl overflow-hidden shadow-lg border border-black/15 bg-white shrink-0 transition-all duration-150">${svgWithFluidSize}</div>`;
+        }
+
+        window.adjustMindMapZoom = function(delta) {
+            if (!currentMindMapData) return;
+            currentMindMapZoomMode = "custom";
+            currentMindMapZoomPct = Math.min(200, Math.max(35, currentMindMapZoomPct + delta));
+            applyMindMapPreviewScale();
+        };
+
+        window.resetMindMapZoomFit = function() {
+            if (!currentMindMapData) return;
+            currentMindMapZoomMode = "fit";
+            applyMindMapPreviewScale();
+        };
+
+        window.setMindMapZoomExact = function(pct) {
+            if (!currentMindMapData) return;
+            currentMindMapZoomMode = "custom";
+            currentMindMapZoomPct = pct;
+            applyMindMapPreviewScale();
+        };
 
         document.getElementById("mmAttachFilesInput")?.addEventListener("change", (e) => {
             const files = Array.from(e.target.files || []);
@@ -4362,7 +4551,7 @@ ${refPromptText}
             const inp = document.getElementById("mmAttachFilesInput");
             if (inp) inp.value = "";
             const lbl = document.getElementById("mmFilesCountLabel");
-            if (lbl) lbl.textContent = "แนบไฟล์รูป / PDF / Word";
+            if (lbl) lbl.textContent = "รูปภาพ / PDF / Word";
             document.getElementById("mmClearFilesBtn")?.classList.add("hidden");
         };
 
@@ -4423,10 +4612,8 @@ ${refPromptText}
 
             if (!currentMindMapData) return;
             currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
-            const previewBox = document.getElementById("mindMapCanvasPreview");
-            if (previewBox) {
-                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
-            }
+            document.getElementById("mmZoomToolbar")?.classList.remove("hidden");
+            applyMindMapPreviewScale();
             renderMindMapEasyEditor();
         };
 
@@ -4443,6 +4630,7 @@ ${refPromptText}
                 ]
             };
             currentMindMapTitle = topicText.replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+            currentMindMapZoomMode = "fit";
             rerenderCurrentMindMap();
             document.getElementById("mindMapExportBar")?.classList.remove("hidden");
         };
@@ -4482,30 +4670,21 @@ ${refPromptText}
             currentMindMapData.centralTopic = document.getElementById("mmEditCenterTitle")?.value || "";
             currentMindMapData.subtitle = document.getElementById("mmEditCenterSubtitle")?.value || "";
             currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
-            const previewBox = document.getElementById("mindMapCanvasPreview");
-            if (previewBox) {
-                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
-            }
+            applyMindMapPreviewScale();
         };
 
         window.updateMindMapBranchTitle = function(idx, val) {
             if (!currentMindMapData?.branches?.[idx]) return;
             currentMindMapData.branches[idx].title = val;
             currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
-            const previewBox = document.getElementById("mindMapCanvasPreview");
-            if (previewBox) {
-                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
-            }
+            applyMindMapPreviewScale();
         };
 
         window.updateMindMapBranchPoints = function(idx, val) {
             if (!currentMindMapData?.branches?.[idx]) return;
             currentMindMapData.branches[idx].points = val.split("\n").map(s => s.trim()).filter(Boolean);
             currentMindMapSvgString = buildCustomizableMindMapSvg(currentMindMapData);
-            const previewBox = document.getElementById("mindMapCanvasPreview");
-            if (previewBox) {
-                previewBox.innerHTML = `<div class="w-full max-w-4xl rounded-2xl overflow-hidden shadow-md border border-black/10 bg-white">${currentMindMapSvgString}</div>`;
-            }
+            applyMindMapPreviewScale();
         };
 
         window.addMindMapBranchEasy = function() {
@@ -4531,20 +4710,24 @@ ${refPromptText}
             rerenderCurrentMindMap();
         };
 
-        window.openMindMapModal = function(preselectedTopic = "") {
+        window.openMindMapModal = function(importValue = "") {
             if (!requireAuthAction()) return;
-            const topicInp = document.getElementById("mindMapTopicInput");
-            if (topicInp && preselectedTopic) {
-                topicInp.value = preselectedTopic;
+            populateMindMapImportSources();
+            const sel = document.getElementById("mmImportSourceSelect");
+            if (sel && importValue) {
+                sel.value = importValue;
+                onSelectMindMapImportSource();
             }
             openModalById("mindMapModal");
+            if (currentMindMapData) {
+                currentMindMapZoomMode = "fit";
+                applyMindMapPreviewScale();
+            }
         };
 
         window.openMindMapWithCase = function(caseId) {
             closeModalById("historyModal");
-            const target = appState.caseLogs.find(c => c.id === caseId);
-            const topic = target ? `แผนการดูแลรักษาและพยาบาล: ${target.patientName} (${target.symptoms || target.planType})` : "";
-            openMindMapModal(topic);
+            openMindMapModal(`case:${caseId}`);
         };
 
         function wrapMindMapLines(text, maxCharsPerLine = 26, maxLines = 4) {
@@ -4788,10 +4971,11 @@ ${refPromptText}
             }
 
             const topicInp = document.getElementById("mindMapTopicInput");
-            const topicText = (topicInp?.value || "").trim() || (mindMapAttachedFiles.length > 0 ? "สรุปข้อมูลสำคัญจากเอกสารที่แนบ" : "");
+            const importedContext = getMindMapImportedContextText();
+            const topicText = (topicInp?.value || "").trim() || (mindMapAttachedFiles.length > 0 ? "สรุปข้อมูลสำคัญจากเอกสารที่แนบ" : (importedContext ? "สรุปแผนการดูแลรักษาและพยาบาล" : ""));
 
             if (!topicText) {
-                showMessage("กรุณาพิมพ์หัวข้อที่ต้องการสร้างมายแมพ แนบไฟล์ หรือกดปุ่ม '+ สร้างเองอิสระ' ครับ", "error");
+                showMessage("กรุณาพิมพ์หัวข้อที่ต้องการสร้างมายแมพ เลือกดึงข้อมูลจากแฟ้มประวัติ/น้องเนิส หรือกดปุ่ม '+ สร้างเอง' ครับ", "error");
                 return;
             }
 
@@ -4822,7 +5006,7 @@ ${refPromptText}
                 }
 
                 const prompt = `คุณคือผู้เชี่ยวชาญในการสรุปและจัดระบบข้อมูลเป็น Mind Map ที่กระชับ ชัดเจน อ่านง่าย (ห้ามใช้อิโมจิและห้ามใช้คำแปลกๆ)
-จงสรุปหัวข้อ "${topicText}" จากความรู้และเอกสารที่แนบ (ถ้ามี)
+จงสรุปหัวข้อ "${topicText}" ${importedContext} จากความรู้และเอกสารที่แนบ (ถ้ามี)
 ให้อยู่ในรูปแบบ JSON สำหรับสร้าง Mind Map ขนาดกระดาษ A4 โดยแตกกิ่งหลัก 6 ถึง 8 กิ่งตามความเหมาะสมของหัวข้อ
 โดยแต่ละกิ่งให้มีจุดสรุปสั้นๆ 3-4 ข้อ ข้อละไม่เกิน 45 ตัวอักษร`;
 
@@ -4889,6 +5073,7 @@ ${refPromptText}
 
                 currentMindMapData = mapJson;
                 currentMindMapTitle = (mapJson.centralTopic || "MedPlan_MindMap_A4").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
+                currentMindMapZoomMode = "fit";
                 rerenderCurrentMindMap();
                 document.getElementById("mindMapExportBar")?.classList.remove("hidden");
             } catch (err) {
@@ -5591,7 +5776,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ระบบแชทปรึกษาน้องเนิส (เต็มหน้าจอ เชื่อมแฟ้มประวัติผู้ป่วย และบันทึกกลับลงแฟ้มได้)
+        // ระบบแชทปรึกษาน้องเนิส
         // ============================================================================
         window.toggleNurseChat = function(forceOpen) {
             const win = document.getElementById("nurseChatWindow");
@@ -5668,6 +5853,7 @@ ${refPromptText}
             targetCase.timeStr = timeStr;
 
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            populateMindMapImportSources();
             if (btnEl) {
                 btnEl.textContent = `✓ บันทึกลงแฟ้มของ "${targetCase.patientName}" เรียบร้อยแล้ว`;
                 btnEl.className = "mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#E8F8EE] text-[#1B6B32] border border-[#34C759]/30";
@@ -5681,6 +5867,7 @@ ${refPromptText}
                 "คุณต้องการลบประวัติข้อความสนทนาทั้งหมดในหน้านี้จริงๆ ใช่หรือไม่?",
                 () => {
                     appState.chatHistory = [];
+                    populateMindMapImportSources();
                     document.getElementById("chatMessagesInner").innerHTML = `
                         <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%]">
                             ล้างประวัติการสนทนาเรียบร้อยแล้วค่ะ ท่านสามารถพิมพ์คำถามใหม่ได้เลยค่ะ
@@ -5863,6 +6050,7 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
 
                 appState.chatHistory.push({ role: "user", text: text || "(ส่งไฟล์แนบ)" });
                 appState.chatHistory.push({ role: "model", text: formalReply });
+                populateMindMapImportSources();
 
                 const botBubble = document.createElement("div");
                 botBubble.className = "flex items-start gap-2.5";
@@ -5872,6 +6060,9 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
                         <div class="pt-2 border-t border-black/5 mt-2.5 flex flex-wrap items-center justify-between gap-2">
                             <button type="button" onclick="saveNurseConsultationToCase('${replyId}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#E8F2FF] hover:bg-[#D6E8FF] text-[#0071E3] transition">
                                 บันทึกคำปรึกษานี้ไว้ในแฟ้มประวัติผู้ป่วย
+                            </button>
+                            <button type="button" onclick="toggleNurseChat(false); openMindMapModal('nurse_chat_latest')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#FFF0F5] hover:bg-[#FFE0EB] text-[#B53358] transition">
+                                สรุปคำปรึกษานี้เป็นมายแมพ
                             </button>
                         </div>
                     </div>`;
@@ -5889,7 +6080,7 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
         }
 
         // ============================================================================
-        // ตัวช่วยเข้ารหัสไฟล์ รูปภาพ (ประหยัด Token) และความปลอดภัยของข้อความ
+        // ตัวช่วยเข้ารหัสไฟล์ รูปภาพ และความปลอดภัยของข้อความ
         // ============================================================================
         function fileToBase64(file) {
             return new Promise((resolve, reject) => {
