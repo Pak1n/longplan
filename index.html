@@ -8,9 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- JSZip สำหรับอ่านและแก้ไขโครงสร้าง XML ของไฟล์ .docx -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <!-- Google Identity Services & Google API Client -->
+    <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="https://apis.google.com/js/api.js" async defer></script>
     <!-- Google Fonts: Inter + Anuphan -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,8 +251,8 @@
         <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
             <button type="button" onclick="toggleSideDrawer(false); openAuthModalWithMode('login')" class="w-full p-3.5 rounded-2xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/15 text-left flex items-center justify-between transition">
                 <div class="min-w-0">
-                    <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน & สิทธิ์เข้าถึง Private Drive</p>
-                    <p id="drawerUserLabel" class="text-sm font-bold text-[#1D1D1F] truncate mt-0.5">เข้าสู่ระบบ (เฉพาะผู้ได้รับอนุญาต)</p>
+                    <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน</p>
+                    <p id="drawerUserLabel" class="text-sm font-bold text-[#1D1D1F] truncate mt-0.5">เข้าสู่ระบบ (กรอกรหัสจากแอดมิน)</p>
                 </div>
                 <span class="text-[#0071E3] text-sm font-bold">›</span>
             </button>
@@ -281,13 +280,13 @@
                 </button>
 
                 <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); openModalById('settingsModal')" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span>⚙️</span><span>ตั้งค่า API Key & Google Drive</span>
+                    <span>⚙️</span><span>ตั้งค่า API Key & ระบบ</span>
                 </button>
             </div>
         </div>
 
         <div class="p-4 border-t border-black/5 text-center text-[11px] text-[#86868B]">
-            Med Plan Studio • Private Google Drive Security
+            Med Plan Studio • น้องเนิสพร้อมช่วย
         </div>
     </aside>
 
@@ -297,27 +296,27 @@
         <!-- ส่วนหัวแนะนำ -->
         <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-black/5 shadow-xs text-xs font-medium text-[#86868B]">
-                <span>🔒 Med Plan Studio • ฐานข้อมูลปิดบน Google Drive เฉพาะอีเมลที่อนุญาต</span>
+                <span>🔒 Med Plan Studio • ฐานข้อมูลกลางปลอดภัยสำหรับทีมพยาบาล</span>
             </div>
             <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[#1D1D1F] leading-[1.15]">
                 น้องเนิสพร้อมช่วย<br>
-                <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ปลอดภัย 100%</span>
+                <span class="bg-gradient-to-r from-[#0071E3] to-[#30B0C7] bg-clip-text text-transparent">แม่นยำ ฉับไว ในคลิกเดียว</span>
             </h1>
             <p class="text-[15px] sm:text-[17px] text-[#86868B] font-normal leading-relaxed">
-                ดึงไฟล์ต้นฉบับและภาพถ่ายลายมือจาก Google Drive ส่วนตัว ประมวลผลผ่าน AI แล้วเก็บบันทึกกลับขึ้นไดรฟ์เซิร์ฟเวอร์แบบจำกัดสิทธิ์เฉพาะอีเมลที่อนุญาตพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
+                อัปโหลดแบบฟอร์มและภาพถ่ายลายมือจากชาร์ตผู้ป่วย ประมวลผลผ่าน AI แล้วบันทึกลงคลังเคสอัตโนมัติพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
             </p>
             <div id="heroAuthActionBar" class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                 <button type="button" onclick="openAuthModalWithMode('login')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-xs transition">
                     🔑 เข้าสู่ระบบผู้ใช้งาน
                 </button>
                 <button type="button" onclick="openAuthModalWithMode('contact')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-[#F5F5F7] text-[#1D1D1F] border border-black/10 shadow-2xs transition">
-                    📩 ขอสิทธิ์เพิ่มอีเมลจากแอดมิน
+                    📩 ขอรับชื่อผู้ใช้ & รหัสผ่านจากแอดมิน
                 </button>
             </div>
         </section>
 
-        <!-- แถบเชื่อมต่อ Google Drive Server (Private Restricted) -->
-        <section class="apple-card p-5 sm:p-6 bg-gradient-to-r from-white via-[#F5F9FF] to-white border border-[#0071E3]/15">
+        <!-- แถบเชื่อมต่อ Google Drive Server (แสดงเฉพาะแอดมินคนเดียวเท่านั้น!) -->
+        <section id="adminOnlyDriveSection" class="hidden apple-card p-5 sm:p-6 bg-gradient-to-r from-white via-[#F5F9FF] to-white border border-[#0071E3]/25">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-[#E8F2FF] text-[#0071E3] flex items-center justify-center shrink-0">
@@ -327,48 +326,30 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">Google Drive Server (เฉพาะอีเมลที่อนุญาต)</h3>
+                            <h3 class="text-sm sm:text-base font-semibold text-[#1D1D1F]">👑 ศูนย์ควบคุม Google Drive ของแอดมิน (เห็นได้เฉพาะแอดมิน)</h3>
                             <span id="driveConnTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]">ยังไม่ได้เชื่อมต่อ Drive</span>
                         </div>
-                        <p id="driveConnDesc" class="text-xs text-[#86868B] mt-0.5">เก็บข้อมูลผู้ป่วยทั้งหมดบน Google Drive แบบจำกัดสิทธิ์ (Restricted) เฉพาะ Gmail ที่แอดมินอนุญาตเท่านั้น ไม่ผ่านเซิร์ฟเวอร์สาธารณะ</p>
+                        <p id="driveConnDesc" class="text-xs text-[#86868B] mt-0.5">ล็อกอินด้วยบัญชี Google ของคุณเพียงบัญชีเดียว ระบบจะสร้างสะพานเชื่อมต่ออัตโนมัติให้ผู้ใช้งานที่ได้รับรหัสเข้าถึงคลังข้อมูลได้ทันทีโดยไม่ต้องกรอกอีเมล</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="connectGoogleDriveBtn" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white transition shadow-xs flex items-center gap-2">
-                        <span>🔗 ล็อกอิน Google Drive</span>
+                        <span>🔗 ล็อกอิน Google ของแอดมิน</span>
                     </button>
                     <button type="button" id="syncDriveNowBtn" class="hidden px-3 py-2 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
                         ☁️ ซิงค์ Drive
                     </button>
                     <button type="button" id="disconnectDriveBtn" class="hidden px-3 py-2 rounded-full text-xs font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
-                        ออกจากระบบ
+                        ออกจากระบบ Drive
                     </button>
                 </div>
-            </div>
-
-            <!-- แผงจัดการสิทธิ์อีเมล (สำหรับแอดมินเจ้าของ Drive) -->
-            <div id="driveAccessControlPanel" class="hidden mt-4 pt-4 border-t border-black/5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <span class="text-xs font-bold text-[#1D1D1F]">🛡️ จัดการสิทธิ์อีเมลที่อนุญาตให้เข้าถึงฐานข้อมูล Drive (Restricted Access)</span>
-                        <p id="driveServerFolderInfo" class="text-[11px] text-[#86868B]">กำลังตรวจสอบโฟลเดอร์ฐานข้อมูล...</p>
-                    </div>
-                    <button type="button" onclick="copyServerFolderIdForUsers()" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
-                        📋 คัดลอกรหัสเชื่อมต่อฐานข้อมูลให้ทีม
-                    </button>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="email" id="permitEmailInput" placeholder="กรอกอีเมล Gmail ที่อนุญาต (เช่น friend.nurse@gmail.com)" class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-black/10 text-xs focus:border-[#0071E3] focus:outline-none">
-                    <button type="button" id="grantEmailAccessBtn" onclick="grantDriveEmailPermission()" class="px-4 py-2 rounded-xl bg-[#248A3D] hover:bg-[#1E7533] text-white text-xs font-semibold transition shrink-0">
-                        ➕ อนุญาตอีเมลนี้
-                    </button>
-                </div>
-
-                <div id="permittedEmailsList" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <div id="driveCloudBrowser" class="hidden mt-5 pt-5 border-t border-black/5 space-y-4">
+                <div class="p-3 rounded-2xl bg-[#E8F8EE]/80 border border-[#34C759]/25 text-xs text-[#1B6B32] flex flex-wrap items-center justify-between gap-2">
+                    <span id="adminDriveEmailStatus">✅ ยืนยันสิทธิ์แอดมินด้วยบัญชี Google เรียบร้อยแล้ว</span>
+                    <span id="driveBridgeActiveBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#248A3D]">● สะพานเชื่อมอัตโนมัติพร้อมทำงาน</span>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1.5">
                         <label class="block text-xs font-semibold text-[#1D1D1F]">📄 เลือกไฟล์แบบฟอร์มต้นฉบับใน Drive:</label>
@@ -386,7 +367,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="inline-flex items-center gap-2 text-xs text-[#1D1D1F] cursor-pointer">
                         <input type="checkbox" id="autoSaveToDriveCheck" checked class="rounded text-[#0071E3] focus:ring-0">
-                        <span>บันทึกไฟล์ Word (.docx) ทั้ง 2 แบบลงโฟลเดอร์ฐานข้อมูล Google Drive อัตโนมัติ</span>
+                        <span>บันทึกไฟล์ Word (.docx) ทั้ง 2 แบบลง Google Drive อัตโนมัติ</span>
                     </label>
                     <div class="flex items-center gap-2">
                         <button type="button" id="refreshDriveListBtn" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
@@ -483,7 +464,7 @@
                     </button>
                 </div>
                 <p class="text-[11px] text-[#86868B] leading-relaxed">
-                    ✨ รองรับทั้ง <strong>ลิงก์โฟลเดอร์</strong> และ <strong>ลิงก์ไฟล์เดี่ยว</strong> (ตั้งค่าแชร์ให้บัญชีของคุณหรือล็อกอิน Google Drive ด้านบน) ระบบจะดึงไฟล์ทั้งหมดให้อัตโนมัติ
+                    ✨ รองรับทั้ง <strong>ลิงก์โฟลเดอร์</strong> และ <strong>ลิงก์ไฟล์เดี่ยว</strong> (ตั้งค่าแชร์เป็น <em>"ทุกคนที่มีลิงก์ / Anyone with the link"</em>) ระบบจะดึงไฟล์ทั้งหมดให้อัตโนมัติ
                 </p>
             </div>
 
@@ -589,7 +570,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="space-y-1">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F8EE] text-[#248A3D] text-xs font-semibold">
-                            ✓ เสร็จสมบูรณ์ 100% และบันทึกลง Private Drive แล้ว
+                            ✓ เสร็จสมบูรณ์ 100% และบันทึกลงคลังเคสแล้ว
                         </div>
                         <h2 class="text-xl sm:text-2xl font-bold text-[#1D1D1F]">ดาวน์โหลดไฟล์ผลลัพธ์ (แยก 2 รูปแบบ)</h2>
                         <p class="text-xs sm:text-sm text-[#86868B]">คลิกแก้ไขข้อความตรงจุดสีแดงในตารางด้านล่างได้ทันที ระบบจะอัปเดตลงไฟล์ Word และสมุดเคสให้อัตโนมัติ</p>
@@ -650,7 +631,7 @@
 
             <div id="driveSavedBanner" class="hidden p-4 rounded-2xl bg-[#E8F2FF] border border-[#0071E3]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 text-xs sm:text-sm text-[#0071E3] font-medium">
-                    <span>🔒 บันทึกไฟล์ลง Google Drive แบบจำกัดสิทธิ์เรียบร้อยแล้ว!</span>
+                    <span>☁️ บันทึกไฟล์ลงฐานข้อมูล Google Drive ของแอดมินเรียบร้อยแล้ว!</span>
                 </div>
                 <a id="openDriveFileLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-[#0071E3] text-white text-xs font-semibold hover:bg-[#0077ED] transition text-center">
                     เปิดดูไฟล์ใน Google Drive ↗
@@ -1002,11 +983,11 @@
         </div>
     </div>
 
-    <!-- โมดัลตั้งค่า API Key และ Google Drive Client ID -->
+    <!-- โมดัลตั้งค่า API Key และระบบ -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#1D1D1F]">ตั้งค่า API & Google Drive Server</h3>
+                <h3 class="text-lg font-bold text-[#1D1D1F]">ตั้งค่า API Key & ระบบ</h3>
                 <button type="button" id="closeSettingsBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -1017,15 +998,16 @@
                     <p class="text-[11px] text-[#86868B] mb-1.5">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[#0071E3] underline font-medium">aistudio.google.com/apikey</a> (คั่นหลายอันด้วย <code>,</code> เพื่อสลับคีย์อัตโนมัติได้)</p>
                     <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
-                <div class="pt-2 border-t border-black/5">
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID (สำหรับล็อกอิน Drive)</label>
-                    <p class="text-[11px] text-[#86868B] mb-1.5">นำ Web Client ID จากโปรเจกต์ใน Google Cloud Console มาวางที่นี่</p>
-                    <input type="text" id="googleClientIdInput" placeholder="474632297309-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
-                </div>
-                <div class="pt-2 border-t border-black/5">
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสโฟลเดอร์ฐานข้อมูล Drive กลาง (Server Folder ID)</label>
-                    <p class="text-[11px] text-[#86868B] mb-1.5">แอดมินปล่อยว่างไว้ได้ (ระบบจะสร้างให้อัตโนมัติ) ส่วนทีมงานวางรหัสที่แอดมินส่งให้เพื่อเชื่อมเข้าฐานข้อมูลเดียวกัน</p>
-                    <input type="text" id="sharedServerFolderIdInput" placeholder="เช่น 1A2B3C4D5E6F7G8H9I0J..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs font-mono">
+                <div id="adminSettingsFields" class="hidden pt-2 border-t border-black/5 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👑 อีเมล Google ของแอดมินคนเดียว (Admin Gmail Lock)</label>
+                        <p class="text-[11px] text-[#86868B] mb-1.5">ล็อกสิทธิ์ให้เฉพาะบัญชี Google ของคุณคนเดียวเท่านั้นที่เชื่อมต่อ Drive ของระบบได้</p>
+                        <input type="email" id="adminGoogleEmailInput" placeholder="your.admin.email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">☁️ Google OAuth Client ID (สำหรับแอดมิน)</label>
+                        <input type="text" id="googleClientIdInput" placeholder="474632297309-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs">
+                    </div>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -1040,7 +1022,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h3 id="authModalTitle" class="text-lg font-bold text-[#1D1D1F]">เข้าสู่ระบบบัญชีผู้ใช้งาน</h3>
-                    <p class="text-[11px] text-[#86868B]">ข้อมูลทั้งหมดเก็บใน Google Drive แบบจำกัดสิทธิ์เฉพาะอีเมลที่อนุญาต</p>
+                    <p class="text-[11px] text-[#86868B]">ใช้ชื่อผู้ใช้งานและรหัสผ่านที่แอดมินสร้างให้ ใช้งานได้ทันทีโดยไม่ต้องกรอกอีเมล</p>
                 </div>
                 <button type="button" id="closeAuthModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -1054,14 +1036,14 @@
                     🔑 เข้าสู่ระบบ
                 </button>
                 <button type="button" id="tabContactAdminBtn" onclick="switchAuthMode('contact')" class="py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                    📩 ขอสิทธิ์จากแอดมิน
+                    📩 ขอรับรหัสจากแอดมิน
                 </button>
             </div>
 
             <div id="loggedInProfileView" class="hidden space-y-3 p-4 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-[#86868B]">บัญชีที่กำลังใช้งาน (Private Google Drive)</p>
+                        <p class="text-xs text-[#86868B]">บัญชีที่กำลังใช้งาน</p>
                         <p id="profileDisplayName" class="text-base font-bold text-[#1D1D1F] mt-0.5">-</p>
                         <p id="profileDisplayWard" class="text-xs text-[#0071E3] font-medium mt-0.5">-</p>
                     </div>
@@ -1077,28 +1059,26 @@
 
                 <!-- แผงควบคุมสำหรับแอดมิน -->
                 <div id="adminCreateUserPanel" class="hidden pt-3 border-t border-black/10 space-y-3">
-                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: อนุญาตอีเมล & จัดการฐานข้อมูล Private Drive</p>
-                    <p class="text-[11px] text-[#86868B]">1. กด <strong>🔗 ล็อกอิน Google Drive</strong> ด้านบนด้วยบัญชีแอดมิน<br>2. เพิ่มอีเมล Gmail ของเพื่อนในกล่องจัดการสิทธิ์ Drive ด้านบน แล้วออกรหัสเชิญเชื่อมต่อด้านล่างนี้ส่งให้เพื่อนครับ:</p>
-
+                    <p class="text-xs font-bold text-[#B25E00]">👑 เมนูแอดมิน: เจนชื่อผู้ใช้ & รหัสผ่านให้เพื่อน (เพื่อนเข้าถึง Drive ทันทีโดยไม่ต้องกรอกเมล)</p>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" id="adminNewUsername" placeholder="Username / อีเมลเพื่อน" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
-                        <input type="text" id="adminNewPassword" placeholder="ตั้งรหัสผ่านให้เพื่อน" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
+                        <input type="text" id="adminNewUsername" placeholder="ตั้ง Username (เช่น nurse01)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
+                        <input type="text" id="adminNewPassword" placeholder="ตั้งรหัสผ่าน (เช่น 123456)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewDisplayName" placeholder="ชื่อแสดงในรายงาน" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewWard" placeholder="วอร์ด (เช่น กุมารฯ 2)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
                     <button type="button" id="adminCreateAccountBtn" class="w-full py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition">
-                        ➕ สร้างรหัสเชิญเชื่อมต่อฐานข้อมูล Private Drive
+                        ➕ เจนบัญชี & รหัสเข้าใช้งาน (เชื่อมต่อ Drive อัตโนมัติ)
                     </button>
                     <div id="adminGeneratedTokenBox" class="hidden p-3 rounded-xl bg-[#E8F8EE] border border-[#34C759]/30 space-y-1.5 text-xs">
-                        <p class="font-bold text-[#1B6B32]">✅ สร้างรหัสเชิญสำเร็จ! ส่งข้อความด้านล่างนี้ให้ผู้ใช้งาน:</p>
-                        <textarea id="adminGeneratedInviteText" readonly rows="4" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
-                        <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกข้อความส่งให้เพื่อน</button>
+                        <p class="font-bold text-[#1B6B32]">✅ เจนบัญชีสำเร็จ! ส่งข้อความด้านล่างให้เพื่อนล็อกอินได้เลย (เพื่อนไม่ต้องกรอกอีเมล):</p>
+                        <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
+                        <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">📋 คัดลอกชื่อผู้ใช้ & รหัสส่งให้เพื่อน</button>
                     </div>
 
                     <div class="pt-2 border-t border-black/5 space-y-2">
-                        <label class="block text-[11px] font-semibold text-[#1D1D1F]">🔐 ตั้ง/เปลี่ยนรหัสผ่านแอดมิน (แปลงเป็น SHA-256 Hash อัตโนมัติ):</label>
+                        <label class="block text-[11px] font-semibold text-[#1D1D1F]">🔐 ตั้ง/เปลี่ยนรหัสผ่านแอดมิน (แปลงเป็น SHA-256 Hash):</label>
                         <div class="flex gap-2">
                             <input type="password" id="newAdminPasswordInput" placeholder="พิมพ์รหัสผ่านแอดมินใหม่..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-black/10 text-xs">
                             <button type="button" onclick="updateAdminPasswordLocal()" class="px-3 py-1.5 rounded-xl bg-[#FF9500] text-white text-xs font-semibold">บันทึกรหัส</button>
@@ -1126,14 +1106,10 @@
 
             <div id="contactAdminContainer" class="hidden space-y-3 p-4 rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/25 text-xs text-[#1D1D1F] leading-relaxed">
                 <div class="flex items-center gap-2 text-[#B25E00] font-bold text-sm">
-                    <span>🛡️</span>
-                    <span>ขอสิทธิ์เข้าถึงฐานข้อมูล Google Drive จากแอดมิน</span>
+                    <span>👩‍💻</span>
+                    <span>ติดต่อแอดมินเพื่อขอรับ Username & Password</span>
                 </div>
-                <p>เพื่อปกป้องข้อมูลผู้ป่วยตามมาตรฐานความปลอดภัย ฐานข้อมูลจะถูกตั้งค่าเป็น <strong>เฉพาะผู้ที่ได้รับอนุญาตเท่านั้น (Restricted)</strong> กรุณาส่งข้อมูลให้แอดมินเพื่อเพิ่มสิทธิ์:</p>
-                <ul class="list-disc pl-5 space-y-1 text-[#1D1D1F]">
-                    <li><strong>อีเมล Gmail ของคุณ</strong> (สำหรับรับสิทธิ์เข้าถึงโฟลเดอร์ฐานข้อมูล Drive)</li>
-                    <li><strong>ชื่อ - นามสกุล</strong> และ <strong>หอผู้ป่วย / วอร์ด</strong></li>
-                </ul>
+                <p>กรุณาทักแชทแจ้งชื่อ-นามสกุล และวอร์ดให้แอดมิน เพื่อรับ <strong>ชื่อผู้ใช้งาน (Username)</strong> และ <strong>รหัสเข้าใช้งาน</strong> เมื่อได้รับแล้วสามารถกรอกเข้าสู่ระบบและใช้งานได้ทันทีครับ</p>
                 <button type="button" onclick="switchAuthMode('login')" class="apple-btn-primary w-full py-2.5 text-xs font-semibold">
                     กลับไปหน้าเข้าสู่ระบบ
                 </button>
@@ -1141,13 +1117,13 @@
 
             <div id="authFormContainer" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👤 ชื่อผู้ใช้งาน / อีเมล (Username)</label>
-                    <input type="text" id="authUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอก Username หรืออีเมลที่ได้รับอนุญาต" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">👤 ชื่อผู้ใช้งาน (Username ที่ได้รับจากแอดมิน)</label>
+                    <input type="text" id="authUsernameInput" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอก Username ที่ได้รับจากแอดมิน" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน (Password หรือ รหัสเชิญ MP-...)</label>
+                    <label class="block text-xs font-semibold text-[#1D1D1F] mb-1">🔒 รหัสผ่าน (Password / รหัสที่แอดมินเจนให้)</label>
                     <div class="relative flex items-center">
-                        <input type="password" id="authPasswordInput" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="กรอกรหัสผ่านหรือวางรหัสเชิญ MP-... จากแอดมิน" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
+                        <input type="password" id="authPasswordInput" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วางรหัสผ่านที่แอดมินส่งให้ตรงนี้" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm">
                         <button type="button" id="togglePasswordVisBtn" onclick="toggleAuthPasswordVisibility()" class="absolute right-2.5 p-1.5 rounded-lg text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/5 transition" title="แสดง/ซ่อนรหัสผ่าน">
                             <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -1164,7 +1140,7 @@
                     <button type="button" id="submitAuthBtn" class="apple-btn-primary w-full py-2.5 text-sm font-semibold">🔑 เข้าสู่ระบบ</button>
                     <button type="button" id="forgotPasswordBtn" class="text-xs text-[#86868B] hover:text-[#0071E3] transition text-center py-1">ยังไม่มีรหัสผ่าน / ลืมรหัสผ่าน?</button>
                     <div id="forgotPasswordAlert" class="hidden p-3 rounded-2xl bg-[#FFF4E5] border border-[#FF9500]/25 text-xs text-[#B25E00] leading-relaxed">
-                        <strong>📩 ติดต่อแอดมิน:</strong> กรุณาส่งอีเมล Gmail ของคุณให้แอดมินเพื่อเพิ่มสิทธิ์เข้าถึงฐานข้อมูล Google Drive และรับรหัสผ่านครับ
+                        <strong>📩 ติดต่อแอดมิน:</strong> กรุณาทักแชทติดต่อ<strong>แอดมินผู้ดูแลระบบ</strong> เพื่อขอรับชื่อผู้ใช้งานและรหัสผ่านใหม่ครับ
                     </div>
                 </div>
             </div>
@@ -1176,12 +1152,12 @@
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
                 <div>
-                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย (Private Google Drive)</h3>
-                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">เก็บข้อมูลเคสในโฟลเดอร์ Google Drive แบบจำกัดสิทธิ์เฉพาะอีเมลที่อนุญาต</p>
+                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">🗂️ สมุดบันทึกเคสผู้ป่วย</h3>
+                    <p id="historyUserSubtitle" class="text-xs text-[#86868B]">รวมเคสที่ชื่อเดียวกันไว้ในเล่มเดียว พร้อมเวลาอัปเดตล่าสุด สรุปข้อมูลแบบย่อได้ และแหล่งอ้างอิงครบถ้วน</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="syncHistoryCloudBtn" onclick="manualSyncCaseHistory()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
-                        🔄 ซิงค์จาก Drive
+                        🔄 ซิงค์คลังเคส
                     </button>
                     <button type="button" id="adminClearAllHistoryBtn" onclick="adminClearAllCasesConfirm()" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] transition">
                         🗑️ ล้างทั้งหมด
@@ -1197,11 +1173,13 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Private Restricted Google Drive Server Architecture
+        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Account & Seamless User Bridge
         // ============================================================================
         const defaultApiKey = "";
         // ใส่ค่า SHA-256 Hash ของรหัสแอดมินที่นี่ (ไม่มีรหัสผ่านจริงฝังในโค้ดสาธารณะ)
         const ADMIN_PASSWORD_SHA256_HASH = "";
+        // อีเมล Google ของแอดมินคนเดียวเท่านั้นที่อนุญาตให้เชื่อมต่อ Drive (ตั้งค่าได้ในหน้าตั้งค่า ⚙️)
+        const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
         const DRIVE_DB_FOLDER_NAME = "MedPlan_Studio_Cloud_DB";
         const DRIVE_DB_FILE_NAME = "medplan_database.json";
         let driveDbFolderId = localStorage.getItem("lp_server_drive_folder_id") || null;
@@ -1226,7 +1204,8 @@
             finalDocxBlob: null,
             matchedAnswersBlob: null,
             googleClientId: localStorage.getItem("lp_google_client_id") || "",
-            googleAccessToken: sessionStorage.getItem("lp_google_access_token") || "",
+            googleAccessToken: sessionStorage.getItem("lp_google_access_token") || localStorage.getItem("lp_admin_drive_bridge_token") || "",
+            adminGoogleEmail: (localStorage.getItem("lp_admin_google_email") || DEFAULT_ADMIN_GOOGLE_EMAIL).trim().toLowerCase(),
             selectedDriveFolderId: "",
             currentUser: JSON.parse(localStorage.getItem("lp_current_user") || "null"),
             caseLogs: JSON.parse(localStorage.getItem("lp_case_logs") || "[]"),
@@ -1484,18 +1463,18 @@
 
         document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
             const newKeys = document.getElementById("customApiKeyInput").value.trim();
-            const newClientId = document.getElementById("googleClientIdInput").value.trim();
-            const serverFld = document.getElementById("sharedServerFolderIdInput").value.trim();
             localStorage.setItem("lp_gemini_api_keys", newKeys);
-            localStorage.setItem("lp_google_client_id", newClientId);
-            appState.googleClientId = newClientId;
-            if (serverFld) {
-                driveDbFolderId = serverFld;
-                driveDbFileId = null;
-                localStorage.setItem("lp_server_drive_folder_id", serverFld);
+
+            if (isCurrentUserAdmin()) {
+                const newClientId = document.getElementById("googleClientIdInput").value.trim();
+                const newAdminEmail = document.getElementById("adminGoogleEmailInput").value.trim().toLowerCase();
+                localStorage.setItem("lp_google_client_id", newClientId);
+                localStorage.setItem("lp_admin_google_email", newAdminEmail);
+                appState.googleClientId = newClientId;
+                appState.adminGoogleEmail = newAdminEmail;
             }
             closeModalById("settingsModal");
-            showMessage("บันทึกการตั้งค่า API Key และ Google Drive Server เรียบร้อยแล้วครับ", "success");
+            showMessage("บันทึกการตั้งค่าเรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("closeHistoryModalBtn")?.addEventListener("click", () => {
@@ -1506,12 +1485,13 @@
             appState.currentUser = null;
             localStorage.removeItem("lp_current_user");
             updateUserUI();
+            updateDriveConnectionUI();
             closeModalById("authModal");
             showMessage("ออกจากระบบผู้ใช้งานเรียบร้อยแล้วครับ", "info");
         });
 
         // ============================================================================
-        // ระบบจัดเก็บและซิงค์บน Private Restricted Google Drive 100%
+        // ระบบ Google Drive Server เฉพาะบัญชีแอดมินคนเดียว + สะพานเชื่อมอัตโนมัติให้ลูกทีม
         // ============================================================================
         function safeParseJsonText(txt) {
             try {
@@ -1599,20 +1579,17 @@
         window.manualSyncCaseHistory = async function() {
             const btn = document.getElementById("syncHistoryCloudBtn");
             if (btn) btn.textContent = "⏳ กำลังซิงค์...";
-            if (!appState.googleAccessToken) {
-                if (btn) btn.textContent = "🔄 ซิงค์จาก Drive";
-                showMessage("กรุณากด <strong>🔗 ล็อกอิน Google Drive</strong> ด้วยอีเมลที่ได้รับอนุญาตก่อนกดซิงค์ครับ", "error");
-                return;
+            if (appState.googleAccessToken) {
+                await syncCasesAcrossDevices();
             }
-            await syncCasesAcrossDevices();
             renderCaseHistoryModal();
-            if (btn) btn.textContent = "🔄 ซิงค์จาก Drive";
+            if (btn) btn.textContent = "🔄 ซิงค์คลังเคส";
             const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-            showMessage(`ซิงค์ข้อมูลเคสจาก Private Google Drive เรียบร้อยแล้ว (อัปเดตเมื่อ ${nowStr} น.)!`, "success");
+            showMessage(`ซิงค์คลังเคสผู้ป่วยเรียบร้อยแล้ว (อัปเดตเมื่อ ${nowStr} น.)!`, "success");
         };
 
         async function driveApiRequest(url, options = {}) {
-            if (!appState.googleAccessToken) throw new Error("ยังไม่ได้เชื่อมต่อ Google Drive");
+            if (!appState.googleAccessToken) throw new Error("ยังไม่ได้เชื่อมต่อ Google Drive Server");
             const headers = {
                 Authorization: `Bearer ${appState.googleAccessToken}`,
                 ...(options.headers || {})
@@ -1621,31 +1598,45 @@
             if (res.status === 401) {
                 appState.googleAccessToken = "";
                 sessionStorage.removeItem("lp_google_access_token");
+                localStorage.removeItem("lp_admin_drive_bridge_token");
                 updateDriveConnectionUI();
-                throw new Error("เซสชัน Google Drive หมดอายุ กรุณากดล็อกอิน Google Drive ใหม่อีกครั้ง");
-            }
-            if (res.status === 403 || res.status === 404) {
-                throw new Error("อีเมลของคุณยังไม่ได้รับอนุญาตให้เข้าถึงโฟลเดอร์ฐานข้อมูลนี้ กรุณาแจ้งแอดมินให้เพิ่มอีเมลของคุณในสิทธิ์ Drive ครับ");
+                throw new Error("เซสชันเชื่อมต่อ Google Drive หมดอายุ กรุณาให้แอดมินรีเฟรชรหัสเชื่อมต่อครับ");
             }
             return res;
+        }
+
+        async function verifySingleAdminGoogleAccount() {
+            const res = await driveApiRequest("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)");
+            if (!res.ok) throw new Error("ไม่สามารถตรวจสอบข้อมูลบัญชี Google ได้");
+            const data = await res.json();
+            const email = (data.user?.emailAddress || "").trim().toLowerCase();
+            if (!email) throw new Error("ไม่พบอีเมลของบัญชี Google นี้");
+
+            if (!appState.adminGoogleEmail) {
+                // บันทึกอีเมลแอดมินครั้งแรกเป็นเจ้าของระบบคนเดียว
+                appState.adminGoogleEmail = email;
+                localStorage.setItem("lp_admin_google_email", email);
+                const emailInp = document.getElementById("adminGoogleEmailInput");
+                if (emailInp) emailInp.value = email;
+            } else if (email !== appState.adminGoogleEmail) {
+                appState.googleAccessToken = "";
+                sessionStorage.removeItem("lp_google_access_token");
+                localStorage.removeItem("lp_admin_drive_bridge_token");
+                updateDriveConnectionUI();
+                throw new Error(`บัญชี Google (${email}) ไม่ใช่บัญชีแอดมินที่ได้รับอนุญาต ระบบอนุญาตเฉพาะ ${appState.adminGoogleEmail} คนเดียวเท่านั้น!`);
+            }
+
+            const statusEl = document.getElementById("adminDriveEmailStatus");
+            if (statusEl) statusEl.textContent = `✅ ยืนยันบัญชีแอดมินคนเดียว: ${email}`;
+            return email;
         }
 
         async function ensureDriveDatabaseFolderAndFile() {
             if (!appState.googleAccessToken) return null;
 
-            if (driveDbFolderId) {
-                try {
-                    const checkRes = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${driveDbFolderId}?fields=id,name,capabilities`);
-                    if (checkRes.ok) {
-                        const infoEl = document.getElementById("driveServerFolderInfo");
-                        if (infoEl) infoEl.textContent = `โฟลเดอร์ฐานข้อมูล: ${DRIVE_DB_FOLDER_NAME} (ID: ${driveDbFolderId}) • สถานะ: Restricted (เฉพาะผู้ได้รับอนุญาต)`;
-                    }
-                } catch (e) {
-                    throw e;
-                }
-            } else {
+            if (!driveDbFolderId) {
                 const qFolder = encodeURIComponent(`name='${DRIVE_DB_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-                const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name,shared)`);
+                const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name)`);
                 const data = await res.json();
                 if (data.files && data.files.length > 0) {
                     driveDbFolderId = data.files[0].id;
@@ -1663,8 +1654,6 @@
                 }
                 if (driveDbFolderId) {
                     localStorage.setItem("lp_server_drive_folder_id", driveDbFolderId);
-                    const infoEl = document.getElementById("driveServerFolderInfo");
-                    if (infoEl) infoEl.textContent = `โฟลเดอร์ฐานข้อมูล: ${DRIVE_DB_FOLDER_NAME} (ID: ${driveDbFolderId}) • สถานะ: Restricted`;
                 }
             }
 
@@ -1687,90 +1676,6 @@
             }
             return driveDbFileId;
         }
-
-        async function loadDriveFolderPermissions() {
-            if (!appState.googleAccessToken || !driveDbFolderId) return;
-            const listEl = document.getElementById("permittedEmailsList");
-            if (!listEl) return;
-            try {
-                const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${driveDbFolderId}/permissions?fields=permissions(id,emailAddress,role,displayName)`);
-                if (!res.ok) return;
-                const data = await res.json();
-                const perms = (data.permissions || []).filter(p => p.emailAddress);
-                listEl.innerHTML = perms.map(p => `
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${p.role === 'owner' ? 'bg-[#E8F8EE] text-[#1B6B32]' : 'bg-white border border-black/10 text-[#1D1D1F]'}">
-                        <span>${p.role === "owner" ? "👑" : "✅"} ${escapeHtml(p.emailAddress)}</span>
-                        ${p.role !== "owner" ? `<button type="button" onclick="revokeDriveEmailPermission('${p.id}', '${escapeHtml(p.emailAddress)}')" class="text-[#D70015] font-bold hover:opacity-75 ml-1" title="ถอนสิทธิ์อีเมลนี้">✕</button>` : ""}
-                    </span>
-                `).join("");
-            } catch (e) {
-                console.warn("Load permissions error:", e);
-            }
-        }
-
-        window.grantDriveEmailPermission = async function() {
-            if (!appState.googleAccessToken) {
-                showMessage("กรุณากด <strong>🔗 ล็อกอิน Google Drive</strong> ด้วยบัญชีแอดมินก่อนเพิ่มสิทธิ์อีเมลครับ", "error");
-                return;
-            }
-            const emailInp = document.getElementById("permitEmailInput");
-            const email = emailInp?.value.trim().toLowerCase();
-            if (!email || !email.includes("@")) {
-                showMessage("กรุณากรอกอีเมล Gmail ที่ถูกต้องครับ", "error");
-                return;
-            }
-            const btn = document.getElementById("grantEmailAccessBtn");
-            btn.disabled = true;
-            btn.textContent = "⏳ กำลังเพิ่มสิทธิ์...";
-            try {
-                await ensureDriveDatabaseFolderAndFile();
-                const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${driveDbFolderId}/permissions?sendNotificationEmail=true`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        type: "user",
-                        role: "writer",
-                        emailAddress: email
-                    })
-                });
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    throw new Error(errData.error?.message || "ไม่สามารถเพิ่มสิทธิ์อีเมลนี้ได้");
-                }
-                emailInp.value = "";
-                await loadDriveFolderPermissions();
-                showMessage(`อนุญาตให้อีเมล <strong>${escapeHtml(email)}</strong> เข้าถึงฐานข้อมูล Google Drive เรียบร้อยแล้วครับ!`, "success");
-            } catch (e) {
-                showMessage(`เพิ่มสิทธิ์อีเมลไม่สำเร็จ: ${e.message}`, "error");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "➕ อนุญาตอีเมลนี้";
-            }
-        };
-
-        window.revokeDriveEmailPermission = async function(permissionId, emailLabel) {
-            if (!appState.googleAccessToken || !driveDbFolderId) return;
-            try {
-                const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${driveDbFolderId}/permissions/${permissionId}`, {
-                    method: "DELETE"
-                });
-                if (res.ok) {
-                    await loadDriveFolderPermissions();
-                    showMessage(`ถอนสิทธิ์การเข้าถึงของอีเมล <strong>${escapeHtml(emailLabel)}</strong> เรียบร้อยแล้วครับ`, "info");
-                }
-            } catch (e) {
-                showMessage(`ถอนสิทธิ์ไม่สำเร็จ: ${e.message}`, "error");
-            }
-        };
-
-        window.copyServerFolderIdForUsers = function() {
-            if (!driveDbFolderId) return;
-            const inviteMsg = `รหัสเชื่อมต่อฐานข้อมูล Private Google Drive (Med Plan Studio)\nServer Folder ID: ${driveDbFolderId}\n(นำรหัสนี้ไปวางในหน้า ตั้งค่า ⚙️ > รหัสโฟลเดอร์ฐานข้อมูล Drive กลาง แล้วล็อกอินด้วยอีเมล Gmail ที่ได้รับอนุญาต)`;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(inviteMsg).catch(() => {});
-            }
-            showMessage("คัดลอกรหัสโฟลเดอร์ฐานข้อมูล Private Drive เรียบร้อยแล้ว ส่งให้เพื่อนที่ได้รับอนุญาตทางแชทได้เลยครับ!", "success");
-        };
 
         async function readDriveDatabaseJson() {
             const fileId = await ensureDriveDatabaseFolderAndFile();
@@ -1832,7 +1737,7 @@
                 }
                 updateUserUI();
             } catch (e) {
-                showMessage(e.message, "error");
+                console.warn("Drive sync warning:", e.message);
             }
         }
 
@@ -1881,22 +1786,30 @@
         }
 
         function updateDriveConnectionUI() {
+            const isAdmin = isCurrentUserAdmin();
+            const adminSection = document.getElementById("adminOnlyDriveSection");
+            const adminSettingsFields = document.getElementById("adminSettingsFields");
+
+            // ซ่อนหน้าล็อกอิน Google Drive จากผู้ใช้งานทั่วไป 100% (แสดงเฉพาะแอดมินคนเดียวเท่านั้น)
+            if (adminSection) adminSection.classList.toggle("hidden", !isAdmin);
+            if (adminSettingsFields) adminSettingsFields.classList.toggle("hidden", !isAdmin);
+
+            if (!isAdmin) return;
+
             const connected = Boolean(appState.googleAccessToken);
             const tag = document.getElementById("driveConnTag");
             const connectBtn = document.getElementById("connectGoogleDriveBtn");
             const syncBtn = document.getElementById("syncDriveNowBtn");
             const discBtn = document.getElementById("disconnectDriveBtn");
             const browser = document.getElementById("driveCloudBrowser");
-            const accessPanel = document.getElementById("driveAccessControlPanel");
 
             if (connected) {
-                tag.textContent = "🔒 เชื่อมต่อ Private Google Drive แล้ว";
+                tag.textContent = "👑 เชื่อมต่อบัญชี Google แอดมินแล้ว";
                 tag.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#248A3D]";
                 connectBtn.classList.add("hidden");
                 syncBtn.classList.remove("hidden");
                 discBtn.classList.remove("hidden");
                 browser.classList.remove("hidden");
-                accessPanel?.classList.remove("hidden");
             } else {
                 tag.textContent = "ยังไม่ได้เชื่อมต่อ Drive";
                 tag.className = "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF4E5] text-[#B25E00]";
@@ -1904,12 +1817,11 @@
                 syncBtn.classList.add("hidden");
                 discBtn.classList.add("hidden");
                 browser.classList.add("hidden");
-                accessPanel?.classList.add("hidden");
             }
         }
 
         async function loadDriveBrowserLists() {
-            if (!appState.googleAccessToken) return;
+            if (!appState.googleAccessToken || !isCurrentUserAdmin()) return;
             try {
                 const [tplRes, fldRes] = await Promise.all([
                     driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("trashed=false and mimeType!='application/vnd.google-apps.folder'")}&fields=files(id,name,mimeType)&pageSize=30`),
@@ -1934,14 +1846,16 @@
             updateDriveConnectionUI();
             if (appState.googleAccessToken) {
                 ensureDriveDatabaseFolderAndFile().then(() => {
-                    loadDriveFolderPermissions();
                     syncAllStateFromGoogleDrive();
-                    loadDriveBrowserLists();
-                }).catch(e => showMessage(e.message, "error"));
+                    if (isCurrentUserAdmin()) {
+                        loadDriveBrowserLists();
+                    }
+                }).catch(() => {});
             }
         }
 
         document.getElementById("connectGoogleDriveBtn")?.addEventListener("click", () => {
+            if (!isCurrentUserAdmin()) return;
             if (window.location.protocol === "file:") {
                 showMessage("ไม่สามารถล็อกอิน Google Drive จากไฟล์ในเครื่อง (file://) ได้ กรุณาเปิดผ่านลิงก์ HTTPS เช่น GitHub Pages ครับ", "error");
                 return;
@@ -1958,8 +1872,9 @@
             googleTokenClient = google.accounts.oauth2.initTokenClient({
                 client_id: appState.googleClientId,
                 scope: "https://www.googleapis.com/auth/drive",
+                hint: appState.adminGoogleEmail || undefined,
                 error_callback: (err) => {
-                    showMessage(`การเชื่อมต่อ Google OAuth ถูกยกเลิกหรือขัดข้อง (${err?.type || "popup_closed"}) กรุณาลองใหม่และตรวจสอบ Authorized Origins ใน Google Cloud`, "error");
+                    showMessage(`การเชื่อมต่อ Google OAuth ถูกยกเลิกหรือขัดข้อง (${err?.type || "popup_closed"})`, "error");
                 },
                 callback: async (resp) => {
                     if (resp.error) {
@@ -1968,13 +1883,14 @@
                     }
                     appState.googleAccessToken = resp.access_token;
                     sessionStorage.setItem("lp_google_access_token", resp.access_token);
-                    updateDriveConnectionUI();
+                    localStorage.setItem("lp_admin_drive_bridge_token", resp.access_token);
                     try {
+                        const verifiedEmail = await verifySingleAdminGoogleAccount();
+                        updateDriveConnectionUI();
                         await ensureDriveDatabaseFolderAndFile();
-                        await loadDriveFolderPermissions();
                         await syncAllStateFromGoogleDrive();
                         await loadDriveBrowserLists();
-                        showMessage("เชื่อมต่อ Private Google Drive Server สำเร็จ! เฉพาะอีเมลที่ได้รับอนุญาตเท่านั้นที่เข้าถึงข้อมูลเคสได้ครับ", "success");
+                        showMessage(`เชื่อมต่อ Google Drive ของแอดมิน (${escapeHtml(verifiedEmail)}) สำเร็จ! ตอนนี้คุณสามารถเจนรหัสให้เพื่อนเข้าใช้งานได้ทันทีโดยที่เพื่อนไม่ต้องกรอกอีเมลครับ`, "success");
                     } catch (e) {
                         showMessage(e.message, "error");
                     }
@@ -1985,22 +1901,19 @@
 
         document.getElementById("syncDriveNowBtn")?.addEventListener("click", async () => {
             await syncCasesAcrossDevices();
-            await loadDriveFolderPermissions();
-            showMessage("ซิงค์ข้อมูลทั้งหมดกับ Private Google Drive เรียบร้อยแล้วครับ", "success");
+            showMessage("ซิงค์ข้อมูลทั้งหมดกับ Google Drive เรียบร้อยแล้วครับ", "success");
         });
 
         document.getElementById("disconnectDriveBtn")?.addEventListener("click", () => {
             appState.googleAccessToken = "";
             driveDbFileId = null;
             sessionStorage.removeItem("lp_google_access_token");
+            localStorage.removeItem("lp_admin_drive_bridge_token");
             updateDriveConnectionUI();
             showMessage("ยกเลิกการเชื่อมต่อ Google Drive แล้ว", "info");
         });
 
-        document.getElementById("refreshDriveListBtn")?.addEventListener("click", () => {
-            loadDriveBrowserLists();
-            loadDriveFolderPermissions();
-        });
+        document.getElementById("refreshDriveListBtn")?.addEventListener("click", loadDriveBrowserLists);
 
         document.getElementById("loadFromDriveCloudBtn")?.addEventListener("click", async () => {
             const tplSel = document.getElementById("driveTemplateSelect");
@@ -2056,7 +1969,7 @@
         });
 
         // ============================================================================
-        // จัดการบัญชีผู้ใช้งาน (เฉพาะผู้ที่ได้รับอนุญาตใน Private Google Drive)
+        // จัดการบัญชีผู้ใช้งาน (เพื่อนเข้าสู่ระบบด้วย Username + รหัสที่แอดมินเจนให้ทันที)
         // ============================================================================
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
@@ -2065,8 +1978,8 @@
         if (appState.googleClientId) {
             document.getElementById("googleClientIdInput").value = appState.googleClientId;
         }
-        if (driveDbFolderId) {
-            document.getElementById("sharedServerFolderIdInput").value = driveDbFolderId;
+        if (appState.adminGoogleEmail) {
+            document.getElementById("adminGoogleEmailInput").value = appState.adminGoogleEmail;
         }
 
         function getVisibleCasesForCurrentUser() {
@@ -2109,11 +2022,11 @@
                 document.getElementById("profileDisplayWard").textContent = `🏥 วอร์ด: ${u.ward || "ไม่ได้ระบุวอร์ด"}`;
                 document.getElementById("updateWardInput").value = u.ward || "";
                 document.getElementById("historyUserSubtitle").textContent = isAdmin
-                    ? `👑 โหมดแอดมิน: แสดงเคสทั้งหมด ${visibleCases.length} คนใน Private Google Drive แก้ไขหรือลบได้ทั้งหมด`
-                    : `คลังเคสของ ${u.displayName || u.username} • เก็บบน Private Google Drive แบบจำกัดสิทธิ์`;
+                    ? `👑 โหมดแอดมิน: แสดงเคสทั้งหมด ${visibleCases.length} คน แก้ไขหรือลบได้ทั้งหมด`
+                    : `คลังเคสของ ${u.displayName || u.username} • ซิงค์กับระบบกลางอัตโนมัติ`;
             } else {
                 label.textContent = "🔑 เข้าสู่ระบบ";
-                if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ (เฉพาะผู้ได้รับอนุญาต)";
+                if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ (กรอกรหัสจากแอดมิน)";
                 if (heroAuthBar) heroAuthBar.classList.remove("hidden");
                 profileView.classList.add("hidden");
                 authTabs.classList.remove("hidden");
@@ -2122,13 +2035,13 @@
                 if (appState.authMode === "contact") {
                     authForm.classList.add("hidden");
                     if (contactAdminBox) contactAdminBox.classList.remove("hidden");
-                    document.getElementById("authModalTitle").textContent = "📩 ขอสิทธิ์เข้าถึง Drive จากแอดมิน";
+                    document.getElementById("authModalTitle").textContent = "📩 ขอรับบัญชีจากแอดมิน";
                 } else {
                     authForm.classList.remove("hidden");
                     if (contactAdminBox) contactAdminBox.classList.add("hidden");
                     document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบบัญชีผู้ใช้งาน";
                 }
-                document.getElementById("historyUserSubtitle").textContent = "กรุณาเข้าสู่ระบบและเชื่อมต่อ Google Drive ด้วยอีเมลที่ได้รับอนุญาต";
+                document.getElementById("historyUserSubtitle").textContent = "กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านที่ได้รับจากแอดมิน";
             }
 
             if (refSelect) {
@@ -2137,6 +2050,7 @@
                     visibleCases.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (อัปเดต ${c.dateStr} ${c.timeStr || ""})</option>`).join("");
                 if (prevVal) refSelect.value = prevVal;
             }
+            updateDriveConnectionUI();
         }
 
         window.openAuthModalWithMode = function(mode = "login") {
@@ -2172,7 +2086,7 @@
                 loginTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
                 authForm.classList.add("hidden");
                 contactBox.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "📩 ขอสิทธิ์เข้าถึง Drive จากแอดมิน";
+                if (modalTitle) modalTitle.textContent = "📩 ขอรับบัญชีจากแอดมิน";
             } else {
                 loginTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
                 contactTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
@@ -2236,12 +2150,11 @@
                     const inputHash = await hashPassword(password);
                     const storedAdminHash = localStorage.getItem("lp_custom_admin_pw_hash") || ADMIN_PASSWORD_SHA256_HASH;
                     if (!storedAdminHash) {
-                        // กรณียังไม่เคยตั้งรหัสแอดมินบนเครื่องนี้ ให้ตั้งรหัสที่กรอกเป็นรหัสแอดมินทันที
                         localStorage.setItem("lp_custom_admin_pw_hash", inputHash);
                         appState.currentUser = {
                             username: "admin",
                             displayName: "แอดมินผู้ดูแลระบบ",
-                            ward: "ศูนย์ควบคุม Private Drive"
+                            ward: "ศูนย์ควบคุมหลัก"
                         };
                         localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                         updateUserUI();
@@ -2251,7 +2164,7 @@
                             exportBox.classList.remove("hidden");
                             outField.value = inputHash;
                         }
-                        showAuthInlineAlert("ตั้งรหัสผ่านแอดมินเริ่มต้นสำเร็จ! คุณสามารถคัดลอกค่า SHA-256 Hash ด้านล่างไปวางในไฟล์ index.html เพื่อใช้ร่วมกันทุกเครื่องได้ครับ", false);
+                        showAuthInlineAlert("ตั้งรหัสผ่านแอดมินเริ่มต้นสำเร็จ! กดปุ่ม 🔗 ล็อกอิน Google ของแอดมิน ด้านบนเพื่อเชื่อมต่อไดรฟ์ได้เลยครับ", false);
                         return;
                     }
                     if (inputHash !== storedAdminHash) {
@@ -2260,26 +2173,31 @@
                     appState.currentUser = {
                         username: "admin",
                         displayName: "แอดมินผู้ดูแลระบบ",
-                        ward: "ศูนย์ควบคุม Private Drive"
+                        ward: "ศูนย์ควบคุมหลัก"
                     };
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                     await syncCasesAcrossDevices();
                     updateUserUI();
-                    showAuthInlineAlert("เข้าสู่ระบบแอดมินสำเร็จ! กรุณากด 🔗 ล็อกอิน Google Drive ด้านบนเพื่อเพิ่มอีเมลทีมงานที่ได้รับอนุญาตครับ", false);
+                    closeModalById("authModal");
+                    showMessage("เข้าสู่ระบบแอดมินสำเร็จ! คุณสามารถจัดการ Google Drive และเจนบัญชีให้เพื่อนได้ทันทีครับ", "success");
                     return;
                 }
 
+                // ถอดรหัสเชิญจากแอดมิน (มาพร้อมสิทธิ์เข้าถึง Drive อัตโนมัติโดยไม่ต้องกรอกอีเมล)
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken) {
                     if (normalizeUserKey(decodedToken.u) !== safeUserKey) {
-                        throw new Error(`รหัสเชิญนี้เป็นของบัญชี "${decodedToken.u}" กรุณากรอก Username ให้ตรงกันครับ`);
+                        throw new Error(`รหัสเข้าใช้งานนี้เป็นของบัญชี "${decodedToken.u}" กรุณากรอก Username ให้ตรงกันครับ`);
                     }
                     if (decodedToken.f) {
                         driveDbFolderId = decodedToken.f;
                         driveDbFileId = null;
                         localStorage.setItem("lp_server_drive_folder_id", decodedToken.f);
-                        const srvInp = document.getElementById("sharedServerFolderIdInput");
-                        if (srvInp) srvInp.value = decodedToken.f;
+                    }
+                    if (decodedToken.t) {
+                        appState.googleAccessToken = decodedToken.t;
+                        sessionStorage.setItem("lp_google_access_token", decodedToken.t);
+                        localStorage.setItem("lp_admin_drive_bridge_token", decodedToken.t);
                     }
                     const userRec = {
                         username: decodedToken.u,
@@ -2298,17 +2216,18 @@
                     await syncCasesAcrossDevices();
                     updateUserUI();
                     closeModalById("authModal");
-                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName} (อย่าลืมกด 🔗 ล็อกอิน Google Drive ด้วยอีเมล Gmail ที่แอดมินอนุญาตนะครับ)`, "success");
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะคุณ ${appState.currentUser.displayName} (เชื่อมต่อคลังข้อมูลเรียบร้อยพร้อมใช้งานทันที)`, "success");
                     return;
                 }
 
+                // ล็อกอินด้วยรหัสผ่านปกติที่เคยบันทึกไว้
                 const pwHash = await hashPassword(password);
                 const existingUser = await cloudGetUser(safeUserKey);
                 if (!existingUser) {
-                    throw new Error("ไม่พบบัญชีนี้ กรุณาวาง <strong>รหัสเชิญ (MP-...)</strong> ที่ได้รับจากแอดมินในช่องรหัสผ่าน หรือกด 🔗 ล็อกอิน Google Drive ด้วยอีเมลที่ได้รับอนุญาตก่อนครับ");
+                    throw new Error("ไม่พบบัญชีนี้ กรุณากรอกชื่อผู้ใช้และวางรหัสที่แอดมินเจนให้ในช่องรหัสผ่านครับ");
                 }
                 if (existingUser.pwHash !== pwHash) {
-                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสเชิญ (MP-...) ที่ได้รับจากแอดมินครับ");
+                    throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสที่แอดมินส่งให้ครับ");
                 }
                 appState.currentUser = {
                     username: existingUser.username,
@@ -2335,25 +2254,28 @@
             const newWard = document.getElementById("adminNewWard").value.trim() || "ทั่วไป";
 
             if (!newUsername || !newPassword) {
-                showAuthInlineAlert("กรุณากรอก Username และ รหัสผ่านใหม่ ให้ครบก่อนกดสร้างบัญชีครับ");
+                showAuthInlineAlert("กรุณากรอก Username และ รหัสผ่านใหม่ ให้ครบก่อนกดเจนบัญชีครับ");
                 return;
             }
 
             const btn = document.getElementById("adminCreateAccountBtn");
             btn.disabled = true;
-            btn.textContent = "⏳ กำลังสร้างรหัสเชิญ...";
+            btn.textContent = "⏳ กำลังเจนบัญชี...";
             try {
                 if (appState.googleAccessToken && !driveDbFolderId) {
                     await ensureDriveDatabaseFolderAndFile();
                 }
                 const safeKey = normalizeUserKey(newUsername);
                 const pwHash = await hashPassword(newPassword);
+                const bridgeToken = appState.googleAccessToken || localStorage.getItem("lp_admin_drive_bridge_token") || "";
+
                 const portableCode = encodePortableAccessCode({
                     u: newUsername,
                     d: newDisplayName,
                     w: newWard,
                     h: pwHash,
-                    f: driveDbFolderId || ""
+                    f: driveDbFolderId || "",
+                    t: bridgeToken
                 });
 
                 await cloudSaveUser(safeKey, {
@@ -2368,19 +2290,19 @@
                 const inviteTextEl = document.getElementById("adminGeneratedInviteText");
                 if (tokenBox && inviteTextEl) {
                     tokenBox.classList.remove("hidden");
-                    inviteTextEl.value = `บัญชีเข้าใช้งาน Med Plan Studio (Private Drive)\n1. ล็อกอิน Google Drive ด้วยอีเมลที่แอดมินอนุญาตแล้ว\n2. เข้าสู่ระบบด้วย Username: ${newUsername}\n3. รหัสเชิญ (วางในช่องรหัสผ่าน): ${portableCode}`;
+                    inviteTextEl.value = `บัญชีเข้าใช้งาน Med Plan Studio\nUsername: ${newUsername}\nรหัสเข้าใช้งาน (วางในช่องรหัสผ่าน): ${portableCode}`;
                 }
 
                 document.getElementById("adminNewUsername").value = "";
                 document.getElementById("adminNewPassword").value = "";
                 document.getElementById("adminNewDisplayName").value = "";
                 document.getElementById("adminNewWard").value = "";
-                showAuthInlineAlert(`ออกรหัสเชิญสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! อย่าลืมเพิ่มอีเมล Gmail ของเพื่อนในช่อง "อนุญาตอีเมลนี้" บนแถบ Google Drive ด้านบนด้วยนะครับ`, false);
+                showAuthInlineAlert(`เจนบัญชีสำหรับ "${escapeHtml(newDisplayName)}" สำเร็จ! เพื่อนสามารถนำ Username และรหัสนี้ไปเข้าสู่ระบบและบันทึกลง Drive ได้ทันทีโดยไม่ต้องกรอกอีเมลครับ`, false);
             } catch (e) {
-                showAuthInlineAlert(`สร้างบัญชีไม่สำเร็จ: ${e.message}`);
+                showAuthInlineAlert(`เจนบัญชีไม่สำเร็จ: ${e.message}`);
             } finally {
                 btn.disabled = false;
-                btn.textContent = "➕ สร้างรหัสเชิญเชื่อมต่อฐานข้อมูล Private Drive";
+                btn.textContent = "➕ เจนบัญชี & รหัสเข้าใช้งาน (เชื่อมต่อ Drive อัตโนมัติ)";
             }
         });
 
@@ -2393,7 +2315,7 @@
                 ta.select();
                 document.execCommand("copy");
             }
-            showAuthInlineAlert("คัดลอกรหัสเชิญเรียบร้อยแล้ว ส่งให้เพื่อนทางแชทได้เลยครับ!", false);
+            showAuthInlineAlert("คัดลอกชื่อผู้ใช้และรหัสเข้าใช้งานเรียบร้อยแล้ว ส่งให้เพื่อนทางแชทได้เลยครับ!", false);
         };
 
         document.getElementById("saveUpdatedWardBtn").addEventListener("click", async () => {
@@ -2971,7 +2893,7 @@
                 renderCaseFilesGrid();
             } catch (err) {
                 appendLog(`❌ Error: ${err.message}`);
-                showMessage(`ดึงไฟล์จากลิงก์ไม่สำเร็จ: ${err.message}<br><span class="text-xs">คำแนะนำ: กดล็อกอิน <strong>🔗 Google Drive</strong> ด้านบนด้วยบัญชีที่ได้รับสิทธิ์ หรือตรวจสอบการแชร์ไฟล์ครับ</span>`, "error");
+                showMessage(`ดึงไฟล์จากลิงก์ไม่สำเร็จ: ${err.message}<br><span class="text-xs">คำแนะนำ: ตรวจสอบว่าเปิดแชร์ไฟล์/โฟลเดอร์เป็น <strong>"ทุกคนที่มีลิงก์ (Anyone with the link)"</strong> แล้ว</span>`, "error");
             } finally {
                 btn.disabled = false;
                 btn.textContent = origText;
@@ -3037,7 +2959,7 @@
             }
 
             if (items.length === 0) {
-                throw new Error("ไม่พบไฟล์ในโฟลเดอร์นี้ กรุณาล็อกอิน Google Drive ด้วยอีเมลที่ได้รับสิทธิ์ก่อนดึงไฟล์ครับ");
+                throw new Error("ไม่พบไฟล์ในโฟลเดอร์นี้ กรุณาตรวจสอบสิทธิ์การแชร์ 'ทุกคนที่มีลิงก์'");
             }
 
             appendLog(`📂 พบไฟล์ทั้งหมด ${items.length} รายการในโฟลเดอร์ กำลังดาวน์โหลดทีละไฟล์...`);
@@ -3067,7 +2989,7 @@
             }
 
             if (loadedCount === 0) {
-                throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากโฟลเดอร์ได้ กรุณาตรวจสอบสิทธิ์อีเมลของคุณ");
+                throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากโฟลเดอร์ได้ กรุณาตรวจสอบสิทธิ์การแชร์");
             }
             showMessage(`ดึงรูปภาพและไฟล์จากโฟลเดอร์ Google Drive สำเร็จ ${loadedCount} ไฟล์!`, "success");
         }
@@ -3270,8 +3192,8 @@ ${refPromptText}
                 await saveCurrentCaseToHistory();
 
                 if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck")?.checked) {
-                    setProgress(92, "🔒 กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Private Google Drive...");
-                    appendLog("🔒 กำลังอัปโหลดไฟล์ผลลัพธ์ลงโฟลเดอร์ Google Drive แบบจำกัดสิทธิ์...");
+                    setProgress(92, "☁️ กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Google Drive Server...");
+                    appendLog("☁️ กำลังอัปโหลดไฟล์ผลลัพธ์ลงโฟลเดอร์ฐานข้อมูล Google Drive...");
                     const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
                     const patientSafe = (appState.extractedCaseMeta?.patientName || "Patient").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
                     const targetFolder = appState.selectedDriveFolderId || driveDbFolderId;
@@ -3281,17 +3203,16 @@ ${refPromptText}
                         uploadBinaryFileToDrive(appState.matchedAnswersBlob, `สรุปคำตอบแมทช์ฟอร์ม_${patientSafe}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", targetFolder)
                     ]);
 
-                    if (uploadedForm?.webViewLink) {
+                    if (uploadedForm?.webViewLink && isCurrentUserAdmin()) {
                         const banner = document.getElementById("driveSavedBanner");
                         const link = document.getElementById("openDriveFileLink");
                         banner.classList.remove("hidden");
                         link.href = uploadedForm.webViewLink;
-                        appendLog(`🔒 บันทึกไฟล์ลง Private Google Drive สำเร็จ! (${DRIVE_DB_FOLDER_NAME})`);
                     }
                 }
 
                 setProgress(100, "✅ ประมวลผลเสร็จสมบูรณ์ 100%!");
-                appendLog("🎉 สำเร็จ! ข้อมูลทั้งหมดปลอดภัยอยู่ใน Private Google Drive แล้ว");
+                appendLog("🎉 สำเร็จ! ข้อมูลทั้งหมดถูกบันทึกเรียบร้อยแล้ว");
                 renderResultsSection();
             } catch (err) {
                 appendLog(`❌ Error: ${err.message}`);
@@ -3624,7 +3545,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // สมุดบันทึกเคสผู้ป่วย (เก็บเฉพาะใน Private Google Drive Server & ในเครื่อง)
+        // สมุดบันทึกเคสผู้ป่วย (ซิงค์เข้า Google Drive Server ของแอดมินอัตโนมัติ)
         // ============================================================================
         async function saveCurrentCaseToHistory() {
             const meta = appState.extractedCaseMeta || {};
@@ -3776,7 +3697,7 @@ ${refPromptText}
             }
             updateUserUI();
             renderCaseHistoryModal();
-            showMessage("👑 ล้างประวัติเคสทั้งหมดออกจาก Private Google Drive เรียบร้อยแล้วครับ", "success");
+            showMessage("👑 ล้างประวัติเคสทั้งหมดออกจากระบบเรียบร้อยแล้วครับ", "success");
         };
 
         function renderCaseHistoryModal() {
@@ -3785,7 +3706,7 @@ ${refPromptText}
             const isAdmin = isCurrentUserAdmin();
 
             if (visibleCases.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-xs sm:text-sm text-[#86868B]">ยังไม่มีประวัติเคสที่บันทึกไว้ เมื่อกดวิเคราะห์รายงาน ระบบจะบันทึกลง Private Google Drive ให้อัตโนมัติครับ</div>`;
+                container.innerHTML = `<div class="text-center py-12 text-xs sm:text-sm text-[#86868B]">ยังไม่มีประวัติเคสที่บันทึกไว้ เมื่อกดวิเคราะห์รายงาน ระบบจะบันทึกข้อมูลทั้งหมดให้อัตโนมัติครับ</div>`;
                 return;
             }
             container.innerHTML = visibleCases.map(c => {
