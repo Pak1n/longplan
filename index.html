@@ -17,7 +17,7 @@
     <style>
         :root {
             --apple-bg: #F5F5F7;
-            --apple-card: rgba(255, 255, 255, 0.88);
+            --apple-card: rgba(255, 255, 255, 0.92);
             --apple-text: #1D1D1F;
             --apple-secondary: #86868B;
             --apple-blue: #0071E3;
@@ -27,7 +27,7 @@
 
         html.dark {
             --apple-bg: #000000;
-            --apple-card: rgba(28, 28, 30, 0.92);
+            --apple-card: rgba(28, 28, 30, 0.94);
             --apple-text: #F5F5F7;
             --apple-secondary: #98989D;
             --apple-blue: #0A84FF;
@@ -47,11 +47,22 @@
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             overflow-x: hidden;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         input, select, textarea, [contenteditable="true"] {
             font-size: 16px !important;
+        }
+
+        select {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2386868B' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            padding-right: 2.25rem !important;
+            transform: translateZ(0);
         }
 
         body.modal-locked {
@@ -61,29 +72,27 @@
         }
 
         .apple-nav {
-            background: rgba(251, 251, 253, 0.88);
-            backdrop-filter: saturate(180%) blur(20px);
-            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            background: rgba(251, 251, 253, 0.9);
+            backdrop-filter: saturate(180%) blur(16px);
+            -webkit-backdrop-filter: saturate(180%) blur(16px);
             border-bottom: 1px solid var(--apple-border);
         }
 
         html.dark .apple-nav {
-            background: rgba(28, 28, 30, 0.9);
+            background: rgba(28, 28, 30, 0.92);
         }
 
         .apple-card {
             background: var(--apple-card);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
             border-radius: 24px;
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+            contain: layout style;
         }
 
         html.dark .apple-card {
             border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
         }
 
         html.dark .bg-white { background-color: #1C1C1E !important; }
@@ -120,13 +129,11 @@
             border-radius: 980px;
             font-weight: 500;
             letter-spacing: -0.01em;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.2s ease, background-color 0.2s ease;
             box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
         }
         .apple-btn-primary:hover:not(:disabled) {
             background-color: var(--apple-blue-hover);
-            transform: scale(1.015);
-            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.35);
         }
         .apple-btn-primary:active:not(:disabled) { transform: scale(0.985); }
         .apple-btn-primary:disabled {
@@ -140,7 +147,7 @@
             border: 1.5px dashed #C7C7CC;
             border-radius: 18px;
             background: rgba(245, 245, 247, 0.6);
-            transition: all 0.25s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
         .apple-dropzone:hover, .apple-dropzone.dragover {
             border-color: var(--apple-blue);
@@ -159,7 +166,7 @@
             cursor: pointer;
             top: 0; left: 0; right: 0; bottom: 0;
             background-color: #E5E5EA;
-            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: .25s ease;
             border-radius: 34px;
         }
         .ios-slider:before {
@@ -168,20 +175,29 @@
             height: 24px; width: 24px;
             left: 2px; bottom: 2px;
             background-color: white;
-            transition: .3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: .25s ease;
             border-radius: 50%;
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         input:checked + .ios-slider { background-color: #34C759; }
         input:checked + .ios-slider:before { transform: translateX(18px); }
 
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #D1D1D6; border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #AEAEB2; }
 
-        @keyframes pulse-subtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-        .animate-pulse-subtle { animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse-subtle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .animate-pulse-subtle { animation: pulse-subtle 2s ease-in-out infinite; }
+
+        @keyframes cake-bounce { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }
+        .animate-cake-bounce { animation: cake-bounce 1.4s ease-in-out infinite; }
+
+        @keyframes frosting-shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        .pink-cake-bar {
+            background: linear-gradient(90deg, #FFC2D1, #FF8FAB, #FFB3C6, #FF758F, #FFC2D1);
+            background-size: 200% 100%;
+            animation: frosting-shimmer 2.4s linear infinite;
+        }
 
         @keyframes float-nurse { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
         .animate-float-nurse { animation: float-nurse 2.4s ease-in-out infinite; }
@@ -189,11 +205,12 @@
         @keyframes heartbeat-line { 0% { stroke-dashoffset: 240; } 100% { stroke-dashoffset: 0; } }
         .ekg-line { stroke-dasharray: 240; animation: heartbeat-line 2.2s linear infinite; }
 
-        details.citation-box > summary { list-style: none; }
+        details.citation-box > summary { list-style: none; touch-action: manipulation; }
         details.citation-box > summary::-webkit-details-marker { display: none; }
 
         .side-drawer-panel {
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
         }
         .side-drawer-closed {
             transform: translateX(100%);
@@ -208,7 +225,6 @@
     <header class="apple-nav sticky top-0 z-40">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 shrink-0">
-                <!-- โลโก้รูปเครื่องหมายพยาบาล -->
                 <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] flex items-center justify-center text-white shadow-sm">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
                         <rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.8" fill="rgba(255,255,255,0.12)"/>
@@ -220,7 +236,7 @@
 
             <div class="flex items-center gap-2">
                 <button type="button" id="userAuthBtn" onclick="openAuthModalWithMode('login')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition max-w-[160px] sm:max-w-[220px]">
-                    <span id="userAuthLabel" class="truncate">🔑 เข้าสู่ระบบ</span>
+                    <span id="userAuthLabel" class="truncate">เข้าสู่ระบบ</span>
                 </button>
 
                 <button type="button" id="openSideDrawerBtn" onclick="toggleSideDrawer(true)" class="p-2 rounded-xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition border border-black/5 flex items-center gap-1.5" title="เปิดเมนูด้านข้าง">
@@ -234,7 +250,7 @@
     </header>
 
     <!-- แถบเมนูเลื่อนด้านข้าง (Slide-over Side Drawer) -->
-    <div id="sideDrawerBackdrop" onclick="toggleSideDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs transition-opacity"></div>
+    <div id="sideDrawerBackdrop" onclick="toggleSideDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/35"></div>
     <aside id="sideDrawerPanel" class="fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-white shadow-2xl border-l border-black/10 flex flex-col side-drawer-panel side-drawer-closed">
         <div class="px-5 h-14 border-b border-black/5 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
@@ -263,20 +279,20 @@
 
             <div class="pt-1 space-y-1.5">
                 <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openCaseHistoryModal())" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
-                    <span class="flex items-center gap-2.5"><span>🗂️</span><span>แฟ้มประวัติเคสผู้ป่วย</span></span>
+                    <span class="flex items-center gap-2.5"><span>แฟ้มประวัติเคสผู้ป่วย</span></span>
                     <span id="savedCasesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0071E3] text-white">0</span>
                 </button>
 
                 <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseCalcModal())" class="w-full px-4 py-3 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
-                    <span>🧮</span><span>คำนวณยาเด็ก & IV Drop</span>
+                    <span>คำนวณยาเด็ก & IV Drop</span>
                 </button>
 
                 <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span>🩺</span><span>ปรึกษาน้องเนิส (เต็มจอ)</span>
+                    <span>ปรึกษาน้องเนิส (เต็มจอ)</span>
                 </button>
 
                 <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-4 py-3 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
-                    <span>🎮</span><span>เกมพยาบาลไทคูน (แก้เบื่อ)</span>
+                    <span>เกมพยาบาลไทคูน</span>
                 </button>
 
                 <button type="button" id="themeToggleBtn" onclick="toggleDayNightTheme()" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
@@ -284,12 +300,11 @@
                 </button>
 
                 <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); requireAuthAction(() => openModalById('settingsModal'))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span>⚙️</span><span>ตั้งค่า API Key & ระบบซิงค์</span>
+                    <span>ตั้งค่า API Key & ระบบซิงค์</span>
                 </button>
             </div>
         </div>
 
-        <!-- ล่างสุดของแถบสามขีด: ปุ่มแอดมินขนาดเล็กไม่เป็นจุดสังเกต -->
         <div class="p-3.5 border-t border-black/5 flex items-center justify-between text-[11px] text-[#86868B]">
             <span>Med Plan Studio</span>
             <button type="button" onclick="toggleSideDrawer(false); loginAdminViaGoogleOnly()" class="text-[10px] text-[#86868B]/60 hover:text-[#1D1D1F] px-2 py-0.5 rounded transition">
@@ -301,7 +316,6 @@
     <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งานทุกสิ่ง -->
     <section id="authGateLockScreen" class="flex-1 max-w-lg w-full mx-auto px-4 py-14 sm:py-20 flex flex-col items-center justify-center text-center">
         <div class="apple-card w-full p-7 sm:p-9 space-y-5 border border-black/10">
-            <!-- โลโก้เครื่องหมายพยาบาล -->
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white mx-auto flex items-center justify-center shadow-md">
                 <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none">
                     <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" stroke-width="1.8" fill="rgba(255,255,255,0.12)"/>
@@ -400,8 +414,8 @@
         </section>
 
         <!-- กล่องข้อความแจ้งเตือน -->
-        <div id="messageBanner" class="hidden rounded-2xl p-4 flex items-start gap-3 transition-all duration-300">
-            <div id="messageIcon" class="mt-0.5 shrink-0"></div>
+        <div id="messageBanner" class="hidden rounded-2xl p-4 flex items-start gap-3 transition-all duration-200">
+            <div id="messageIcon" class="mt-0.5 shrink-0 font-bold"></div>
             <div class="flex-1 text-sm leading-relaxed" id="messageText"></div>
             <button type="button" onclick="hideMessage()" class="text-current opacity-60 hover:opacity-100 p-1">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -450,27 +464,32 @@
             </div>
 
             <div id="templateSlotsInspector" class="hidden pt-1">
-                <details class="citation-box rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 p-3.5">
+                <details id="templateSlotsDetailsBox" class="citation-box rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 p-3.5">
                     <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#0071E3] select-none">
                         <span id="templateSlotsSummaryLabel">รายละเอียดช่องกรอกทั้งหมดที่ตรวจพบในแบบฟอร์ม (0 จุด)</span>
                         <span class="px-2 py-0.5 rounded-full bg-white border border-[#0071E3]/20 text-[11px]">กดย่อ/ขยาย ▼</span>
                     </summary>
-                    <div id="templateSlotsList" class="mt-3 space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+                    <div id="templateSlotsList" class="mt-3 space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs"></div>
                 </details>
             </div>
         </section>
 
         <!-- ขั้นตอนที่ 2: ข้อมูลเคสผู้ป่วย -->
         <section class="apple-card p-6 sm:p-8 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">2</span>
                     <div>
-                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ข้อมูลเคสผู้ป่วย (เลือกอัปโหลดไฟล์ หรือวางลิงก์ Drive ก็ได้)</h2>
+                        <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ข้อมูลเคสผู้ป่วย (อัปโหลดไฟล์ หรือวางลิงก์ Drive)</h2>
                         <p class="text-xs sm:text-sm text-[#86868B]">เลือกอย่างใดอย่างหนึ่ง หรือใช้ร่วมกันทั้ง 2 ช่องทางได้เลย</p>
                     </div>
                 </div>
-                <span id="filesCountBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#86868B]">0 ไฟล์</span>
+                <div class="flex items-center gap-2">
+                    <span id="filesCountBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">0 ไฟล์</span>
+                    <button type="button" id="clearAllCaseFilesBtn" onclick="clearAllCaseFilesConfirm()" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] transition">
+                        ล้างไฟล์ทั้งหมด
+                    </button>
+                </div>
             </div>
 
             <div class="p-4 rounded-2xl bg-[#E8F2FF]/50 border border-[#0071E3]/15 space-y-2.5">
@@ -502,7 +521,16 @@
                 </div>
             </div>
 
-            <div id="previewGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1"></div>
+            <!-- กล่องแสดงไฟล์ข้อมูลเคสที่อัปโหลด (จำกัดความสูงและเลื่อนดูได้ ไม่ทำให้หน้าค้างแม้มี 50+ ไฟล์) -->
+            <div id="previewGridWrap" class="hidden space-y-2">
+                <div class="flex items-center justify-between text-xs text-[#86868B]">
+                    <span id="previewSummaryInfo">รายการไฟล์ข้อมูลเคสที่พร้อมวิเคราะห์</span>
+                    <button type="button" onclick="clearAllCaseFilesConfirm()" class="text-[#D70015] font-semibold hover:underline">
+                        ล้างรายการไฟล์ทั้งหมด
+                    </button>
+                </div>
+                <div id="previewGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-56 overflow-y-auto p-1.5 rounded-2xl bg-[#F5F5F7]/60 border border-black/5"></div>
+            </div>
 
             <div class="p-4 rounded-2xl bg-[#F5F5F7] border border-black/5 space-y-2.5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -532,13 +560,13 @@
         </section>
 
         <!-- ขั้นตอนที่ 3: ประมวลผลด้วย Gemini AI -->
-        <section class="apple-card p-6 sm:p-8 space-y-6">
+        <section class="apple-card p-6 sm:p-8 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <span class="w-7 h-7 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center">3</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-semibold text-[#1D1D1F]">ประมวลผลด้วย Gemini AI</h2>
-                        <p class="text-xs sm:text-sm text-[#86868B]">วิเคราะห์ข้อมูล แกะลายมือ พร้อมระบุแหล่งอ้างอิงและไฮไลท์สีแดง</p>
+                        <p class="text-xs sm:text-sm text-[#86868B]">วิเคราะห์ข้อมูลครบทุกจุด แกะลายมือ พร้อมระบุแหล่งอ้างอิงและไฮไลท์สีแดง</p>
                     </div>
                 </div>
 
@@ -570,15 +598,35 @@
                 <span>เริ่มวิเคราะห์และกรอกข้อมูลลงแบบฟอร์ม</span>
             </button>
 
-            <div id="progressSection" class="hidden space-y-3 pt-2">
-                <div class="flex items-center justify-between text-xs sm:text-sm font-medium">
-                    <span id="progressStatusText" class="text-[#1D1D1F] animate-pulse-subtle">กำลังเตรียมข้อมูล...</span>
-                    <span id="progressPercentText" class="text-[#0071E3] font-bold tabular-nums">0%</span>
+            <!-- แถบสถานะขนมเค้กสีชมพูอ่อนน่ารักๆ + กล่องสถานะขนาดกะทัดรัด -->
+            <div id="progressSection" class="hidden space-y-2.5 pt-2">
+                <div class="p-3.5 rounded-2xl bg-[#FFF5F8] border border-[#FFCCD5] space-y-2 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <div class="flex items-center gap-2 text-[#B53358]">
+                            <!-- ไอคอนขนมเค้กสีชมพูอ่อนน่ารักๆ -->
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-[#FFCCD5] shadow-2xs animate-cake-bounce">
+                                <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+                                    <circle cx="16" cy="6" r="2.2" fill="#FF4D6D"/>
+                                    <path d="M16 3.5C16.8 2 18.2 2 18.8 2.8" stroke="#2B9348" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M7 14C7 11.5 11 9.5 16 9.5C21 9.5 25 11.5 25 14V16.5C23.5 17.5 22 16 20.5 16.5C19 17 17.5 15.5 16 16.5C14.5 15.5 13 17 11.5 16.5C10 16 8.5 17.5 7 16.5V14Z" fill="#FF8FAB"/>
+                                    <rect x="6.5" y="16" width="19" height="9" rx="2.5" fill="#FFE5EC" stroke="#FF8FAB" stroke-width="1.4"/>
+                                    <path d="M6.5 20.5H25.5" stroke="#FF8FAB" stroke-width="1.4" stroke-dasharray="2 2"/>
+                                </svg>
+                            </span>
+                            <span id="progressStatusText" class="animate-pulse-subtle">กำลังเตรียมข้อมูล...</span>
+                        </div>
+                        <span id="progressPercentText" class="px-2 py-0.5 rounded-full bg-white text-[#D6336C] border border-[#FFCCD5] font-bold tabular-nums text-[11px]">0%</span>
+                    </div>
+
+                    <div class="w-full h-3.5 bg-[#FFE5EC] rounded-full overflow-hidden p-0.5 border border-[#FFCCD5]/70 relative">
+                        <div id="progressBarFill" class="h-full pink-cake-bar rounded-full transition-all duration-300 ease-out flex items-center justify-end pr-1" style="width: 6%">
+                            <span class="w-2 h-2 rounded-full bg-white/90 shadow-2xs"></span>
+                        </div>
+                    </div>
                 </div>
-                <div class="w-full h-2.5 bg-[#E5E5EA] rounded-full overflow-hidden">
-                    <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#0071E3] to-[#30B0C7] rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-                </div>
-                <div id="logContainer" class="p-3.5 rounded-2xl bg-[#1D1D1F] text-[#F5F5F7] font-mono text-[11px] sm:text-xs max-h-36 overflow-y-auto space-y-1"></div>
+
+                <!-- กล่องแสดงสถานะด้านล่างขนาดกะทัดรัดไม่รกหน้าจอ -->
+                <div id="logContainer" class="px-3 py-2 rounded-xl bg-[#1D1D1F]/90 text-[#F5F5F7] font-mono text-[10px] leading-relaxed max-h-20 overflow-y-auto space-y-0.5"></div>
             </div>
         </section>
 
@@ -649,7 +697,7 @@
 
             <!-- เครื่องหมายแนะนำเล็กๆ สำหรับการดูแลรักษา & ขนาดยา พร้อมปุ่มกดรับเข้าแฟ้มประวัติ -->
             <div id="careRecommendationBadgeWrap" class="hidden">
-                <details class="citation-box rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/30 p-3.5 transition">
+                <details class="citation-box rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/30 p-3.5">
                     <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
                         <div class="flex items-center gap-2">
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FF9500] text-white shadow-2xs">
@@ -738,7 +786,7 @@
 
     </main>
 
-    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (แสดงเฉพาะเมื่อเข้าสู่ระบบแล้ว) -->
+    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส -->
     <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-2.5 pr-4 py-2 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white flex items-center justify-center shadow-2xs relative">
@@ -754,10 +802,9 @@
         </button>
     </div>
 
-    <!-- หน้าต่างแชทน้องเนิส แบบเต็มหน้าจอ (Full-Screen Formal Consultation UI) -->
+    <!-- หน้าต่างแชทน้องเนิส แบบเต็มหน้าจอ -->
     <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-[#F5F5F7] flex flex-col overflow-hidden">
-        <!-- แถบด้านบนของห้องปรึกษาน้องเนิส -->
-        <div class="px-4 sm:px-6 h-16 bg-white/95 backdrop-blur-xl border-b border-black/10 flex items-center justify-between shrink-0">
+        <div class="px-4 sm:px-6 h-16 bg-white/95 border-b border-black/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#28A0F6] text-white shadow-xs flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
@@ -774,7 +821,7 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition" title="ล้างประวัติสนทนา">
+                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
                     ล้างประวัติสนทนา
                 </button>
                 <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition" title="ปิดหน้าต่าง">
@@ -785,7 +832,6 @@
             </div>
         </div>
 
-        <!-- แถบดึงข้อมูลคนไข้จากแฟ้มประวัติ & คีย์ลัดคำถาม -->
         <div class="bg-white border-b border-black/5 px-4 sm:px-6 py-2.5 shrink-0">
             <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-center gap-2 flex-1 min-w-0">
@@ -808,7 +854,6 @@
             </div>
         </div>
 
-        <!-- พื้นที่ข้อความแชท -->
         <div id="chatMessagesBox" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
             <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-4">
                 <div class="flex items-start gap-3">
@@ -825,12 +870,10 @@
             </div>
         </div>
 
-        <!-- รายการไฟล์แนบก่อนส่ง -->
         <div id="chatAttachedList" class="hidden px-4 sm:px-6 py-2 bg-white border-t border-black/5 shrink-0">
             <div id="chatAttachedInner" class="max-w-3xl mx-auto flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- ช่องพิมพ์ข้อความด้านล่าง -->
         <div class="p-3 sm:p-4 bg-white border-t border-black/10 shrink-0">
             <div class="max-w-3xl mx-auto flex items-end gap-2">
                 <label class="p-2.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบเอกสารหรือภาพถ่ายประกอบคำถาม">
@@ -851,7 +894,7 @@
     </div>
 
     <!-- โมดัลยืนยันการลบข้อมูล (Confirm Delete Modal) -->
-    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-[60] bg-black/45 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-black/10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-[#FFEBEB] text-[#D70015] mx-auto flex items-center justify-center">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -874,7 +917,7 @@
     </div>
 
     <!-- โมดัลเครื่องคำนวณทางการพยาบาล -->
-    <div id="nurseCalcModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="nurseCalcModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/10">
             <div class="flex items-center justify-between">
                 <div>
@@ -935,13 +978,13 @@
     </div>
 
     <!-- โมดัลเกมพยาบาลไทคูน -->
-    <div id="tycoonModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div id="tycoonModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-2.5 sm:p-4">
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-black/10 overflow-hidden">
             <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-[#FF9500] to-[#FF5E3A] text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🏥</span>
                     <div>
-                        <h3 class="text-sm sm:text-lg font-bold leading-tight">เกมพยาบาลไทคูน (Nurse Tycoon • โหมดท้าทาย)</h3>
+                        <h3 class="text-sm sm:text-lg font-bold leading-tight">เกมพยาบาลไทคูน (Nurse Tycoon)</h3>
                         <p class="text-[11px] text-white/90">ระวังหลอดอดทนคนไข้หมด! รีบตรวจรักษา & จ่ายยาก่อนเคสฉุกเฉินจะวิกฤต</p>
                     </div>
                 </div>
@@ -964,23 +1007,15 @@
                     <g class="animate-float-nurse" transform="translate(260, 8)">
                         <path d="M22 16 L26 5 L54 5 L58 16 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
                         <path d="M40 7 V13 M37 10 H43" stroke="#FF3B30" stroke-width="2.2" stroke-linecap="round"/>
-                        <path d="M20 24 L17 10 L30 18 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="1.8"/>
-                        <path d="M60 24 L63 10 L50 18 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="1.8"/>
                         <ellipse cx="40" cy="34" rx="22" ry="18" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="1.8"/>
                         <circle cx="32" cy="32" r="2.8" fill="#1D1D1F"/>
                         <circle cx="48" cy="32" r="2.8" fill="#1D1D1F"/>
-                        <ellipse cx="26" cy="37" rx="3.2" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                        <ellipse cx="54" cy="37" rx="3.2" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                        <polygon points="38,36 42,36 40,38.5" fill="#FF6F91"/>
-                        <path d="M35 40 Q37.5 43 40 39.5 Q42.5 43 45 40" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M35 41 Q40 45 45 41" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
                         <path d="M22 52 Q40 48 58 52 L63 78 L17 78 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2"/>
-                        <path d="M35 51 L40 60 L45 51" fill="none" stroke="#0071E3" stroke-width="1.8"/>
-                        <path d="M31 52 C31 65 49 65 49 52" fill="none" stroke="#FF3B30" stroke-width="2"/>
-                        <circle cx="40" cy="66" r="3" fill="#8E8E93"/>
                     </g>
 
                     <rect x="125" y="18" width="132" height="32" rx="10" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.5"/>
-                    <text id="tycoonMascotSpeech" x="191" y="37" text-anchor="middle" fill="#1D1D1F" font-size="9.5" font-weight="bold">สู้ๆ นะคะเวรนี้คนไข้เยอะ!</text>
+                    <text id="tycoonMascotSpeech" x="191" y="37" text-anchor="middle" fill="#1D1D1F" font-size="9.5" font-weight="bold">พร้อมดูแลผู้ป่วยทุกเตียง</text>
                     <line x1="0" y1="86" x2="600" y2="86" stroke="#D1D1D6" stroke-width="2"/>
                 </svg>
             </div>
@@ -1054,7 +1089,7 @@
     </div>
 
     <!-- โมดัลตั้งค่า API Key และระบบซิงค์ข้ามเครื่อง -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-black/5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-[#1D1D1F]">ตั้งค่า API Key & ระบบซิงค์</h3>
@@ -1090,7 +1125,7 @@
     </div>
 
     <!-- โมดัลเข้าสู่ระบบ / โปรไฟล์ผู้ใช้งาน / แอดมิน -->
-    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <div>
@@ -1141,7 +1176,6 @@
                         <button type="button" onclick="copyAdminInviteText()" class="px-3 py-1 rounded-lg bg-[#248A3D] text-white text-[11px] font-semibold">คัดลอกชื่อผู้ใช้ & รหัส</button>
                     </div>
 
-                    <!-- รายชื่อบัญชีทั้งหมดที่แอดมินสร้างไว้ (ดูและลบได้) -->
                     <div class="pt-2 border-t border-black/10 space-y-2">
                         <div class="flex items-center justify-between">
                             <p class="text-xs font-bold text-[#1D1D1F]">รายชื่อบัญชีผู้ใช้งานที่สร้างไว้ (<span id="adminUsersCountText">0</span> บัญชี)</p>
@@ -1199,7 +1233,7 @@
     </div>
 
     <!-- โมดัลแฟ้มประวัติเคสผู้ป่วย -->
-    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
                 <div>
@@ -1224,7 +1258,7 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Formal Nurse AI & Confirm-Before-Delete
+        // สถานะหลักของแอปพลิเคชัน — Smooth UI, Cute Pink Cake Progress, Accurate Form Fill
         // ============================================================================
         const defaultApiKey = "";
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
@@ -1490,8 +1524,9 @@
             const pctText = document.getElementById("progressPercentText");
             const stText = document.getElementById("progressStatusText");
             if (sec) sec.classList.remove("hidden");
-            if (bar) bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-            if (pctText) pctText.textContent = `${Math.round(percent)}%`;
+            const safePct = Math.min(100, Math.max(0, percent));
+            if (bar) bar.style.width = `${Math.max(6, safePct)}%`;
+            if (pctText) pctText.textContent = `${Math.round(safePct)}%`;
             if (stText && statusText) stText.textContent = statusText;
         }
 
@@ -1502,6 +1537,9 @@
             const line = document.createElement("div");
             line.textContent = `[${time}] ${msg}`;
             box.appendChild(line);
+            while (box.children.length > 35) {
+                box.removeChild(box.firstChild);
+            }
             box.scrollTop = box.scrollHeight;
         }
 
@@ -2253,21 +2291,28 @@
                 if (folderId) {
                     appState.selectedDriveFolderId = folderId;
                     const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
-                    const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=30`);
+                    const res = await driveApiRequest(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=50`);
                     const data = await res.json();
-                    for (const item of (data.files || [])) {
+                    const items = data.files || [];
+                    setProgress(5, `กำลังดึงไฟล์จากโฟลเดอร์ Drive (0/${items.length})...`);
+                    let doneCount = 0;
+
+                    for (const item of items) {
                         const fRes = await driveApiRequest(`https://www.googleapis.com/drive/v3/files/${item.id}?alt=media`);
                         if (fRes.ok) {
                             const blob = await fRes.blob();
                             const fileObj = new File([blob], item.name, { type: item.mimeType || blob.type });
                             appState.caseFiles.push({
-                                id: `cf_drv_${item.id}_${Date.now()}`,
+                                id: `cf_drv_${item.id}_${Date.now()}_${doneCount}`,
                                 name: item.name,
                                 mimeType: item.mimeType || blob.type,
                                 fileObj,
                                 previewUrl: (item.mimeType || "").startsWith("image/") ? URL.createObjectURL(fileObj) : null,
                                 source: "drive"
                             });
+                            doneCount++;
+                            setProgress(Math.round((doneCount / items.length) * 100), `กำลังดึงไฟล์ (${doneCount}/${items.length})...`);
+                            appendLog(`ดึงสำเร็จ (${doneCount}/${items.length}): ${item.name}`);
                         }
                     }
                     renderCaseFilesGrid();
@@ -2864,7 +2909,7 @@
         };
 
         // ============================================================================
-        // ขั้นตอนที่ 1: อัปโหลดไฟล์แบบฟอร์มต้นฉบับและสแกนช่องกรอกอย่างแม่นยำ
+        // ขั้นตอนที่ 1: อัปโหลดไฟล์แบบฟอร์มต้นฉบับและตรวจจับช่องกรอกอย่างแม่นยำสูงสุด
         // ============================================================================
         const docxInput = document.getElementById("docxInput");
         const docxDropzone = document.getElementById("docxDropzone");
@@ -2919,11 +2964,18 @@
             );
         });
 
+        // Lazy-render รายการช่องกรอกเฉพาะตอนเปิด Dropdown เพื่อไม่ให้ค้างเมื่อมีหลายร้อยช่อง
+        document.getElementById("templateSlotsDetailsBox")?.addEventListener("toggle", (e) => {
+            if (e.target.open) {
+                renderTemplateSlotsListItems();
+            }
+        });
+
         function renderTemplateSlotsInspector() {
             const inspector = document.getElementById("templateSlotsInspector");
             const summaryLabel = document.getElementById("templateSlotsSummaryLabel");
-            const listEl = document.getElementById("templateSlotsList");
-            if (!inspector || !summaryLabel || !listEl) return;
+            const detailsBox = document.getElementById("templateSlotsDetailsBox");
+            if (!inspector || !summaryLabel) return;
 
             if (!appState.isDocxTemplate || appState.slots.length === 0) {
                 inspector.classList.add("hidden");
@@ -2932,6 +2984,14 @@
 
             inspector.classList.remove("hidden");
             summaryLabel.textContent = `ตรวจพบช่องกรอกทั้งหมด ${appState.slots.length} จุดในแบบฟอร์ม (แสดงตำแหน่งเติมคำตอบ)`;
+            if (detailsBox?.open) {
+                renderTemplateSlotsListItems();
+            }
+        }
+
+        function renderTemplateSlotsListItems() {
+            const listEl = document.getElementById("templateSlotsList");
+            if (!listEl) return;
             listEl.innerHTML = appState.slots.map((s, i) => `
                 <div class="p-2 rounded-xl bg-white border border-black/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <div class="min-w-0">
@@ -2972,7 +3032,7 @@
                     appState.docxZip = zip;
                     appState.documentXmlDoc = xmlDoc;
                     appState.slots = extractDocxSlotsDeep(xmlDoc);
-                    document.getElementById("docxStats").textContent = `สแกนทุกช่องใน Word สำเร็จ • พบจุดกรอกข้อมูล ${appState.slots.length} จุด (กดดูตำแหน่งด้านล่างได้)`;
+                    document.getElementById("docxStats").textContent = `สแกนทุกช่องใน Word สำเร็จ • พบจุดกรอกข้อมูลแม่นยำ ${appState.slots.length} จุด`;
                     renderTemplateSlotsInspector();
                 } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md")) {
                     appState.isDocxTemplate = false;
@@ -3001,6 +3061,7 @@
             }
         }
 
+        // สแกนช่องกรอกใน Word (.docx) อย่างแม่นยำ: จับทั้งช่องย่อยในบรรทัดเดียว (เช่น ชื่อ... อายุ... เพศ... HN...) และช่องตาราง
         function extractDocxSlotsDeep(xmlDoc) {
             const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
             const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS(wNs, "p"));
@@ -3018,12 +3079,46 @@
 
                 const pPr = p.getElementsByTagNameNS(wNs, "pPr")[0];
                 const isBoldOrHeading = Boolean(p.getElementsByTagNameNS(wNs, "b").length > 0 || (pPr && pPr.getElementsByTagNameNS(wNs, "pStyle").length > 0));
-                if (isBoldOrHeading && trimmed.length > 1 && trimmed.length < 85 && !/[:：]$/.test(trimmed)) {
+                if (isBoldOrHeading && trimmed.length > 1 && trimmed.length < 90 && !/[:：]$/.test(trimmed) && !/(\.{2,}|_{2,}|…+)/.test(trimmed)) {
                     lastSectionHeading = trimmed;
                 }
 
+                // ตรวจสอบกรณีมีหลายช่องว่างในย่อหน้าเดียวกัน เช่น "ชื่อ-สกุล........ อายุ.... ปี เพศ.... HN...."
+                const inlineSubFields = [];
+                if (trimmed) {
+                    const subPattern = /([^\n\.…_\[\]\(\)☐□:：]{1,45}?)[\s:：]*(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\)|☐|□)/g;
+                    let m;
+                    while ((m = subPattern.exec(trimmed)) !== null) {
+                        const subLabel = (m[1] || "").trim().replace(/^[\-\•\d\.\)\s]+/, "").trim();
+                        if (subLabel.length >= 1) {
+                            inlineSubFields.push({
+                                subLabel,
+                                blankToken: m[2]
+                            });
+                        }
+                    }
+                }
+
+                if (inlineSubFields.length > 1) {
+                    inlineSubFields.forEach((sub, sIdx) => {
+                        const targetLocation = inTableCell
+                            ? `ตาราง ย่อหน้าที่ ${pIdx + 1} ช่องย่อยที่ ${sIdx + 1} (${lastSectionHeading})`
+                            : `ย่อหน้าที่ ${pIdx + 1} ช่องย่อยที่ ${sIdx + 1} (${lastSectionHeading})`;
+                        slots.push({
+                            id: `slot_${slotIndex++}`,
+                            pIdx,
+                            subIdx: sIdx,
+                            subLabel: sub.subLabel,
+                            context: `${lastSectionHeading !== "ส่วนทั่วไปของแบบฟอร์ม" ? lastSectionHeading + " > " : ""}${sub.subLabel}`,
+                            targetLocation,
+                            mode: "replace_inline_multi"
+                        });
+                    });
+                    return;
+                }
+
                 const hasPlaceholder = /(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\)|☐|□|•\s*$|\-\s*$|={1,}\s*$|\s{4,})/.test(text);
-                const endsWithColonOrPrompt = /[:：=]\s*$/.test(trimmed) || /^(วินิจฉัย|อาการ|ประวัติ|ผลตรวจ|ยา|แผนการพยาบาล|เป้าหมาย|การประเมิน|ข้อวินิจฉัย|เหตุผล|การวางแผน|กิจกรรมการพยาบาล|การประเมินผล|ชื่อ|อายุ|เพศ|HN|AN|ward|วันที่)/i.test(trimmed);
+                const endsWithColonOrPrompt = /[:：=]\s*$/.test(trimmed) || /^(การวินิจฉัยโรค|วินิจฉัย|อาการสำคัญ|อาการ|ประวัติการเจ็บป่วย|ประวัติ|ผลตรวจทางห้องปฏิบัติการ|ผลตรวจ|ยาที่ได้รับ|ยา|ข้อวินิจฉัยการพยาบาล|ข้อวินิจฉัย|ข้อมูลสนับสนุน|วัตถุประสงค์|เป้าหมาย|เกณฑ์การประเมิน|กิจกรรมการพยาบาล|เหตุผล|การประเมินผล|ชื่อ|อายุ|เพศ|HN|AN|เตียง|หอผู้ป่วย|ward|วันที่)/i.test(trimmed);
 
                 let tableContext = "";
                 let rowIdx = null;
@@ -3058,9 +3153,9 @@
                         if (seenEmptyCellCoords.has(cellCoordKey)) return;
                         seenEmptyCellCoords.add(cellCoordKey);
                         if (leftCellText || topHeaderText) {
-                            tableContext = leftCellText && topHeaderText
-                                ? `${leftCellText} (${topHeaderText})`
-                                : (leftCellText || topHeaderText);
+                            tableContext = leftCellText && topHeaderText && leftCellText !== topHeaderText
+                                ? `${leftCellText} — ${topHeaderText}`
+                                : (topHeaderText || leftCellText);
                         }
                     } else if (trimmed && (hasPlaceholder || endsWithColonOrPrompt)) {
                         tableContext = leftCellText && leftCellText !== trimmed ? `${leftCellText} — ${trimmed}` : trimmed;
@@ -3068,7 +3163,10 @@
                 }
 
                 if (tableContext || hasPlaceholder || endsWithColonOrPrompt) {
-                    const labelText = tableContext || trimmed || `ช่องว่างที่ ${slotIndex}`;
+                    const baseLabel = tableContext || trimmed || `ช่องว่างที่ ${slotIndex}`;
+                    const labelText = (lastSectionHeading !== "ส่วนทั่วไปของแบบฟอร์ม" && !baseLabel.includes(lastSectionHeading))
+                        ? `${lastSectionHeading} > ${baseLabel}`
+                        : baseLabel;
                     const targetLocation = inTableCell
                         ? `ตาราง แถวที่ ${rowIdx} ช่องที่ ${colIdx} (${lastSectionHeading})`
                         : `ย่อหน้าที่ ${pIdx + 1} (${lastSectionHeading})`;
@@ -3086,7 +3184,7 @@
         }
 
         // ============================================================================
-        // ขั้นตอนที่ 2: อัปโหลดไฟล์เคสหลายไฟล์ & ดึงลิงก์ Google Drive
+        // ขั้นตอนที่ 2: อัปโหลดไฟล์เคสหลายไฟล์ + ปุ่มล้างไฟล์ทั้งหมดที่ลื่นไหลไม่ค้าง
         // ============================================================================
         const caseFilesInput = document.getElementById("caseFilesInput");
         const caseDropzone = document.getElementById("caseDropzone");
@@ -3128,7 +3226,9 @@
                 }
                 const mime = file.type || guessMimeType(file.name);
                 const isImage = mime.startsWith("image/");
-                const previewUrl = isImage ? URL.createObjectURL(file) : null;
+                // สร้าง Thumbnail เฉพาะ 16 ไฟล์แรกเพื่อไม่ให้เบราว์เซอร์ค้างเวลาอัปโหลดเยอะๆ
+                const shouldCreatePreview = isImage && appState.caseFiles.length < 16;
+                const previewUrl = shouldCreatePreview ? URL.createObjectURL(file) : null;
                 appState.caseFiles.push({
                     id: `cf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                     name: file.name,
@@ -3148,36 +3248,64 @@
                 "ยืนยันการลบไฟล์ข้อมูลเคส",
                 `คุณต้องการลบไฟล์ "${target?.name || "รายการนี้"}" ออกจากรายการจริงๆ ใช่หรือไม่?`,
                 () => {
+                    if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
                     appState.caseFiles = appState.caseFiles.filter(f => f.id !== id);
                     renderCaseFilesGrid();
                 }
             );
         };
 
+        window.clearAllCaseFilesConfirm = function() {
+            if (!requireAuthAction()) return;
+            if (appState.caseFiles.length === 0) return;
+            requestDeleteConfirmation(
+                "ยืนยันการล้างไฟล์ข้อมูลเคสทั้งหมด",
+                `คุณต้องการล้างไฟล์ข้อมูลเคสทั้งหมด (${appState.caseFiles.length} ไฟล์) ออกจากช่องอัปโหลดจริงๆ ใช่หรือไม่?`,
+                () => {
+                    appState.caseFiles.forEach(item => {
+                        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+                    });
+                    appState.caseFiles = [];
+                    document.getElementById("driveLinkInput").value = "";
+                    renderCaseFilesGrid();
+                    showMessage("ล้างรายการไฟล์ข้อมูลเคสทั้งหมดเรียบร้อยแล้วครับ", "info");
+                }
+            );
+        };
+
         function renderCaseFilesGrid() {
+            const wrap = document.getElementById("previewGridWrap");
             const grid = document.getElementById("previewGrid");
             const badge = document.getElementById("filesCountBadge");
-            badge.textContent = `${appState.caseFiles.length} ไฟล์`;
+            const clearBtn = document.getElementById("clearAllCaseFilesBtn");
+            const summaryInfo = document.getElementById("previewSummaryInfo");
 
-            if (appState.caseFiles.length === 0) {
-                grid.classList.add("hidden");
+            const count = appState.caseFiles.length;
+            badge.textContent = `${count} ไฟล์`;
+            clearBtn?.classList.toggle("hidden", count === 0);
+
+            if (count === 0) {
+                wrap?.classList.add("hidden");
                 grid.innerHTML = "";
                 return;
             }
 
-            grid.classList.remove("hidden");
+            wrap?.classList.remove("hidden");
+            if (summaryInfo) {
+                summaryInfo.textContent = `รายการไฟล์ข้อมูลเคสทั้งหมด ${count} ไฟล์ (เลื่อนดูหรือกดล้างไฟล์ทั้งหมดได้)`;
+            }
+
             grid.innerHTML = appState.caseFiles.map(item => `
-                <div class="relative group rounded-2xl bg-white border border-black/10 p-2 shadow-2xs flex flex-col justify-between">
-                    <button type="button" onclick="removeCaseFile('${item.id}')" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[#FF3B30] text-white text-xs font-bold shadow-sm opacity-90 hover:opacity-100 z-10 flex items-center justify-center">✕</button>
-                    <div class="h-24 rounded-xl bg-[#F5F5F7] overflow-hidden flex items-center justify-center">
+                <div class="relative rounded-xl bg-white border border-black/10 p-1.5 shadow-2xs flex flex-col justify-between">
+                    <button type="button" onclick="removeCaseFile('${item.id}')" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#FF3B30] text-white text-[10px] font-bold shadow-xs z-10 flex items-center justify-center" title="ลบไฟล์นี้">✕</button>
+                    <div class="h-14 rounded-lg bg-[#F5F5F7] overflow-hidden flex items-center justify-center">
                         ${item.previewUrl
-                            ? `<img src="${item.previewUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">`
-                            : `<span class="text-xs font-bold text-[#0071E3] uppercase px-2 text-center">${escapeHtml((item.name.split(".").pop() || "FILE").slice(0, 6))}</span>`
+                            ? `<img src="${item.previewUrl}" loading="lazy" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">`
+                            : `<span class="text-[10px] font-bold text-[#0071E3] uppercase px-1 text-center">${escapeHtml((item.name.split(".").pop() || "FILE").slice(0, 5))}</span>`
                         }
                     </div>
-                    <div class="pt-1.5 px-0.5">
-                        <p class="text-[11px] font-medium text-[#1D1D1F] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
-                        <span class="text-[9px] text-[#86868B]">${item.source === "drive" ? "Google Drive" : "ในเครื่อง"}</span>
+                    <div class="pt-1 px-0.5">
+                        <p class="text-[10px] font-medium text-[#1D1D1F] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
                     </div>
                 </div>
             `).join("");
@@ -3195,8 +3323,8 @@
             const origText = btn.textContent;
             btn.disabled = true;
             btn.textContent = "กำลังดึงไฟล์...";
-            document.getElementById("progressSection").classList.remove("hidden");
-            appendLog("กำลังเชื่อมต่อและตรวจสอบลิงก์ Google Drive...");
+            setProgress(5, "กำลังเชื่อมต่อลิงก์ Google Drive...");
+            appendLog("กำลังตรวจสอบลิงก์ Google Drive...");
 
             try {
                 const folderMatch = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
@@ -3271,7 +3399,7 @@
                 const folderPageUrl = `https://drive.google.com/drive/folders/${folderId}`;
                 const html = await fetchWithCorsFallback(folderPageUrl, false);
                 const idMatches = [...html.matchAll(/\["([a-zA-Z0-9_-]{25,45})"/g)].map(m => m[1]);
-                const uniqueIds = [...new Set(idMatches)].filter(id => id !== folderId).slice(0, 25);
+                const uniqueIds = [...new Set(idMatches)].filter(id => id !== folderId).slice(0, 30);
                 items = uniqueIds.map((id, idx) => ({
                     id,
                     name: `Drive_File_${idx + 1}.jpg`,
@@ -3283,25 +3411,28 @@
                 throw new Error("ไม่พบไฟล์ในโฟลเดอร์นี้ กรุณาตรวจสอบสิทธิ์การแชร์ 'ทุกคนที่มีลิงก์'");
             }
 
-            appendLog(`พบไฟล์ทั้งหมด ${items.length} รายการในโฟลเดอร์ กำลังดาวน์โหลดทีละไฟล์...`);
+            appendLog(`พบไฟล์ทั้งหมด ${items.length} รายการ กำลังดึงข้อมูล...`);
             let loadedCount = 0;
 
-            for (const item of items) {
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
                 try {
                     const blob = await downloadDriveItemBlob(item.id, item.mimeType, keys[0]);
                     if (blob && blob.size > 200) {
                         const finalMime = blob.type && blob.type !== "application/octet-stream" ? blob.type : (item.mimeType || "image/jpeg");
                         const isImage = finalMime.startsWith("image/");
                         const fileObj = new File([blob], item.name, { type: finalMime });
+                        const shouldCreatePreview = isImage && appState.caseFiles.length < 16;
                         appState.caseFiles.push({
-                            id: `cf_drv_${item.id}_${Date.now()}`,
+                            id: `cf_drv_${item.id}_${Date.now()}_${i}`,
                             name: item.name,
                             mimeType: finalMime,
                             fileObj,
-                            previewUrl: isImage ? URL.createObjectURL(fileObj) : null,
+                            previewUrl: shouldCreatePreview ? URL.createObjectURL(fileObj) : null,
                             source: "drive"
                         });
                         loadedCount++;
+                        setProgress(Math.round(((i + 1) / items.length) * 100), `กำลังเตรียมข้อมูล (${loadedCount}/${items.length} ไฟล์)...`);
                         appendLog(`ดึงสำเร็จ (${loadedCount}/${items.length}): ${item.name}`);
                     }
                 } catch (e) {
@@ -3312,6 +3443,7 @@
             if (loadedCount === 0) {
                 throw new Error("ไม่สามารถดาวน์โหลดไฟล์จากโฟลเดอร์ได้ กรุณาตรวจสอบสิทธิ์การแชร์");
             }
+            setProgress(100, `ดึงไฟล์สำเร็จครบ ${loadedCount} รายการ!`);
             showMessage(`ดึงรูปภาพและไฟล์จากโฟลเดอร์ Google Drive สำเร็จ ${loadedCount} ไฟล์!`, "success");
         }
 
@@ -3360,6 +3492,7 @@
                 previewUrl: finalMime.startsWith("image/") ? URL.createObjectURL(fileObj) : null,
                 source: "drive"
             });
+            setProgress(100, `ดึงไฟล์ "${fileName}" สำเร็จ!`);
             appendLog(`ดึงไฟล์เดี่ยวสำเร็จ: ${fileName}`);
             showMessage(`ดึงไฟล์ "${fileName}" จาก Google Drive สำเร็จ!`, "success");
         }
@@ -3392,7 +3525,7 @@
         }
 
         // ============================================================================
-        // ขั้นตอนที่ 3: วิเคราะห์ด้วย Gemini AI และสร้างคำแนะนำการดูแลรักษา + ยา
+        // ขั้นตอนที่ 3: วิเคราะห์ข้อมูลครบถ้วนทุกจุดด้วย Gemini AI
         // ============================================================================
         document.getElementById("startProcessBtn").addEventListener("click", async () => {
             if (!requireAuthAction()) return;
@@ -3418,8 +3551,8 @@
             btn.disabled = true;
             document.getElementById("driveSavedBanner")?.classList.add("hidden");
             document.getElementById("logContainer").innerHTML = "";
-            setProgress(10, "กำลังเตรียมไฟล์และปรับขนาดให้ประหยัด Token...");
-            appendLog("เริ่มต้นประมวลผลข้อมูลผู้ป่วย...");
+            setProgress(8, "กำลังเตรียมข้อมูลไฟล์ทั้งหมด...");
+            appendLog("เริ่มต้นเตรียมข้อมูลเคสผู้ป่วย...");
 
             try {
                 const enhanceEnabled = document.getElementById("enhanceToggle").checked;
@@ -3447,12 +3580,14 @@
                         contentParts.push({ text: `ข้อมูลเคสจากเอกสาร Word (${item.name}):\n${extractedDocxTxt}` });
                     } else if (item.mimeType.startsWith("image/")) {
                         const compressedB64 = await compressImageForAi(item.fileObj, enhanceEnabled);
+                        contentParts.push({ text: `[ภาพข้อมูลเคสที่ ${i + 1}: ${item.name}]` });
                         contentParts.push({ inlineData: { mimeType: "image/jpeg", data: compressedB64 } });
                     } else {
                         const b64 = await fileToBase64(item.fileObj);
+                        contentParts.push({ text: `[เอกสารเคสที่ ${i + 1}: ${item.name}]` });
                         contentParts.push({ inlineData: { mimeType: item.mimeType || "application/pdf", data: b64 } });
                     }
-                    setProgress(15 + Math.round(((i + 1) / appState.caseFiles.length) * 25), `เตรียมข้อมูลไฟล์ ${i + 1}/${appState.caseFiles.length}...`);
+                    setProgress(12 + Math.round(((i + 1) / appState.caseFiles.length) * 30), `กำลังเตรียมข้อมูล (${i + 1}/${appState.caseFiles.length})...`);
                 }
 
                 const refCaseId = document.getElementById("referenceCaseSelect").value;
@@ -3465,33 +3600,33 @@
                     : "";
 
                 const slotsInstruction = appState.isDocxTemplate && appState.slots.length > 0
-                    ? `รายการช่องกรอกในแบบฟอร์ม (${appState.slots.length} จุด รูปแบบ id|หัวข้อ|ตำแหน่ง):\n${appState.slots.map(s => `${s.id}|${s.context.slice(0, 60)}|${s.targetLocation.slice(0, 45)}`).join("\n")}`
+                    ? `รายการช่องกรอกทั้งหมดในแบบฟอร์ม (${appState.slots.length} จุด รูปแบบ id|หัวข้อและบริบท|ตำแหน่งในฟอร์ม):\n${appState.slots.map(s => `${s.id}|${s.context}|${s.targetLocation}`).join("\n")}`
                     : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับอย่างละเอียดถี่ถ้วน แล้วสร้างรายการคำตอบให้ครบทุกช่องโดยไม่ตกหล่น (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
 ${getRealTimeThaiContext()}
-จงตรวจดูแบบฟอร์มทุกช่องอย่างละเอียด และวิเคราะห์ข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ และคำสั่งการรักษาที่แนบมานี้ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น (ห้ามใส่อิโมจิหรือคำพูดเล่นในข้อความใดๆ ทั้งสิ้น):
+จงอ่านและดึงข้อมูลทั้งหมดจากชาร์ตผู้ป่วย รูปถ่ายลายมือ ผลตรวจทางห้องปฏิบัติการ สัญญาณชีพ ประวัติการเจ็บป่วย และคำสั่งการรักษาที่แนบมานี้ **ทุกบรรทัด ทุกตัวเลข และทุกรายละเอียดอย่างครบถ้วนสมบูรณ์ที่สุด** ห้ามตัดทอนหรือข้ามข้อมูลสำคัญ แล้วตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น (ห้ามใส่อิโมจิหรือคำพูดเล่นในข้อความใดๆ ทั้งสิ้น):
 ${slotsInstruction}
 ${refPromptText}
 
-กฎการกรอกข้อมูล:
-1. ต้องตรวจดูทุกช่องในแบบฟอร์มอย่างครบถ้วน ห้ามข้ามช่องว่างหรือช่องในตาราง
-2. ระบุ "targetLocation" ให้ชัดเจนว่าคำตอบนี้จะเอาไปเติมลงตรงไหนของแบบฟอร์ม
-3. ถ้าข้อมูลชัดเจน ให้ระบุค่าที่ถูกต้องครบถ้วนตามหลักการพยาบาล และตั้งค่า "uncertain": false
-4. ถ้าลายมืออ่านยาก ข้อมูลกำกวม ไม่พบในเอกสาร หรือต้องให้ผู้ใช้งานตรวจสอบซ้ำ ให้ตั้งค่า "uncertain": true (ระบบจะไฮไลท์สีแดงให้ตรวจสอบ)
-5. ระบุ "citation" ว่าข้อมูลแต่ละข้อดึงมาจากไฟล์ชื่ออะไร หน้าไหน หรือส่วนใดของชาร์ต
-6. สรุปข้อมูลภาพรวมของเคสใน "caseSummary" (ชื่อคนไข้, อาการสำคัญ/การวินิจฉัย, การรักษาและยาที่ได้รับ, สิ่งที่ดำเนินการวันนี้)
-7. วิเคราะห์ "careRecommendation" เพื่อแนะนำแนวทางการดูแลรักษาผู้ป่วยรายนี้:
-   - "nursingCare": กิจกรรมการดูแลรักษาและการพยาบาลที่ควรปฏิบัติอย่างชัดเจน
+กฎเหล็กในการดึงข้อมูลและกรอกแบบฟอร์ม:
+1. **ต้องดึงข้อมูลมาใส่ให้ครบถ้วนตามที่มีในเอกสารทั้งหมด**: ทั้งข้อมูลทั่วไป (ชื่อ อายุ เพศ HN AN เตียง วอร์ด วันที่), อาการสำคัญ (CC), ประวัติการเจ็บป่วยปัจจุบัน (PI), ประวัติอดีต/แพ้ยา (PH), การตรวจร่างกาย, สัญญาณชีพ (V/S: T, P, R, BP, SpO2, น้ำหนัก, ส่วนสูง), ผลตรวจทางห้องปฏิบัติการ (Lab พร้อมค่าตัวเลขและหน่วย), การวินิจฉัยโรค (Diagnosis), แผนการรักษาและยาทั้งหมด (ชื่อยา ขนาดยา วิธีให้ ความถี่), และแผนการพยาบาล (ข้อวินิจฉัยการพยาบาล ข้อมูลสนับสนุน วัตถุประสงค์ เกณฑ์การประเมิน กิจกรรมการพยาบาล เหตุผล และการประเมินผล)
+2. **กรอกให้ตรงช่องและครบทุกจุดในแบบฟอร์ม**: ตอบให้ตรงกับ id และหัวข้อของแต่ละช่องในแบบฟอร์ม หากหัวข้อไหนเป็นตารางวางแผนการพยาบาล ให้เขียนเนื้อหาทางการพยาบาลให้ครบถ้วนสมบูรณ์สอดคล้องกับข้อมูลจริงของผู้ป่วยรายนี้
+3. **ความมั่นใจและการไฮไลท์สีแดง**:
+   - ถ้ามีข้อมูลปรากฏในเอกสารชัดเจน หรือสังเคราะห์ได้ตรงตามข้อมูลจริงของคนไข้ ให้ตั้งค่า "uncertain": false
+   - เฉพาะจุดที่ลายมืออ่านไม่ออกจริงๆ หรือไม่พบข้อมูลในเอกสารเลย ให้ระบุค่าที่ใกล้เคียงหรือ "[ไม่พบข้อมูลในเอกสาร]" และตั้งค่า "uncertain": true
+4. **แหล่งอ้างอิง ("citation")**: ระบุชื่อไฟล์หรือหน้าที่พบข้อมูลนั้นอย่างชัดเจนทุกข้อ
+5. **สรุปภาพรวม ("caseSummary")** และ **คำแนะนำการดูแลรักษา ("careRecommendation")**:
+   - "nursingCare": กิจกรรมการดูแลรักษาและการพยาบาลที่ควรปฏิบัติอย่างละเอียด
    - "medicationGuide": รายชื่อยา ขนาดยา (mg/มื้อ) ความถี่ และวิธีรับประทานยาที่เหมาะสมตามแผนการรักษาและน้ำหนักตัวผู้ป่วย`;
 
                 contentParts.push({ text: prompt });
 
-                setProgress(50, "กำลังวิเคราะห์ข้อมูลและสร้างคำแนะนำการดูแลรักษา...");
+                setProgress(52, "กำลังวิเคราะห์ข้อมูลและกรอกคำตอบลงแบบฟอร์ม...");
 
                 const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel, contentParts);
 
-                setProgress(80, "กำลังเขียนคำตอบลงในไฟล์ Word (.docx)...");
+                setProgress(82, "กำลังประกอบไฟล์ Word (.docx)...");
                 appendLog("กำลังจัดเรียงคำตอบลงแบบฟอร์มต้นฉบับและสร้างไฟล์สรุป...");
 
                 appState.filledResults = (aiJson.fields || []).map((f, i) => {
@@ -3525,8 +3660,8 @@ ${refPromptText}
                 await saveCurrentCaseToHistory();
 
                 if (appState.googleAccessToken && document.getElementById("autoSaveToDriveCheck")?.checked) {
-                    setProgress(92, "กำลังบันทึกไฟล์ Word ทั้ง 2 แบบลง Google Drive...");
-                    appendLog("กำลังอัปโหลดไฟล์ผลลัพธ์ลงโฟลเดอร์ฐานข้อมูล Google Drive...");
+                    setProgress(93, "กำลังบันทึกไฟล์ Word ลง Google Drive...");
+                    appendLog("กำลังอัปโหลดไฟล์ผลลัพธ์ลง Google Drive...");
                     const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
                     const patientSafe = (appState.extractedCaseMeta?.patientName || "Patient").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
                     const targetFolder = appState.selectedDriveFolderId || driveDbFolderId;
@@ -3544,7 +3679,7 @@ ${refPromptText}
                     }
                 }
 
-                setProgress(100, "ประมวลผลเสร็จสมบูรณ์ 100%");
+                setProgress(100, "เสร็จสมบูรณ์ 100%");
                 appendLog("สำเร็จ! ข้อมูลทั้งหมดถูกบันทึกเข้าแฟ้มประวัติเรียบร้อยแล้ว");
                 renderResultsSection();
             } catch (err) {
@@ -3578,7 +3713,7 @@ ${refPromptText}
                 for (let idx = 0; idx < keysList.length; idx++) {
                     const apiKey = keysList[idx];
                     try {
-                        appendLog(`กำลังส่งข้อมูลไปยังโมเดล ${modelName} (คีย์ที่ ${idx + 1})...`);
+                        appendLog(`ส่งข้อมูลไปยังโมเดล ${modelName} (คีย์ที่ ${idx + 1})...`);
                         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
                         const payload = {
                             contents: [{ role: "user", parts }],
@@ -3637,7 +3772,7 @@ ${refPromptText}
                             const errMsg = data.error?.message || `HTTP ${res.status}`;
                             lastError = new Error(errMsg);
                             if (res.status === 429 || res.status === 403 || res.status === 404 || res.status === 503) {
-                                appendLog(`โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ติดโควต้าหรือชั่วคราว กำลังสลับช่องทางสำรองอัตโนมัติ...`);
+                                appendLog(`โมเดล ${modelName} (คีย์ที่ ${idx + 1}) ติดโควต้า กำลังสลับช่องทางสำรอง...`);
                                 continue;
                             }
                             throw lastError;
@@ -3659,7 +3794,79 @@ ${refPromptText}
                 const wNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
                 const paragraphs = Array.from(xmlClone.getElementsByTagNameNS(wNs, "p"));
 
+                // จัดกลุ่มช่องย่อยที่อยู่ในย่อหน้าเดียวกัน (replace_inline_multi)
+                const multiSlotsByPIdx = new Map();
                 appState.slots.forEach((slot, idx) => {
+                    const resItem = appState.filledResults.find(r => r.id === slot.id) || appState.filledResults[idx];
+                    if (!resItem) return;
+                    if (slot.mode === "replace_inline_multi") {
+                        if (!multiSlotsByPIdx.has(slot.pIdx)) multiSlotsByPIdx.set(slot.pIdx, []);
+                        multiSlotsByPIdx.get(slot.pIdx).push({ slot, resItem });
+                    }
+                });
+
+                multiSlotsByPIdx.forEach((group, pIdx) => {
+                    const p = paragraphs[pIdx];
+                    if (!p) return;
+                    const existingRPr = p.getElementsByTagNameNS(wNs, "rPr")[0];
+                    const fullText = Array.from(p.getElementsByTagNameNS(wNs, "t")).map(t => t.textContent).join("");
+                    // ลบ run เดิมในย่อหน้านั้นแล้วเขียนใหม่พร้อมเติมทุกช่องย่อยเรียงตามลำดับ
+                    Array.from(p.getElementsByTagNameNS(wNs, "r")).forEach(r => r.remove());
+
+                    let cursor = 0;
+                    const blankRegex = /(\.{2,}|_{2,}|…+|\[\s*\]|\(\s*\)|☐|□)/g;
+                    let match;
+                    let itemIdx = 0;
+                    while ((match = blankRegex.exec(fullText)) !== null && itemIdx < group.length) {
+                        const prefixText = fullText.slice(cursor, match.index);
+                        if (prefixText) {
+                            const rLabel = xmlClone.createElementNS(wNs, "w:r");
+                            if (existingRPr) rLabel.appendChild(existingRPr.cloneNode(true));
+                            const tLabel = xmlClone.createElementNS(wNs, "w:t");
+                            tLabel.setAttribute("xml:space", "preserve");
+                            tLabel.textContent = prefixText;
+                            rLabel.appendChild(tLabel);
+                            p.appendChild(rLabel);
+                        }
+
+                        const { resItem } = group[itemIdx++];
+                        const rAns = xmlClone.createElementNS(wNs, "w:r");
+                        const rPrAns = existingRPr ? existingRPr.cloneNode(true) : xmlClone.createElementNS(wNs, "w:rPr");
+                        if (resItem.uncertain) {
+                            let colorEl = rPrAns.getElementsByTagNameNS(wNs, "color")[0];
+                            if (!colorEl) {
+                                colorEl = xmlClone.createElementNS(wNs, "w:color");
+                                rPrAns.appendChild(colorEl);
+                            }
+                            colorEl.setAttributeNS(wNs, "w:val", "FF0000");
+                        }
+                        if (!rPrAns.getElementsByTagNameNS(wNs, "b")[0]) {
+                            rPrAns.appendChild(xmlClone.createElementNS(wNs, "w:b"));
+                        }
+                        rAns.appendChild(rPrAns);
+                        const tAns = xmlClone.createElementNS(wNs, "w:t");
+                        tAns.setAttribute("xml:space", "preserve");
+                        tAns.textContent = ` ${resItem.answer} `;
+                        rAns.appendChild(tAns);
+                        p.appendChild(rAns);
+
+                        cursor = match.index + match[0].length;
+                    }
+                    const suffixText = fullText.slice(cursor);
+                    if (suffixText) {
+                        const rEnd = xmlClone.createElementNS(wNs, "w:r");
+                        if (existingRPr) rEnd.appendChild(existingRPr.cloneNode(true));
+                        const tEnd = xmlClone.createElementNS(wNs, "w:t");
+                        tEnd.setAttribute("xml:space", "preserve");
+                        tEnd.textContent = suffixText;
+                        rEnd.appendChild(tEnd);
+                        p.appendChild(rEnd);
+                    }
+                });
+
+                // เติมช่องเดี่ยวและช่องตารางปกติ
+                appState.slots.forEach((slot, idx) => {
+                    if (slot.mode === "replace_inline_multi") return;
                     const resItem = appState.filledResults.find(r => r.id === slot.id) || appState.filledResults[idx];
                     if (!resItem) return;
                     const p = paragraphs[slot.pIdx];
