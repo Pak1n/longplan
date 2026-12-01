@@ -249,27 +249,27 @@
         <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
             <button type="button" onclick="toggleSideDrawer(false); openAuthModalWithMode('login')" class="w-full p-3.5 rounded-2xl bg-[#F5F9FF] hover:bg-[#E8F2FF] border border-[#0071E3]/15 text-left flex items-center justify-between transition">
                 <div class="min-w-0">
-                    <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน & แอดมิน</p>
+                    <p class="text-[11px] text-[#0071E3] font-semibold">บัญชีผู้ใช้งาน</p>
                     <p id="drawerUserLabel" class="text-sm font-bold text-[#1D1D1F] truncate mt-0.5">เข้าสู่ระบบ</p>
                 </div>
                 <span class="text-[#0071E3] text-sm font-bold">›</span>
             </button>
 
             <div class="pt-1 space-y-1.5">
-                <button type="button" onclick="toggleSideDrawer(false); openCaseHistoryModal()" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openCaseHistoryModal())" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center justify-between transition">
                     <span class="flex items-center gap-2.5"><span>🗂️</span><span>แฟ้มประวัติเคสผู้ป่วย</span></span>
                     <span id="savedCasesCountBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0071E3] text-white">0</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); openNurseCalcModal()" class="w-full px-4 py-3 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseCalcModal())" class="w-full px-4 py-3 rounded-2xl bg-[#E8F8EE]/80 hover:bg-[#D5F2E0] text-[#1B6B32] text-sm font-semibold flex items-center gap-2.5 transition border border-[#34C759]/20">
                     <span>🧮</span><span>คำนวณยาเด็ก & IV Drop</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); toggleNurseChat(true)" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
-                    <span>🐱</span><span>แชทถามน้องเนิส (AI)</span>
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => toggleNurseChat(true))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                    <span>🐱</span><span>ปรึกษาน้องเนิส (เต็มจอ)</span>
                 </button>
 
-                <button type="button" onclick="toggleSideDrawer(false); openNurseTycoonModal()" class="w-full px-4 py-3 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
+                <button type="button" onclick="toggleSideDrawer(false); requireAuthAction(() => openNurseTycoonModal())" class="w-full px-4 py-3 rounded-2xl bg-[#FFF4E5] hover:bg-[#FFE4BD] text-[#B25E00] text-sm font-semibold flex items-center gap-2.5 transition border border-[#FF9500]/20">
                     <span>🎮</span><span>เกมพยาบาลไทคูน (แก้เบื่อ)</span>
                 </button>
 
@@ -277,19 +277,46 @@
                     <span class="flex items-center gap-2.5"><span id="themeToggleIcon">🌙</span><span id="themeToggleText">โหมดกลางคืน (Dark Mode)</span></span>
                 </button>
 
-                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); openModalById('settingsModal')" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
+                <button type="button" id="openSettingsBtn" onclick="toggleSideDrawer(false); requireAuthAction(() => openModalById('settingsModal'))" class="w-full px-4 py-3 rounded-2xl bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-sm font-semibold flex items-center gap-2.5 transition">
                     <span>⚙️</span><span>ตั้งค่า API Key & ระบบซิงค์</span>
                 </button>
             </div>
         </div>
 
-        <div class="p-4 border-t border-black/5 text-center text-[11px] text-[#86868B]">
-            Med Plan Studio • น้องเนิสพร้อมช่วย
+        <!-- ล่างสุดของแถบสามขีด: ปุ่มแอดมินขนาดเล็กไม่เป็นจุดสังเกต -->
+        <div class="p-3.5 border-t border-black/5 flex items-center justify-between text-[11px] text-[#86868B]">
+            <span>Med Plan Studio</span>
+            <button type="button" onclick="toggleSideDrawer(false); loginAdminViaGoogleOnly()" class="text-[10px] text-[#86868B]/60 hover:text-[#1D1D1F] px-2 py-0.5 rounded transition">
+                ผู้ดูแลระบบ
+            </button>
         </div>
     </aside>
 
-    <!-- เนื้อหาหลัก -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
+    <!-- หน้าจอต้อนรับ & บังคับเข้าสู่ระบบก่อนใช้งานทุกสิ่ง -->
+    <section id="authGateLockScreen" class="flex-1 max-w-lg w-full mx-auto px-4 py-14 sm:py-20 flex flex-col items-center justify-center text-center">
+        <div class="apple-card w-full p-7 sm:p-9 space-y-5 border border-black/10">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#30B0C7] text-white mx-auto flex items-center justify-center shadow-md">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Med Plan Studio</h1>
+                <p class="text-xs sm:text-sm text-[#86868B] leading-relaxed">
+                    กรุณาเข้าสู่ระบบด้วยบัญชีผู้ใช้งานที่ได้รับอนุญาตก่อนเริ่มใช้งานระบบบันทึกและวิเคราะห์ข้อมูลผู้ป่วย
+                </p>
+            </div>
+            <div class="pt-1">
+                <button type="button" onclick="openAuthModalWithMode('login')" class="apple-btn-primary w-full py-3.5 px-6 text-sm sm:text-base font-semibold">
+                    🔑 เข้าสู่ระบบเพื่อเริ่มใช้งาน
+                </button>
+            </div>
+            <p class="text-[11px] text-[#86868B]">หากยังไม่มีบัญชี กรุณาติดต่อแอดมินเพื่อขอรับชื่อผู้ใช้งานและรหัสผ่าน</p>
+        </div>
+    </section>
+
+    <!-- เนื้อหาหลัก (ปลดล็อกเมื่อเข้าสู่ระบบแล้วเท่านั้น) -->
+    <main id="authenticatedMainApp" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
 
         <!-- ส่วนหัวแนะนำ -->
         <section class="text-center max-w-2xl mx-auto space-y-3 pb-2">
@@ -303,14 +330,6 @@
             <p class="text-[15px] sm:text-[17px] text-[#86868B] font-normal leading-relaxed">
                 อัปโหลดแบบฟอร์มและภาพถ่ายลายมือจากชาร์ตผู้ป่วย ประมวลผลผ่าน AI แล้วบันทึกลงแฟ้มประวัติอัตโนมัติพร้อม<span class="text-[#FF3B30] font-medium">ไฮไลท์สีแดง</span>จุดตรวจสอบ
             </p>
-            <div id="heroAuthActionBar" class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-                <button type="button" onclick="openAuthModalWithMode('login')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-xs transition">
-                    🔑 เข้าสู่ระบบผู้ใช้งาน
-                </button>
-                <button type="button" onclick="loginAdminViaGoogleOnly()" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] hover:bg-black text-white shadow-xs transition">
-                    👑 แอดมิน
-                </button>
-            </div>
         </section>
 
         <!-- แถบควบคุม Google Drive Server (แสดงเฉพาะเมื่อล็อกอินแอดมินเท่านั้น) -->
@@ -711,103 +730,9 @@
 
     </main>
 
-    <!-- วิดเจ็ตแชทน้องเนิส -->
-    <div id="nurseChatWidget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
-        <div id="nurseChatWindow" class="hidden mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[78vh] bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-black/10 flex flex-col overflow-hidden transition-all duration-300">
-            <div class="px-4 py-3.5 bg-gradient-to-r from-[#0071E3] to-[#30B0C7] text-white flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-white p-1 shadow-xs flex items-center justify-center shrink-0">
-                        <svg viewBox="0 0 64 64" class="w-full h-full">
-                            <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5" stroke-linejoin="round"/>
-                            <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round"/>
-                            <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
-                            <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
-                            <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
-                            <circle cx="25" cy="36" r="2.8" fill="#1D1D1F"/>
-                            <circle cx="39" cy="36" r="2.8" fill="#1D1D1F"/>
-                            <circle cx="26" cy="35" r="1" fill="#FFFFFF"/>
-                            <circle cx="40" cy="35" r="1" fill="#FFFFFF"/>
-                            <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                            <ellipse cx="44" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
-                            <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
-                            <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <h3 class="font-bold text-sm sm:text-base leading-tight">น้องเนิส (Nong Nurse)</h3>
-                            <span class="w-2 h-2 rounded-full bg-[#34C759] ring-2 ring-white"></span>
-                        </div>
-                        <p class="text-[11px] text-white/90">ผู้ช่วยพยาบาลเหมียว • ถามได้ทุกเรื่องเมี๊ยว~</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1">
-                    <button type="button" id="clearChatBtn" class="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition" title="ล้างประวัติแชท">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                    </button>
-                    <button type="button" onclick="toggleNurseChat(false)" class="p-1.5 rounded-full hover:bg-white/20 text-white transition" title="ปิดหน้าต่างแชท">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="px-3 py-2 bg-[#F5F5F7] border-b border-black/5 flex gap-1.5 overflow-x-auto shrink-0">
-                <button type="button" onclick="sendQuickPrompt('อธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละจุดคืออะไร ไม่ชัดเจนตรงไหน และควรตรวจสอบอย่างไร?')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] whitespace-nowrap transition shrink-0">
-                    🔴 อธิบายจุดสีแดง
-                </button>
-                <button type="button" onclick="sendQuickPrompt('ช่วยสรุปข้อมูลสำคัญของเคสนี้ (อาการสำคัญ, การวินิจฉัย, ยาที่ได้รับ และผล Lab ที่ผิดปกติ) แบบเข้าใจง่าย')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] whitespace-nowrap transition shrink-0">
-                    🩺 สรุปเคส & Lab
-                </button>
-                <button type="button" onclick="sendQuickPrompt('จากข้อมูลเคสผู้ป่วยคนนี้ ควรตั้งข้อวินิจฉัยการพยาบาล (Nursing Diagnosis) อะไรบ้าง เรียงตามลำดับความสำคัญ')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-[#1D1D1F] hover:bg-black/5 whitespace-nowrap transition shrink-0 border border-black/5">
-                    📋 ข้อวินิจฉัยการพยาบาล
-                </button>
-            </div>
-
-            <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 bg-[#F5F5F7]/50">
-                <div class="flex items-start gap-2.5">
-                    <div class="w-7 h-7 rounded-full bg-white border border-black/10 p-0.5 shrink-0 mt-0.5 shadow-2xs">
-                        <svg viewBox="0 0 64 64" class="w-full h-full">
-                            <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="3"/>
-                            <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="3"/>
-                            <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
-                            <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
-                            <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
-                            <circle cx="25" cy="36" r="3" fill="#1D1D1F"/>
-                            <circle cx="39" cy="36" r="3" fill="#1D1D1F"/>
-                            <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
-                            <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="2"/>
-                        </svg>
-                    </div>
-                    <div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%]">
-                        สวัสดีค่า! <strong>น้องเนิส</strong> รายงานตัวค่ะ เมี๊ยว~ 🐱✨<br>
-                        สงสัยจุดไหนในชาร์ตผู้ป่วย ยา ผล Lab หรือจุดที่ไฮไลท์สีแดง พิมพ์ถามหรือแนบไฟล์ให้น้องเนิสช่วยดูได้เลยนะคะ!
-                    </div>
-                </div>
-            </div>
-
-            <div id="chatAttachedList" class="hidden px-3 py-1.5 bg-white border-t border-black/5 flex flex-wrap gap-1.5 shrink-0"></div>
-
-            <div class="p-2.5 bg-white border-t border-black/10 flex items-end gap-1.5 shrink-0">
-                <label class="p-2 rounded-full hover:bg-[#F5F5F7] text-[#86868B] hover:text-[#0071E3] cursor-pointer transition shrink-0" title="แนบไฟล์หรือรูปภาพให้น้องเนิสช่วยดู">
-                    <input type="file" id="chatFileInput" multiple class="hidden">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
-                    </svg>
-                </label>
-                <textarea id="chatInput" rows="1" placeholder="ถามน้องเนิสตรงนี้เลยค่ะ เมี๊ยว..." class="flex-1 px-3.5 py-2 rounded-2xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-xs sm:text-sm resize-none max-h-24"></textarea>
-                <button type="button" id="sendChatBtn" class="p-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-xs transition shrink-0" title="ส่งข้อความ">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <button type="button" onclick="toggleNurseChat()" class="group flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-white hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
+    <!-- วิดเจ็ตปุ่มลอยเรียกน้องเนิส (แสดงเฉพาะเมื่อเข้าสู่ระบบแล้ว) -->
+    <div id="nurseChatFloatingTrigger" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+        <button type="button" onclick="requireAuthAction(() => toggleNurseChat(true))" class="group flex items-center gap-2.5 pl-2.5 pr-4 py-2 rounded-full bg-white/95 backdrop-blur-xl hover:bg-[#F5F9FF] shadow-xl border border-black/10 transition-all hover:scale-105 active:scale-95">
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FFE5B4] to-[#FFD280] p-1 border border-[#FFB347] flex items-center justify-center shadow-2xs relative">
                 <svg viewBox="0 0 64 64" class="w-full h-full">
                     <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5"/>
@@ -825,10 +750,124 @@
                 <span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#34C759] ring-2 ring-white"></span>
             </div>
             <div class="text-left">
-                <p class="text-xs font-bold text-[#1D1D1F] leading-tight">ถามน้องเนิส</p>
-                <p class="text-[10px] text-[#86868B]">ผู้ช่วยแมวพยาบาล</p>
+                <p class="text-xs font-bold text-[#1D1D1F] leading-tight">ปรึกษาน้องเนิส</p>
+                <p class="text-[10px] text-[#86868B]">AI ผู้ช่วยพยาบาล</p>
             </div>
         </button>
+    </div>
+
+    <!-- หน้าต่างแชทน้องเนิส แบบเต็มหน้าจอ (Full-Screen Modern Consultation UI) -->
+    <div id="nurseChatWindow" class="hidden fixed inset-0 z-50 bg-[#F5F5F7] flex flex-col overflow-hidden">
+        <!-- แถบด้านบนของห้องปรึกษาน้องเนิส -->
+        <div class="px-4 sm:px-6 h-16 bg-white/95 backdrop-blur-xl border-b border-black/10 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0071E3] to-[#30B0C7] p-1 shadow-xs flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-full h-full">
+                        <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+                        <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
+                        <circle cx="25" cy="36" r="2.8" fill="#1D1D1F"/>
+                        <circle cx="39" cy="36" r="2.8" fill="#1D1D1F"/>
+                        <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
+                        <ellipse cx="44" cy="41" rx="3" ry="1.8" fill="#FF9AA2" opacity="0.8"/>
+                        <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
+                        <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-sm sm:text-base text-[#1D1D1F] truncate">น้องเนิส — ห้องปรึกษาเคสผู้ป่วย</h3>
+                        <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
+                    </div>
+                    <p id="nurseChatActiveContextSubtitle" class="text-[11px] text-[#86868B] truncate">เลือกแฟ้มประวัติคนไข้ด้านล่างเพื่อดึงข้อมูลมาถามต่อได้ทันที</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition" title="ล้างประวัติแชท">
+                    ล้างแชท
+                </button>
+                <button type="button" onclick="toggleNurseChat(false)" class="p-2 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition" title="ปิดหน้าต่างแชท">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- แถบดึงข้อมูลคนไข้จากแฟ้มประวัติ & คีย์ลัดคำถาม -->
+        <div class="bg-white border-b border-black/5 px-4 sm:px-6 py-2.5 shrink-0">
+            <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                    <span class="text-xs font-semibold text-[#0071E3] shrink-0">📂 แฟ้มคนไข้ที่ปรึกษา:</span>
+                    <select id="nurseChatCaseSelect" onchange="onSelectNurseChatCase()" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#F5F5F7] border border-black/10 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                        <option value="">-- เลือกคนไข้จากแฟ้มประวัติเพื่อดึงข้อมูลมาถามต่อ --</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                    <button type="button" onclick="sendQuickPrompt('ช่วยวิเคราะห์และสรุปอาการ ยา และสิ่งที่ต้องเฝ้าระวังเป็นพิเศษสำหรับคนไข้รายนี้')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] whitespace-nowrap transition shrink-0">
+                        🩺 วิเคราะห์เคสนี้
+                    </button>
+                    <button type="button" onclick="sendQuickPrompt('อธิบายจุดที่ระบบไฮไลท์สีแดงทั้งหมด ว่าแต่ละจุดควรตรวจสอบอะไรบ้าง')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFEBEB] text-[#D70015] hover:bg-[#FFD6D6] whitespace-nowrap transition shrink-0">
+                        🔴 จุดสีแดง
+                    </button>
+                    <button type="button" onclick="sendQuickPrompt('วางแผนข้อวินิจฉัยการพยาบาลและกิจกรรมการพยาบาลที่สำคัญสำหรับคนไข้รายนี้')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E5E5EA] whitespace-nowrap transition shrink-0">
+                        📋 แผนการพยาบาล
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- พื้นที่ข้อความแชท (จัดกึ่งกลางให้อ่านสบายตาเต็มจอ) -->
+        <div id="chatMessagesBox" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
+            <div id="chatMessagesInner" class="max-w-3xl mx-auto space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-2xl bg-white border border-black/10 p-1 shrink-0 mt-0.5 shadow-2xs">
+                        <svg viewBox="0 0 64 64" class="w-full h-full">
+                            <path d="M18 20 L22 9 L42 9 L46 20 Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="3"/>
+                            <path d="M32 11 V17 M29 14 H35" stroke="#FF3B30" stroke-width="3"/>
+                            <path d="M14 28 L12 14 L24 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
+                            <path d="M50 28 L52 14 L40 22 Z" fill="#FFB347" stroke="#1D1D1F" stroke-width="2"/>
+                            <ellipse cx="32" cy="38" rx="20" ry="17" fill="#FFE5B4" stroke="#1D1D1F" stroke-width="2"/>
+                            <circle cx="25" cy="36" r="3" fill="#1D1D1F"/>
+                            <circle cx="39" cy="36" r="3" fill="#1D1D1F"/>
+                            <polygon points="30,40 34,40 32,42.5" fill="#FF6F91"/>
+                            <path d="M28 44 Q30 46.5 32 43.5 Q34 46.5 36 44" fill="none" stroke="#1D1D1F" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="bg-white rounded-3xl rounded-tl-md px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[85%]">
+                        สวัสดีค่า! <strong>น้องเนิส</strong> พร้อมให้คำปรึกษาแล้วค่ะ 🐱✨<br>
+                        เลือกชื่อคนไข้จากแถบ <strong>📂 แฟ้มคนไข้ที่ปรึกษา</strong> ด้านบนเพื่อดึงข้อมูลทั้งหมดมาถามต่อได้เลยนะคะ และสามารถกดปุ่ม <strong>📥 บันทึกคำปรึกษาลงแฟ้มประวัติ</strong> ใต้คำตอบของน้องเนิสได้ทันทีค่ะ!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- รายการไฟล์แนบก่อนส่ง -->
+        <div id="chatAttachedList" class="hidden px-4 sm:px-6 py-2 bg-white border-t border-black/5 shrink-0">
+            <div id="chatAttachedInner" class="max-w-3xl mx-auto flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- ช่องพิมพ์ข้อความด้านล่าง -->
+        <div class="p-3 sm:p-4 bg-white border-t border-black/10 shrink-0">
+            <div class="max-w-3xl mx-auto flex items-end gap-2">
+                <label class="p-2.5 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] cursor-pointer transition shrink-0" title="แนบไฟล์หรือรูปภาพให้น้องเนิสช่วยดู">
+                    <input type="file" id="chatFileInput" multiple class="hidden">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                    </svg>
+                </label>
+                <textarea id="chatInput" rows="1" placeholder="พิมพ์คำถามปรึกษาน้องเนิสตรงนี้..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#F5F5F7] border border-transparent focus:border-[#0071E3] focus:bg-white focus:outline-none text-sm resize-none max-h-28"></textarea>
+                <button type="button" id="sendChatBtn" class="px-4 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs sm:text-sm font-semibold shadow-xs transition shrink-0 flex items-center gap-1.5">
+                    <span>ส่ง</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- โมดัลเครื่องคำนวณทางการพยาบาล -->
@@ -1061,15 +1100,6 @@
 
             <div id="authInlineAlert" class="hidden p-3 rounded-2xl text-xs leading-relaxed border"></div>
 
-            <div id="authModeTabs" class="grid grid-cols-2 p-1 rounded-full bg-[#F5F5F7] border border-black/5">
-                <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')" class="py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition">
-                    🔑 ผู้ใช้งานทั่วไป
-                </button>
-                <button type="button" id="tabAdminGoogleBtn" onclick="switchAuthMode('admin')" class="py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition">
-                    👑 แอดมิน
-                </button>
-            </div>
-
             <!-- มุมมองหลังล็อกอินแล้ว -->
             <div id="loggedInProfileView" class="hidden space-y-3 p-4 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15">
                 <div class="flex items-center justify-between">
@@ -1132,14 +1162,6 @@
                 </div>
             </div>
 
-            <!-- หน้าล็อกอินแอดมิน (กระชับ แสดงเฉพาะแอดมินและปุ่มเข้าสู่ระบบ) -->
-            <div id="adminGoogleLoginContainer" class="hidden space-y-4 p-5 rounded-2xl bg-[#FFF9F0] border border-[#FF9500]/25 text-center">
-                <div class="text-base font-bold text-[#1D1D1F]">👑 แอดมิน</div>
-                <button type="button" onclick="loginAdminViaGoogleOnly()" class="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white text-sm font-semibold shadow-sm transition">
-                    เข้าสู่ระบบ
-                </button>
-            </div>
-
             <!-- หน้าล็อกอินผู้ใช้งานทั่วไป -->
             <div id="authFormContainer" class="space-y-3">
                 <div>
@@ -1173,7 +1195,7 @@
         </div>
     </div>
 
-    <!-- โมดัลแฟ้มประวัติเคสผู้ป่วย (แอดมินแก้ไขได้โดยตรง & แสดงหัวข้อ "คำแนะนำการรักษาที่เลือกไว้") -->
+    <!-- โมดัลแฟ้มประวัติเคสผู้ป่วย -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-black/5 overflow-hidden">
             <div class="px-5 py-4 border-b border-black/5 flex flex-wrap items-center justify-between gap-2 bg-[#F5F5F7]/60">
@@ -1199,7 +1221,7 @@
 
     <script>
         // ============================================================================
-        // สถานะหลักของแอปพลิเคชัน — Admin Single-Google-Email Only & Care Recommendations
+        // สถานะหลักของแอปพลิเคชัน — Require Login Gate & Full-Screen Nurse AI
         // ============================================================================
         const defaultApiKey = "";
         const DEFAULT_ADMIN_GOOGLE_EMAIL = "";
@@ -1241,13 +1263,30 @@
             editingCaseId: null,
             authMode: "login",
             chatHistory: [],
-            chatAttachments: []
+            chatAttachments: [],
+            chatSelectedCaseId: "",
+            nurseBotReplies: {}
         };
 
         if (appState.currentUser && normalizeUserKey(appState.currentUser.username) === "admin" && !appState.currentUser.verifiedGoogleEmail) {
             appState.currentUser = null;
             localStorage.removeItem("lp_current_user");
         }
+
+        // ============================================================================
+        // ระบบบังคับเข้าสู่ระบบก่อนการกระทำทุกสิ่ง
+        // ============================================================================
+        window.requireAuthAction = function(actionFn) {
+            if (!appState.currentUser) {
+                openAuthModalWithMode("login");
+                showAuthInlineAlert("กรุณาเข้าสู่ระบบก่อนใช้งานฟังก์ชันนี้ครับ");
+                return false;
+            }
+            if (typeof actionFn === "function") {
+                actionFn();
+            }
+            return true;
+        };
 
         // ============================================================================
         // ระบบล็อกการเลื่อนหน้าจอพื้นหลังเมื่อมีป๊อปอัพเปิดอยู่
@@ -1530,10 +1569,10 @@
             appState.currentUser = null;
             appState.editingCaseId = null;
             localStorage.removeItem("lp_current_user");
+            toggleNurseChat(false);
             updateUserUI();
             updateDriveConnectionUI();
             closeModalById("authModal");
-            showMessage("ออกจากระบบเรียบร้อยแล้วครับ", "info");
         });
 
         // ============================================================================
@@ -1546,7 +1585,7 @@
             }
             if (!appState.googleClientId) {
                 openModalById("settingsModal");
-                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าตั้งค่าก่อนกดเข้าสู่ระบบแอดมินครับ", "error");
+                showMessage("กรุณาวาง <strong>Google OAuth Client ID</strong> ในหน้าตั้งค่าก่อนเข้าสู่ระบบผู้ดูแลระบบครับ", "error");
                 return;
             }
             if (!window.google?.accounts?.oauth2) {
@@ -1589,8 +1628,8 @@
                         appState.currentUser = null;
                         localStorage.removeItem("lp_current_user");
                         updateUserUI();
+                        openModalById("authModal");
                         showAuthInlineAlert(e.message, true);
-                        showMessage(e.message, "error");
                     }
                 }
             });
@@ -1654,6 +1693,7 @@
                     byPatient.set(groupKey, {
                         ...c,
                         selectedCareRecommendation: c.selectedCareRecommendation || null,
+                        nurseConsultations: Array.isArray(c.nurseConsultations) ? [...c.nurseConsultations] : [],
                         historyRevisions: c.historyRevisions && c.historyRevisions.length > 0 ? c.historyRevisions : [{
                             updatedAtMs: c.updatedAtMs || c.createdAtMs || Date.now(),
                             dateStr: c.dateStr || "-",
@@ -1682,6 +1722,12 @@
                     if (!master.selectedCareRecommendation && c.selectedCareRecommendation) {
                         master.selectedCareRecommendation = c.selectedCareRecommendation;
                     }
+
+                    const consultMap = new Map();
+                    [...(master.nurseConsultations || []), ...(c.nurseConsultations || [])].forEach(item => {
+                        if (item && item.id) consultMap.set(item.id, item);
+                    });
+                    master.nurseConsultations = Array.from(consultMap.values()).sort((a, b) => (b.savedAtMs || 0) - (a.savedAtMs || 0));
 
                     master.historyRevisions = master.historyRevisions || [];
                     master.historyRevisions.push({
@@ -2119,9 +2165,11 @@
 
         function initCloudSync() {
             updateDriveConnectionUI();
-            syncCasesAcrossDevices();
-            if (appState.googleAccessToken && isCurrentUserAdmin()) {
-                loadDriveBrowserLists();
+            if (appState.currentUser) {
+                syncCasesAcrossDevices();
+                if (appState.googleAccessToken && isCurrentUserAdmin()) {
+                    loadDriveBrowserLists();
+                }
             }
         }
 
@@ -2187,7 +2235,7 @@
         });
 
         // ============================================================================
-        // จัดการบัญชีผู้ใช้งาน
+        // จัดการบัญชีผู้ใช้งาน & ล็อกหน้าจอหลักก่อนเข้าสู่ระบบ
         // ============================================================================
         const savedKeysStr = localStorage.getItem("lp_gemini_api_keys") || "";
         if (savedKeysStr) {
@@ -2210,15 +2258,16 @@
         function updateUserUI() {
             const label = document.getElementById("userAuthLabel");
             const drawerUserLabel = document.getElementById("drawerUserLabel");
-            const heroAuthBar = document.getElementById("heroAuthActionBar");
+            const gateScreen = document.getElementById("authGateLockScreen");
+            const mainApp = document.getElementById("authenticatedMainApp");
+            const chatFloatingTrigger = document.getElementById("nurseChatFloatingTrigger");
             const badge = document.getElementById("savedCasesCountBadge");
             const profileView = document.getElementById("loggedInProfileView");
             const authForm = document.getElementById("authFormContainer");
-            const adminGoogleBox = document.getElementById("adminGoogleLoginContainer");
-            const authTabs = document.getElementById("authModeTabs");
             const adminPanel = document.getElementById("adminCreateUserPanel");
             const adminClearBtn = document.getElementById("adminClearAllHistoryBtn");
             const refSelect = document.getElementById("referenceCaseSelect");
+            const chatCaseSelect = document.getElementById("nurseChatCaseSelect");
 
             const visibleCases = getVisibleCasesForCurrentUser();
             if (badge) badge.textContent = visibleCases.length;
@@ -2226,13 +2275,15 @@
             if (appState.currentUser) {
                 const u = appState.currentUser;
                 const isAdmin = isCurrentUserAdmin();
+
+                gateScreen?.classList.add("hidden");
+                mainApp?.classList.remove("hidden");
+                chatFloatingTrigger?.classList.remove("hidden");
+
                 label.textContent = isAdmin ? `👑 แอดมิน` : `👩‍⚕️ ${u.displayName || u.username}`;
                 if (drawerUserLabel) drawerUserLabel.textContent = `${u.displayName || u.username} (${u.ward ? `วอร์ด${u.ward}` : "ออนไลน์"})`;
-                if (heroAuthBar) heroAuthBar.classList.add("hidden");
                 profileView.classList.remove("hidden");
                 authForm.classList.add("hidden");
-                if (adminGoogleBox) adminGoogleBox.classList.add("hidden");
-                authTabs.classList.add("hidden");
                 if (adminPanel) adminPanel.classList.toggle("hidden", !isAdmin);
                 if (adminClearBtn) adminClearBtn.classList.toggle("hidden", !isAdmin);
                 if (isAdmin) renderAdminManagedUsersList();
@@ -2244,23 +2295,17 @@
                     ? `👑 โหมดแอดมิน: แสดงแฟ้มประวัติทั้งหมด ${visibleCases.length} เคส แก้ไขหรือลบได้ทุกช่อง`
                     : `แฟ้มประวัติเคสผู้ป่วยในทีม (${visibleCases.length} เคส) • ซิงค์ข้ามเครื่องอัตโนมัติ`;
             } else {
+                gateScreen?.classList.remove("hidden");
+                mainApp?.classList.add("hidden");
+                chatFloatingTrigger?.classList.add("hidden");
+
                 label.textContent = "🔑 เข้าสู่ระบบ";
                 if (drawerUserLabel) drawerUserLabel.textContent = "เข้าสู่ระบบ";
-                if (heroAuthBar) heroAuthBar.classList.remove("hidden");
                 profileView.classList.add("hidden");
-                authTabs.classList.remove("hidden");
                 if (adminPanel) adminPanel.classList.add("hidden");
                 if (adminClearBtn) adminClearBtn.classList.add("hidden");
-                if (appState.authMode === "admin") {
-                    authForm.classList.add("hidden");
-                    if (adminGoogleBox) adminGoogleBox.classList.remove("hidden");
-                    document.getElementById("authModalTitle").textContent = "👑 แอดมิน";
-                } else {
-                    authForm.classList.remove("hidden");
-                    if (adminGoogleBox) adminGoogleBox.classList.add("hidden");
-                    document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบผู้ใช้งาน";
-                }
-                document.getElementById("historyUserSubtitle").textContent = "เข้าสู่ระบบเพื่อซิงค์แฟ้มประวัติข้ามเครื่อง";
+                authForm.classList.remove("hidden");
+                document.getElementById("authModalTitle").textContent = "🔑 เข้าสู่ระบบผู้ใช้งาน";
             }
 
             if (refSelect) {
@@ -2269,48 +2314,32 @@
                     visibleCases.map(c => `<option value="${c.id}">[${c.planType}] ${c.patientName} (อัปเดต ${c.dateStr} ${c.timeStr || ""})</option>`).join("");
                 if (prevVal) refSelect.value = prevVal;
             }
+
+            if (chatCaseSelect) {
+                const prevChatCase = chatCaseSelect.value || appState.chatSelectedCaseId || appState.currentCaseId || "";
+                chatCaseSelect.innerHTML = `<option value="">-- เลือกคนไข้จากแฟ้มประวัติเพื่อดึงข้อมูลมาถามต่อ --</option>` +
+                    visibleCases.map(c => `<option value="${c.id}">${c.patientName} (${c.planType} • อัปเดต ${c.dateStr})</option>`).join("");
+                if (prevChatCase && visibleCases.some(c => c.id === prevChatCase)) {
+                    chatCaseSelect.value = prevChatCase;
+                    appState.chatSelectedCaseId = prevChatCase;
+                }
+            }
             updateDriveConnectionUI();
         }
 
         window.openAuthModalWithMode = function(mode = "login") {
             hideAuthInlineAlert();
-            if (!appState.currentUser) {
-                switchAuthMode(mode);
-            }
+            appState.authMode = mode;
             updateUserUI();
             openModalById("authModal");
         };
 
         window.openCaseHistoryModal = async function() {
+            if (!requireAuthAction()) return;
             openModalById("historyModal");
             renderCaseHistoryModal();
             await syncCasesAcrossDevices();
             renderCaseHistoryModal();
-        };
-
-        window.switchAuthMode = function(mode) {
-            appState.authMode = mode;
-            hideAuthInlineAlert();
-            const loginTab = document.getElementById("tabLoginBtn");
-            const adminTab = document.getElementById("tabAdminGoogleBtn");
-            const authForm = document.getElementById("authFormContainer");
-            const adminGoogleBox = document.getElementById("adminGoogleLoginContainer");
-            const modalTitle = document.getElementById("authModalTitle");
-            document.getElementById("forgotPasswordAlert").classList.add("hidden");
-
-            if (mode === "admin") {
-                adminTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
-                loginTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
-                authForm.classList.add("hidden");
-                adminGoogleBox.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "👑 แอดมิน";
-            } else {
-                loginTab.className = "py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs transition";
-                adminTab.className = "py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#1D1D1F] transition";
-                adminGoogleBox.classList.add("hidden");
-                authForm.classList.remove("hidden");
-                if (modalTitle) modalTitle.textContent = "🔑 เข้าสู่ระบบผู้ใช้งาน";
-            }
         };
 
         document.getElementById("closeAuthModalBtn").addEventListener("click", () => {
@@ -2346,8 +2375,7 @@
                 const safeUserKey = normalizeUserKey(username);
 
                 if (safeUserKey === "admin") {
-                    switchAuthMode("admin");
-                    throw new Error("กรุณากดเข้าสู่ระบบในแถบ แอดมิน");
+                    throw new Error("บัญชีผู้ดูแลระบบกรุณาเข้าผ่านเมนูสามขีดด้านข้างครับ");
                 }
 
                 const deletedUsersSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_user_keys") || "[]"));
@@ -2597,6 +2625,7 @@
         }
 
         window.openNurseTycoonModal = function() {
+            if (!requireAuthAction()) return;
             ensureTycoonBeds();
             renderTycoonUI();
             openModalById("tycoonModal");
@@ -2756,6 +2785,7 @@
 
         // เครื่องคำนวณทางการพยาบาล
         window.openNurseCalcModal = function() {
+            if (!requireAuthAction()) return;
             openModalById("nurseCalcModal");
         };
 
@@ -2808,9 +2838,14 @@
             });
         });
         docxDropzone.addEventListener("drop", e => {
+            if (!requireAuthAction()) return;
             if (e.dataTransfer?.files?.length) handleTemplateFile(e.dataTransfer.files[0]);
         });
         docxInput.addEventListener("change", e => {
+            if (!requireAuthAction()) {
+                docxInput.value = "";
+                return;
+            }
             if (e.target.files?.length) {
                 handleTemplateFile(e.target.files[0]);
                 docxInput.value = "";
@@ -2819,6 +2854,7 @@
 
         document.getElementById("removeDocxBtn").addEventListener("click", e => {
             e.stopPropagation();
+            if (!requireAuthAction()) return;
             appState.templateFile = null;
             appState.isDocxTemplate = false;
             appState.templateMediaPart = null;
@@ -2857,6 +2893,7 @@
         }
 
         async function handleTemplateFile(file) {
+            if (!requireAuthAction()) return;
             try {
                 const lowerName = file.name.toLowerCase();
                 if (lowerName.endsWith(".doc") && !lowerName.endsWith(".docx")) {
@@ -3016,9 +3053,14 @@
             });
         });
         caseDropzone.addEventListener("drop", e => {
+            if (!requireAuthAction()) return;
             if (e.dataTransfer?.files?.length) addLocalCaseFiles(e.dataTransfer.files);
         });
         caseFilesInput.addEventListener("change", e => {
+            if (!requireAuthAction()) {
+                caseFilesInput.value = "";
+                return;
+            }
             if (e.target.files?.length) {
                 addLocalCaseFiles(e.target.files);
                 caseFilesInput.value = "";
@@ -3049,6 +3091,7 @@
         }
 
         window.removeCaseFile = function(id) {
+            if (!requireAuthAction()) return;
             appState.caseFiles = appState.caseFiles.filter(f => f.id !== id);
             renderCaseFilesGrid();
         };
@@ -3083,6 +3126,7 @@
         }
 
         document.getElementById("fetchDriveBtn").addEventListener("click", async () => {
+            if (!requireAuthAction()) return;
             const url = document.getElementById("driveLinkInput").value.trim();
             if (!url) {
                 showMessage("กรุณาวางลิงก์โฟลเดอร์ หรือลิงก์ไฟล์ Google Drive ก่อนครับ", "error");
@@ -3293,6 +3337,7 @@
         // ขั้นตอนที่ 3: วิเคราะห์ด้วย Gemini AI และสร้างคำแนะนำการดูแลรักษา + ยา
         // ============================================================================
         document.getElementById("startProcessBtn").addEventListener("click", async () => {
+            if (!requireAuthAction()) return;
             if (appState.isProcessing) return;
 
             const keys = getActiveApiKeys();
@@ -3664,7 +3709,6 @@ ${refPromptText}
             document.getElementById("summaryTreatment").textContent = meta.treatment || "-";
             document.getElementById("summaryDailyAction").textContent = meta.dailyAction || "-";
 
-            // แสดงเครื่องหมายแนะนำเล็กๆ (คำแนะนำการดูแลรักษา & ขนาดยา)
             const recWrap = document.getElementById("careRecommendationBadgeWrap");
             const rec = appState.careRecommendation || appState.acceptedCareRecommendation;
             if (recWrap && rec && (rec.nursingCare || rec.medicationGuide)) {
@@ -3692,8 +3736,8 @@ ${refPromptText}
             sec.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
-        // กดรับคำแนะนำการดูแลรักษาและยา -> บันทึกเป็นอีกหัวข้อหนึ่งในแฟ้มประวัติ ("คำแนะนำการรักษาที่เลือกไว้")
         window.acceptCareRecommendationToHistory = async function() {
+            if (!requireAuthAction()) return;
             if (!appState.careRecommendation) return;
             const now = new Date();
             appState.acceptedCareRecommendation = {
@@ -3805,12 +3849,14 @@ ${refPromptText}
         });
 
         document.getElementById("downloadFilledFormBtn").addEventListener("click", () => {
+            if (!requireAuthAction()) return;
             if (!appState.finalDocxBlob) return;
             const baseName = (appState.templateFile?.name || "MedPlan_Report").replace(/\.[^.]+$/, "");
             triggerBlobDownload(appState.finalDocxBlob, `${baseName}_กรอกเสร็จแล้ว.docx`);
         });
 
         document.getElementById("downloadMatchedAnswersBtn").addEventListener("click", () => {
+            if (!requireAuthAction()) return;
             if (!appState.matchedAnswersBlob) return;
             const baseName = (appState.extractedCaseMeta?.patientName || "Patient_Case").replace(/[^\w\u0E00-\u0E7F-]/g, "_");
             triggerBlobDownload(appState.matchedAnswersBlob, `สรุปคำตอบแมทช์ฟอร์ม_${baseName}.docx`);
@@ -3828,7 +3874,7 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // แฟ้มประวัติเคสผู้ป่วย (รวมหัวข้อ "คำแนะนำการรักษาที่เลือกไว้" + แอดมินแก้ไขได้)
+        // แฟ้มประวัติเคสผู้ป่วย (รวมหัวข้อ "คำแนะนำการรักษาที่เลือกไว้" + "คำปรึกษาน้องเนิส")
         // ============================================================================
         window.saveCurrentCaseToHistory = async function(notifyUser = false) {
             const meta = appState.extractedCaseMeta || {};
@@ -3900,6 +3946,7 @@ ${refPromptText}
                     treatment: meta.treatment || "-",
                     dailyAction: meta.dailyAction || "-",
                     selectedCareRecommendation: appState.acceptedCareRecommendation || null,
+                    nurseConsultations: [],
                     fieldsSnapshot: newFields,
                     historyRevisions: [{
                         updatedAtMs: now.getTime(),
@@ -4050,6 +4097,7 @@ ${refPromptText}
                 const sourceFiles = c.sourceFiles || [];
                 const revs = c.historyRevisions || [];
                 const selectedRec = c.selectedCareRecommendation;
+                const consults = c.nurseConsultations || [];
                 const isEditingThis = isAdmin && appState.editingCaseId === c.id;
 
                 if (isEditingThis) {
@@ -4180,6 +4228,26 @@ ${refPromptText}
                         </details>
                     ` : ""}
 
+                    ${consults.length > 0 ? `
+                        <details open class="citation-box rounded-xl bg-[#F5F5F7] border border-black/10 p-3">
+                            <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#1D1D1F] select-none">
+                                <span>💬 บันทึกคำปรึกษาจากน้องเนิส (${consults.length} รายการ)</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-black/10">กดย่อ/ขยาย ▼</span>
+                            </summary>
+                            <div class="mt-2.5 space-y-2">
+                                ${consults.map(cn => `
+                                    <div class="p-2.5 rounded-xl bg-white border border-black/5 text-xs space-y-1">
+                                        <div class="flex items-center justify-between text-[10px] text-[#86868B]">
+                                            <span class="font-semibold text-[#0071E3]">🐱 คำปรึกษาเมื่อ ${escapeHtml(cn.savedAtStr || "-")}</span>
+                                            ${cn.question ? `<span class="truncate max-w-[200px]">ถาม: ${escapeHtml(cn.question)}</span>` : ""}
+                                        </div>
+                                        <div class="text-[#1D1D1F] leading-relaxed whitespace-pre-wrap">${formatChatMarkdown(cn.advice)}</div>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        </details>
+                    ` : ""}
+
                     ${sourceFiles.length > 0 ? `
                         <details class="citation-box text-[11px] text-[#86868B]">
                             <summary class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-medium hover:bg-[#E5E5EA] transition select-none">
@@ -4201,7 +4269,10 @@ ${refPromptText}
                         </div>
                     </details>
 
-                    <div class="pt-1 flex justify-end gap-2">
+                    <div class="pt-1 flex flex-wrap justify-end gap-2">
+                        <button type="button" onclick="openNurseChatWithCase('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
+                            🐱 ปรึกษาน้องเนิสต่อจากเคสนี้
+                        </button>
                         <button type="button" onclick="restoreCaseFromHistory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white transition">
                             📂 โหลดเคสนี้ไปแก้ไขสด / ดาวน์โหลด Word
                         </button>
@@ -4211,19 +4282,92 @@ ${refPromptText}
         }
 
         // ============================================================================
-        // ผู้ช่วยแชทน้องเนิส (Nong Nurse)
+        // ผู้ช่วยแชทน้องเนิส — เต็มหน้าจอ + ดึงแฟ้มประวัติมาถามต่อ + บันทึกคำปรึกษาลงแฟ้ม
         // ============================================================================
         window.toggleNurseChat = function(forceOpen) {
             const win = document.getElementById("nurseChatWindow");
             const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : win.classList.contains("hidden");
+            if (shouldOpen && !appState.currentUser) {
+                requireAuthAction();
+                return;
+            }
+            if (shouldOpen) {
+                updateUserUI();
+                onSelectNurseChatCase();
+            }
             win.classList.toggle("hidden", !shouldOpen);
             updateBodyScrollLock();
         };
 
+        window.openNurseChatWithCase = function(caseId) {
+            if (!requireAuthAction()) return;
+            closeModalById("historyModal");
+            appState.chatSelectedCaseId = caseId;
+            toggleNurseChat(true);
+            const sel = document.getElementById("nurseChatCaseSelect");
+            if (sel) sel.value = caseId;
+            onSelectNurseChatCase();
+        };
+
+        window.onSelectNurseChatCase = function() {
+            const sel = document.getElementById("nurseChatCaseSelect");
+            const sub = document.getElementById("nurseChatActiveContextSubtitle");
+            if (!sel || !sub) return;
+            appState.chatSelectedCaseId = sel.value;
+            const target = appState.caseLogs.find(c => c.id === sel.value);
+            if (target) {
+                sub.textContent = `กำลังอ้างอิงแฟ้มประวัติของ: ${target.patientName} (${target.planType} • อัปเดต ${target.dateStr})`;
+            } else {
+                sub.textContent = "เลือกแฟ้มประวัติคนไข้ด้านบนเพื่อดึงข้อมูลมาถามต่อได้ทันที";
+            }
+        };
+
+        window.saveNurseConsultationToCase = async function(replyId, btnEl) {
+            if (!requireAuthAction()) return;
+            const entry = appState.nurseBotReplies[replyId];
+            if (!entry) return;
+
+            const sel = document.getElementById("nurseChatCaseSelect");
+            const chosenCaseId = (sel && sel.value) || appState.chatSelectedCaseId || appState.currentCaseId;
+            let targetCase = appState.caseLogs.find(c => c.id === chosenCaseId);
+
+            if (!targetCase && appState.caseLogs.length > 0) {
+                targetCase = appState.caseLogs[0];
+            }
+
+            if (!targetCase) {
+                showMessage("ไม่พบแฟ้มประวัติคนไข้ กรุณาสร้างหรือเลือกแฟ้มประวัติก่อนบันทึกคำปรึกษาครับ", "error");
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+            targetCase.nurseConsultations = Array.isArray(targetCase.nurseConsultations) ? targetCase.nurseConsultations : [];
+            targetCase.nurseConsultations.unshift({
+                id: replyId,
+                question: entry.question || "",
+                advice: entry.advice || "",
+                savedAtMs: now.getTime(),
+                savedAtStr: `${dateStr} ${timeStr} น.`
+            });
+            targetCase.updatedAtMs = now.getTime();
+            targetCase.dateStr = dateStr;
+            targetCase.timeStr = timeStr;
+
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            if (btnEl) {
+                btnEl.textContent = `✓ บันทึกลงแฟ้มของ "${targetCase.patientName}" แล้ว`;
+                btnEl.className = "mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#E8F8EE] text-[#1B6B32] border border-[#34C759]/30";
+            }
+            await syncCasesAcrossDevices();
+        };
+
         document.getElementById("clearChatBtn").addEventListener("click", () => {
             appState.chatHistory = [];
-            document.getElementById("chatMessagesBox").innerHTML = `
-                <div class="bg-white rounded-2xl px-3.5 py-2.5 text-xs text-[#1D1D1F] shadow-2xs border border-black/5">
+            document.getElementById("chatMessagesInner").innerHTML = `
+                <div class="bg-white rounded-3xl px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 max-w-[85%]">
                     ล้างประวัติแชทเรียบร้อยแล้วค่ะ เมี๊ยว~ 🐱 ถามคำถามใหม่ได้เลยนะคะ!
                 </div>`;
         });
@@ -4245,14 +4389,16 @@ ${refPromptText}
 
         function renderChatAttachments() {
             const list = document.getElementById("chatAttachedList");
+            const inner = document.getElementById("chatAttachedInner");
+            if (!list || !inner) return;
             if (appState.chatAttachments.length === 0) {
                 list.classList.add("hidden");
-                list.innerHTML = "";
+                inner.innerHTML = "";
                 return;
             }
             list.classList.remove("hidden");
-            list.innerHTML = appState.chatAttachments.map((a, i) => `
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F2FF] text-[#0071E3] text-[10px] font-medium">
+            inner.innerHTML = appState.chatAttachments.map((a, i) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F2FF] text-[#0071E3] text-xs font-medium">
                     📎 ${escapeHtml(a.name)}
                     <button type="button" onclick="removeChatAttachment(${i})" class="font-bold ml-1">✕</button>
                 </span>
@@ -4265,6 +4411,7 @@ ${refPromptText}
         };
 
         window.sendQuickPrompt = function(text) {
+            if (!requireAuthAction()) return;
             toggleNurseChat(true);
             document.getElementById("chatInput").value = text;
             sendNurseChatMessage();
@@ -4279,6 +4426,7 @@ ${refPromptText}
         });
 
         async function sendNurseChatMessage() {
+            if (!requireAuthAction()) return;
             const input = document.getElementById("chatInput");
             const text = input.value.trim();
             if (!text && appState.chatAttachments.length === 0) return;
@@ -4290,21 +4438,45 @@ ${refPromptText}
                 return;
             }
 
-            const box = document.getElementById("chatMessagesBox");
+            const scrollBox = document.getElementById("chatMessagesBox");
+            const innerBox = document.getElementById("chatMessagesInner");
             const userBubble = document.createElement("div");
             userBubble.className = "flex justify-end";
-            userBubble.innerHTML = `<div class="bg-[#0071E3] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs sm:text-[13px] max-w-[85%] leading-relaxed shadow-2xs">${escapeHtml(text || "(ส่งไฟล์แนบ)")}</div>`;
-            box.appendChild(userBubble);
+            userBubble.innerHTML = `<div class="bg-[#0071E3] text-white rounded-3xl rounded-tr-md px-4 py-3 text-xs sm:text-sm max-w-[82%] leading-relaxed shadow-2xs">${escapeHtml(text || "(ส่งไฟล์แนบ)")}</div>`;
+            innerBox.appendChild(userBubble);
 
             const parts = [];
-            const contextSummary = appState.filledResults.length > 0
-                ? `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"}) [อ้างอิง: ${r.citation}]`).join("\n")}`
-                : "";
+            const selectedCaseId = document.getElementById("nurseChatCaseSelect")?.value || appState.chatSelectedCaseId || appState.currentCaseId;
+            const selectedCase = appState.caseLogs.find(c => c.id === selectedCaseId);
+
+            let patientRecordContext = "";
+            if (selectedCase) {
+                const fieldsStr = (selectedCase.fieldsSnapshot || []).slice(0, 40)
+                    .map(f => `- ${f.label}: ${f.answer}${f.uncertain ? " (จุดสีแดง)" : ""}`)
+                    .join("\n");
+                const recStr = selectedCase.selectedCareRecommendation
+                    ? `\nคำแนะนำการรักษาที่เลือกไว้: การดูแล=${selectedCase.selectedCareRecommendation.nursingCare} | ยา=${selectedCase.selectedCareRecommendation.medicationGuide}`
+                    : "";
+                const oldConsultStr = (selectedCase.nurseConsultations || []).slice(0, 3)
+                    .map(cn => `- [${cn.savedAtStr}] ${cn.advice.slice(0, 200)}`)
+                    .join("\n");
+
+                patientRecordContext = `\n[ข้อมูลจากแฟ้มประวัติคนไข้ที่ผู้ใช้เลือกมาปรึกษา]:
+- ชื่อผู้ป่วย: ${selectedCase.patientName} (${selectedCase.planType})
+- อาการสำคัญ/การวินิจฉัย: ${selectedCase.symptoms}
+- การรักษาและยา: ${selectedCase.treatment}
+- กิจกรรมวันนี้: ${selectedCase.dailyAction}${recStr}
+${fieldsStr ? `\nรายละเอียดในแบบฟอร์มของคนไข้:\n${fieldsStr}` : ""}
+${oldConsultStr ? `\nบันทึกคำปรึกษาก่อนหน้าของคนไข้รายนี้:\n${oldConsultStr}` : ""}`;
+            } else if (appState.filledResults.length > 0) {
+                patientRecordContext = `\n[บริบทผลวิเคราะห์เคสปัจจุบันของผู้ใช้]:\n${appState.filledResults.map(r => `- ${r.label}: ${r.answer} (${r.uncertain ? "จุดไฮไลท์สีแดง" : "ชัดเจน"})`).join("\n")}`;
+            }
+
             const historySnippet = appState.chatHistory.length > 0
                 ? `\n[ประวัติบทสนทนาก่อนหน้า]:\n${appState.chatHistory.slice(-6).map(m => `${m.role === "user" ? "ผู้ใช้งาน" : "น้องเนิส"}: ${m.text}`).join("\n")}`
                 : "";
 
-            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย\n${getRealTimeThaiContext()}${contextSummary}${historySnippet}\n\nคำถามล่าสุดจากผู้ใช้: ${text}` });
+            parts.push({ text: `คุณคือ "น้องเนิส" ผู้ช่วยพยาบาลแมวแสนน่ารัก พูดจาสุภาพ ลงท้ายด้วย "ค่ะ" หรือ "เมี๊ยว~" ตอบคำถามทางการพยาบาล ยา ขนาดยา ผล Lab และอธิบายจุดที่ไม่ชัดเจนอย่างแม่นยำเข้าใจง่าย เป็นระบบระเบียบ\n${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถามล่าสุดจากผู้ใช้: ${text}` });
 
             const pendingAttachments = [...appState.chatAttachments];
             pendingAttachments.forEach(att => {
@@ -4316,10 +4488,10 @@ ${refPromptText}
             renderChatAttachments();
 
             const typingEl = document.createElement("div");
-            typingEl.className = "text-[11px] text-[#86868B] animate-pulse";
-            typingEl.textContent = "🐱 น้องเนิสกำลังพิมพ์คำตอบ...";
-            box.appendChild(typingEl);
-            box.scrollTop = box.scrollHeight;
+            typingEl.className = "text-xs text-[#86868B] animate-pulse";
+            typingEl.textContent = "🐱 น้องเนิสกำลังวิเคราะห์ข้อมูลจากแฟ้มประวัติและพิมพ์คำตอบ...";
+            innerBox.appendChild(typingEl);
+            scrollBox.scrollTop = scrollBox.scrollHeight;
 
             try {
                 let replyText = null;
@@ -4345,22 +4517,36 @@ ${refPromptText}
                 typingEl.remove();
                 if (!replyText) throw lastErr || new Error("ไม่สามารถประมวลผลคำตอบได้");
 
+                const replyId = `consult_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                appState.nurseBotReplies[replyId] = {
+                    question: text || "(แนบไฟล์)",
+                    advice: replyText
+                };
+
                 appState.chatHistory.push({ role: "user", text: text || "(ส่งไฟล์แนบ)" });
                 appState.chatHistory.push({ role: "model", text: replyText });
 
                 const botBubble = document.createElement("div");
-                botBubble.className = "flex items-start gap-2";
-                botBubble.innerHTML = `<div class="bg-white rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs sm:text-[13px] text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%] whitespace-pre-wrap">${formatChatMarkdown(replyText)}</div>`;
-                box.appendChild(botBubble);
-                box.scrollTop = box.scrollHeight;
+                botBubble.className = "flex items-start gap-2.5";
+                botBubble.innerHTML = `
+                    <div class="bg-white rounded-3xl rounded-tl-md px-4 py-3 text-xs sm:text-sm text-[#1D1D1F] shadow-2xs border border-black/5 leading-relaxed max-w-[88%]">
+                        <div class="whitespace-pre-wrap">${formatChatMarkdown(replyText)}</div>
+                        <div class="pt-2 border-t border-black/5 mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="saveNurseConsultationToCase('${replyId}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#E8F2FF] hover:bg-[#D6E8FF] text-[#0071E3] transition">
+                                📥 นำคำปรึกษานี้บันทึกไว้ในแฟ้มประวัติคนไข้
+                            </button>
+                        </div>
+                    </div>`;
+                innerBox.appendChild(botBubble);
+                scrollBox.scrollTop = scrollBox.scrollHeight;
             } catch (err) {
                 typingEl.remove();
                 appState.chatAttachments = pendingAttachments;
                 renderChatAttachments();
                 const errBubble = document.createElement("div");
-                errBubble.className = "text-xs text-[#D70015] bg-[#FFEBEB] p-2.5 rounded-xl";
+                errBubble.className = "text-xs text-[#D70015] bg-[#FFEBEB] p-3 rounded-2xl";
                 errBubble.textContent = `❌ น้องเนิสขัดข้อง: ${err.message}`;
-                box.appendChild(errBubble);
+                innerBox.appendChild(errBubble);
             }
         }
 
@@ -4441,3 +4627,5 @@ ${refPromptText}
     </script>
 </body>
 </html>
+```
+
