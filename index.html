@@ -1936,6 +1936,11 @@
         }
 
         function isCurrentUserAdmin() {
+                    function canUserEditOrAddCase() {
+            if (!appState.currentUser) return false;
+            if (isCurrentUserAdmin()) return true;
+            return appState.currentUser.canEditAndAdd !== false;
+        }
             if (!appState.currentUser) return false;
             if (appState.currentUser.role !== "admin" || !appState.currentUser.verifiedGoogleEmail) return false;
             if (appState.adminGoogleEmail && appState.currentUser.verifiedGoogleEmail.toLowerCase() !== appState.adminGoogleEmail) {
@@ -3146,14 +3151,15 @@
                         throw new Error("บัญชีผู้ใช้งานนี้ถูกลบออกจากระบบแล้ว ไม่สามารถเข้าสู่ระบบได้ครับ");
                     }
 
-                    const userRec = {
-                        username: decodedToken.u,
-                        displayName: decodedToken.d || decodedToken.u,
-                        ward: decodedToken.w || "",
-                        pwHash: decodedToken.h || "",
-                        inviteCode: password.match(/MP-[A-Za-z0-9_-]+/)?.[0] || "",
-                        createdAt: decodedToken.c || Date.now()
-                    };
+                                      const userRec = {
+                      username: decodedToken.u,
+                      displayName: decodedToken.d || decodedToken.u,
+                      ward: decodedToken.w || "",
+                      canEditAndAdd: decodedToken.e !== false,
+                      pwHash: decodedToken.h || "",
+                      inviteCode: password.match(/MP-[A-Za-z0-9_-]+/)?.[0] || "",
+                      createdAt: decodedToken.c || Date.now()
+                  };
                     await cloudSaveUser(safeUserKey, userRec);
 
                     appState.currentUser = {
@@ -3177,12 +3183,13 @@
                 if (existingUser.pwHash !== pwHash) {
                     throw new Error("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่หรือวางรหัสเชิญที่ได้รับครับ");
                 }
-                appState.currentUser = {
-                    username: existingUser.username,
-                    role: "user",
-                    displayName: existingUser.displayName || existingUser.username,
-                    ward: existingUser.ward || ""
-                };
+                              appState.currentUser = {
+                  username: existingUser.username,
+                  role: "user",
+                  displayName: existingUser.displayName || existingUser.username,
+                  ward: existingUser.ward || "",
+                  canEditAndAdd: existingUser.canEditAndAdd !== false
+              };
                 localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                 await syncCasesAcrossDevices();
                 updateUserUI();
@@ -6073,8 +6080,12 @@ ${fieldsSummary}`;
             }
         };
 
-        window.saveCurrentCaseToHistory = async function(notifyUser = false) {
-            const meta = appState.extractedCaseMeta || {};
+              window.saveCurrentCaseToHistory = async function(notifyUser = false) {
+          if (!canUserEditOrAddCase()) {
+              showMessage("บัญชีนี้ไม่ได้รับสิทธิ์เพิ่มหรือแก้ไขข้อมูลผู้ป่วยครับ", "error");
+              return;
+          }
+          const meta = appState.extractedCaseMeta || {};
             const now = new Date();
             const patientName = meta.patientName || "ไม่ระบุชื่อ";
             const pKey = normalizePatientKey(patientName);
