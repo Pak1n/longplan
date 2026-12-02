@@ -3163,12 +3163,11 @@
                   };
                     await cloudSaveUser(safeUserKey, userRec);
 
-                                        appState.currentUser = {
+                    appState.currentUser = {
                         username: userRec.username,
                         role: "user",
                         displayName: userRec.displayName,
-                        ward: userRec.ward,
-                        canEditAndAdd: userRec.canEditAndAdd
+                        ward: userRec.ward
                     };
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                     updateUserUI();
@@ -6073,7 +6072,14 @@ ${fieldsSummary}`;
         };
 
         window.toggleAdminEditCaseInHistory = function(caseId) {
-            if (!isCurrentUserAdmin()) return;
+                    window.toggleAdminEditCaseInHistory = function(caseId) {
+            if (!canUserEditOrAddCase()) {
+                showMessage("บัญชีนี้ไม่มีสิทธิ์แก้ไข", "error");
+                return;
+            }
+            appState.editingCaseId = appState.editingCaseId === caseId ? null : caseId;
+            renderCaseHistoryModal();
+        };
             appState.editingCaseId = appState.editingCaseId === caseId ? null : caseId;
             renderCaseHistoryModal();
         };
