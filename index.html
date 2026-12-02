@@ -1593,13 +1593,16 @@
                         <input type="text" id="adminNewUsername" placeholder="ตั้ง Username (เช่น nurse01)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewPassword" placeholder="ตั้งรหัสผ่าน (เช่น 123456)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                                        <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="adminNewDisplayName" placeholder="ชื่อแสดงในรายงาน" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                         <input type="text" id="adminNewWard" placeholder="วอร์ด (เช่น กุมารฯ 2)" class="px-3 py-2 rounded-xl bg-white border border-black/10 text-xs">
                     </div>
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-black/10 text-xs text-[#1D1D1F] cursor-pointer">
+                        <input type="checkbox" id="adminNewCanEditAndAdd" checked class="rounded text-[#0071E3] focus:ring-0">
+                        <span>อนุญาตให้แก้ไขข้อมูลผู้ป่วยและเพิ่มข้อมูลผู้ป่วยเองได้</span>
+                    </label>
                     <button type="button" id="adminCreateAccountBtn" class="w-full py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-xs font-semibold transition">
-                        สร้างบัญชี & รหัสเข้าใช้งานข้ามเครื่อง
-                    </button>
+
                     <div id="adminGeneratedTokenBox" class="hidden p-3 rounded-xl bg-[#E8F8EE] border border-[#34C759]/30 space-y-1.5 text-xs">
                         <p class="font-bold text-[#1B6B32]">สร้างบัญชีสำเร็จ! ส่งข้อมูลด้านล่างให้ผู้ใช้งาน:</p>
                         <textarea id="adminGeneratedInviteText" readonly rows="3" class="w-full p-2 rounded-lg bg-white border border-black/10 text-[11px] font-mono"></textarea>
