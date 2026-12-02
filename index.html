@@ -5850,6 +5850,155 @@ ${fieldsSummary}`;
         // ============================================================================
         // แฟ้มประวัติเคสผู้ป่วย (ประวัติการอัปเดตเคสแสดงเฉพาะ 3 ครั้งล่าสุด)
         // ============================================================================
+            window.openDirectImportCaseModal = function() {
+            if (!requireAuthAction()) return;
+            document.getElementById("importPatientName").value = "";
+            document.getElementById("importPlanType").value = appState.selectedPlanType || "Long Plan";
+            document.getElementById("importSymptoms").value = "";
+            document.getElementById("importTreatment").value = "";
+            document.getElementById("importDailyAction").value = "";
+            document.getElementById("importExtraNotes").value = "";
+            openModalById("directImportCaseModal");
+        };
+
+        document.getElementById("importCaseFileInput")?.addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const text = await file.text();
+            try {
+                const parsed = JSON.parse(text);
+                if (parsed.patientName) document.getElementById("importPatientName").value = parsed.patientName;
+                if (parsed.symptoms) document.getElementById("importSymptoms").value = parsed.symptoms;
+                if (parsed.treatment) document.getElementById("importTreatment").value = parsed.treatment;
+                if (parsed.dailyAction) document.getElementById("importDailyAction").value = parsed.dailyAction;
+                if (Array.isArray(parsed.fieldsSnapshot)) {
+                    document.getElementById("importExtraNotes").value = parsed.fieldsSnapshot
+                        .map(f => `${f.label}: ${f.answer}`)
+                        .join("\n");
+                }
+            } catch (_) {
+                document.getElementById("importExtraNotes").value = text.slice(0, 4000);
+            }
+            e.target.value = "";
+        });
+
+        window.saveImportedCaseToHistory = async function() {
+            if (!requireAuthAction()) return;
+            const patientName = (document.getElementById("importPatientName")?.value || "").trim();
+            if (!patientName) {
+                showMessage("กรุณากรอกชื่อ-นามสกุลผู้ป่วยหรือ HN ก่อนนำเข้าข้อมูลครับ", "error");
+                return;
+            }
+
+            const planType = document.getElementById("importPlanType")?.value || "Long Plan";
+            const symptoms = (document.getElementById("importSymptoms")?.value || "").trim() || "-";
+            const treatment = (document.getElementById("importTreatment")?.value || "").trim() || "-";
+            const dailyAction = (document.getElementById("importDailyAction")?.value || "").trim() || "-";
+            const extraNotes = (document.getElementById("importExtraNotes")?.value || "").trim();
+
+            const btn = document.getElementById("submitDirectImportCaseBtn");
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "กำลังนำเข้า...";
+            }
+
+            try {
+                const parsedExtraFields = extraNotes
+                    ? extraNotes.split("\n").map(line => line.trim()).filter(Boolean).map((line, idx) => {
+                        const colonIdx = line.indexOf(":");
+                        if (colonIdx > 0 && colonIdx < 50) {
+                            return {
+                                id: `imp_${idx + 1}`,
+                                label: line.slice(0, colonIdx).trim(),
+                                targetLocation: "นำเข้าโดยตรง",
+                                answer: line.slice(colonIdx + 1).trim() || "-",
+                                uncertain: false,
+                                citation: "นำเข้าข้อมูลผู้ป่วยโดยตรง"
+                            };
+                        }
+                        return {
+                            id: `imp_${idx + 1}`,
+                            label: `ข้อมูลเพิ่มเติม #${idx + 1}`,
+                            targetLocation: "นำเข้าโดยตรง",
+                            answer: line,
+                            uncertain: false,
+                            citation: "นำเข้าข้อมูลผู้ป่วยโดยตรง"
+                        };
+                    })
+                    : [];
+
+                const now = new Date();
+                const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+                const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+                const pKey = normalizePatientKey(patientName);
+                const ownerKey = normalizeUserKey(appState.currentUser?.username || "guest");
+
+                let targetCase = appState.caseLogs.find(c =>
+                    normalizeUserKey(c.ownerUsername || "guest") === ownerKey &&
+                    normalizePatientKey(c.patientName) === pKey
+                );
+
+                if (targetCase) {
+                    targetCase.updatedAtMs = now.getTime();
+                    targetCase.dateStr = dateStr;
+                    targetCase.timeStr = timeStr;
+                    targetCase.planType = planType;
+                    if (symptoms !== "-") targetCase.symptoms = symptoms;
+                    if (treatment !== "-") targetCase.treatment = treatment;
+                    if (dailyAction !== "-") targetCase.dailyAction = dailyAction;
+
+                    const fieldMap = new Map();
+                    (targetCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                    parsedExtraFields.forEach((f, i) => fieldMap.set(f.label || `imp_${i}`, f));
+                    targetCase.fieldsSnapshot = Array.from(fieldMap.values());
+                } else {
+                    targetCase = {
+                        id: `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+                        createdAtMs: now.getTime(),
+                        updatedAtMs: now.getTime(),
+                        ownerUsername: appState.currentUser?.username || "",
+                        ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
+                        dateStr,
+                        timeStr,
+                        templateName: "นำเข้าข้อมูลโดยตรง",
+                        sourceFiles: [],
+                        planType,
+                        patientName,
+                        symptoms,
+                        treatment,
+                        dailyAction,
+                        selectedCareRecommendation: null,
+                        nurseConsultations: [],
+                        fieldsSnapshot: parsedExtraFields,
+                        historyRevisions: [{
+                            updatedAtMs: now.getTime(),
+                            dateStr,
+                            timeStr,
+                            planType,
+                            templateName: "นำเข้าข้อมูลโดยตรง",
+                            sourceFiles: []
+                        }]
+                    };
+                    appState.caseLogs.unshift(targetCase);
+                }
+
+                const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+                appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
+                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                updateUserUI();
+                renderCaseHistoryModal();
+                await syncCasesAcrossDevices();
+
+                closeModalById("directImportCaseModal");
+                showMessage(`นำเข้าข้อมูลผู้ป่วย <strong>"${escapeHtml(patientName)}"</strong> เข้าแฟ้มประวัติเรียบร้อยแล้วครับ`, "success");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "บันทึกเข้าแฟ้มประวัติทันที";
+                }
+            }
+        };
+
         window.saveCurrentCaseToHistory = async function(notifyUser = false) {
             const meta = appState.extractedCaseMeta || {};
             const now = new Date();
