@@ -1935,18 +1935,19 @@
             return safe;
         }
 
-        function isCurrentUserAdmin() {
-                    function canUserEditOrAddCase() {
-            if (!appState.currentUser) return false;
-            if (isCurrentUserAdmin()) return true;
-            return appState.currentUser.canEditAndAdd !== false;
-        }
+                function isCurrentUserAdmin() {
             if (!appState.currentUser) return false;
             if (appState.currentUser.role !== "admin" || !appState.currentUser.verifiedGoogleEmail) return false;
             if (appState.adminGoogleEmail && appState.currentUser.verifiedGoogleEmail.toLowerCase() !== appState.adminGoogleEmail) {
                 return false;
             }
             return true;
+        }
+
+        function canUserEditOrAddCase() {
+            if (!appState.currentUser) return false;
+            if (isCurrentUserAdmin()) return true;
+            return appState.currentUser.canEditAndAdd !== false;
         }
 
         async function hashPassword(pw) {
