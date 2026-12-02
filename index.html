@@ -6085,7 +6085,12 @@ ${fieldsSummary}`;
         };
 
         window.saveAdminEditedCaseInHistory = async function(caseId) {
-            if (!isCurrentUserAdmin()) return;
+                    window.saveAdminEditedCaseInHistory = async function(caseId) {
+            if (!canUserEditOrAddCase()) {
+                showMessage("บัญชีนี้ไม่ได้รับสิทธิ์แก้ไขข้อมูลผู้ป่วยครับ", "error");
+                return;
+            }
+            const target = appState.caseLogs.find(c => c.id === caseId);
             const target = appState.caseLogs.find(c => c.id === caseId);
             if (!target) return;
 
