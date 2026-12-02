@@ -1692,8 +1692,71 @@
             <div id="historyListContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F5F5F7]/30"></div>
         </div>
     </div>
-  
-                
+     <!-- โมดัลนำเข้าข้อมูลผู้ป่วยเข้าแฟ้มประวัติแบบแยกต่างหาก -->
+    <div id="directImportCaseModal" class="hidden fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-black/10 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-[#1D1D1F]">นำเข้าข้อมูลผู้ป่วยเข้าแฟ้มประวัติ</h3>
+                    <p class="text-[11px] text-[#86868B]">บันทึกข้อมูลเคสลงแฟ้มและซิงค์ข้ามเครื่องได้ทันทีโดยไม่ต้องรันฟอร์มเต็ม</p>
+                </div>
+                <button type="button" onclick="closeModalById('directImportCaseModal')" class="p-1.5 rounded-full hover:bg-black/5 text-[#86868B]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-semibold text-[#1D1D1F] mb-1">ชื่อ-นามสกุลผู้ป่วย / HN *</label>
+                        <input type="text" id="importPatientName" placeholder="เช่น นายสมชาย ใจดี (HN 12345)" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-[#1D1D1F] mb-1">ประเภทแผน (Plan Type)</label>
+                        <select id="importPlanType" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                            <option value="Long Plan" selected>Long Plan</option>
+                            <option value="Short Plan">Short Plan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-[#1D1D1F] mb-1">อาการสำคัญ / การวินิจฉัยโรค</label>
+                    <input type="text" id="importSymptoms" placeholder="เช่น ไข้สูง หอบเหนื่อย Pneumonia" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 focus:border-[#0071E3] focus:bg-white focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-[#1D1D1F] mb-1">การรักษาและยาที่ได้รับ</label>
+                    <textarea id="importTreatment" rows="2" placeholder="เช่น Ceftriaxone 2g IV OD, Paracetamol 500mg prn" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 focus:border-[#0071E3] focus:bg-white focus:outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-[#1D1D1F] mb-1">สิ่งที่ดำเนินการวันนี้ / กิจกรรมการพยาบาล</label>
+                    <textarea id="importDailyAction" rows="2" placeholder="เช่น วัดสัญญาณชีพทุก 4 ชม. เช็ดตัวลดไข้ ประเมิน SpO2" class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7] border border-black/10 focus:border-[#0071E3] focus:bg-white focus:outline-none"></textarea>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-[#F5F9FF] border border-[#0071E3]/15 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="font-semibold text-[#0071E3]">นำเข้าจากไฟล์ข้อความ / JSON หรือวางรายละเอียดเพิ่มเติม</label>
+                        <label class="px-2.5 py-1 rounded-full bg-white border border-[#0071E3]/20 text-[11px] font-semibold text-[#0071E3] cursor-pointer hover:bg-[#E8F2FF] transition">
+                            เลือกไฟล์ (.txt / .json)
+                            <input type="file" id="importCaseFileInput" accept=".txt,.json,.csv,.md" class="hidden">
+                        </label>
+                    </div>
+                    <textarea id="importExtraNotes" rows="3" placeholder="วางข้อความโน้ต หรือรูปแบบ หัวข้อ: คำตอบ (1 บรรทัดต่อ 1 หัวข้อ)" class="w-full px-3 py-2 rounded-xl bg-white border border-black/10 focus:border-[#0071E3] focus:outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModalById('directImportCaseModal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] transition">
+                    ยกเลิก
+                </button>
+                <button type="button" id="submitDirectImportCaseBtn" onclick="saveImportedCaseToHistory()" class="apple-btn-primary px-5 py-2 text-xs font-bold">
+                    บันทึกเข้าแฟ้มประวัติทันที
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script>
         // ============================================================================
@@ -5869,154 +5932,34 @@ ${fieldsSummary}`;
         // ============================================================================
         // แฟ้มประวัติเคสผู้ป่วย (ประวัติการอัปเดตเคสแสดงเฉพาะ 3 ครั้งล่าสุด)
         // ============================================================================
-            window.openDirectImportCaseModal = function() {
-            if (!requireAuthAction()) return;
-            document.getElementById("importPatientName").value = "";
-            document.getElementById("importPlanType").value = appState.selectedPlanType || "Long Plan";
-            document.getElementById("importSymptoms").value = "";
-            document.getElementById("importTreatment").value = "";
-            document.getElementById("importDailyAction").value = "";
-            document.getElementById("importExtraNotes").value = "";
-            openModalById("directImportCaseModal");
-        };
-
-        document.getElementById("importCaseFileInput")?.addEventListener("change", async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const text = await file.text();
-            try {
-                const parsed = JSON.parse(text);
-                if (parsed.patientName) document.getElementById("importPatientName").value = parsed.patientName;
-                if (parsed.symptoms) document.getElementById("importSymptoms").value = parsed.symptoms;
-                if (parsed.treatment) document.getElementById("importTreatment").value = parsed.treatment;
-                if (parsed.dailyAction) document.getElementById("importDailyAction").value = parsed.dailyAction;
-                if (Array.isArray(parsed.fieldsSnapshot)) {
-                    document.getElementById("importExtraNotes").value = parsed.fieldsSnapshot
-                        .map(f => `${f.label}: ${f.answer}`)
-                        .join("\n");
-                }
-            } catch (_) {
-                document.getElementById("importExtraNotes").value = text.slice(0, 4000);
-            }
+               document.getElementById("historyAttachAnyFileInput")?.addEventListener("change", async (e) => {
+        if (!requireAuthAction()) {
             e.target.value = "";
-        });
+            return;
+        }
+        if (!canUserEditOrAddCase()) {
+            showMessage("บัญชีนี้ไม่ได้รับสิทธิ์เพิ่มหรือแก้ไขข้อมูลผู้ป่วยครับ", "error");
+            e.target.value = "";
+            return;
+        }
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
 
-        window.saveImportedCaseToHistory = async function() {
-            if (!requireAuthAction()) return;
-            const patientName = (document.getElementById("importPatientName")?.value || "").trim();
-            if (!patientName) {
-                showMessage("กรุณากรอกชื่อ-นามสกุลผู้ป่วยหรือ HN ก่อนนำเข้าข้อมูลครับ", "error");
-                return;
-            }
+        const latestCase = appState.caseLogs[0];
+        if (!latestCase) {
+            showMessage("ยังไม่มีเคสในแฟ้มประวัติ กรุณาสร้างเคสก่อนแนบไฟล์ครับ", "error");
+            e.target.value = "";
+            return;
+        }
 
-            const planType = document.getElementById("importPlanType")?.value || "Long Plan";
-            const symptoms = (document.getElementById("importSymptoms")?.value || "").trim() || "-";
-            const treatment = (document.getElementById("importTreatment")?.value || "").trim() || "-";
-            const dailyAction = (document.getElementById("importDailyAction")?.value || "").trim() || "-";
-            const extraNotes = (document.getElementById("importExtraNotes")?.value || "").trim();
-
-            const btn = document.getElementById("submitDirectImportCaseBtn");
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = "กำลังนำเข้า...";
-            }
-
-            try {
-                const parsedExtraFields = extraNotes
-                    ? extraNotes.split("\n").map(line => line.trim()).filter(Boolean).map((line, idx) => {
-                        const colonIdx = line.indexOf(":");
-                        if (colonIdx > 0 && colonIdx < 50) {
-                            return {
-                                id: `imp_${idx + 1}`,
-                                label: line.slice(0, colonIdx).trim(),
-                                targetLocation: "นำเข้าโดยตรง",
-                                answer: line.slice(colonIdx + 1).trim() || "-",
-                                uncertain: false,
-                                citation: "นำเข้าข้อมูลผู้ป่วยโดยตรง"
-                            };
-                        }
-                        return {
-                            id: `imp_${idx + 1}`,
-                            label: `ข้อมูลเพิ่มเติม #${idx + 1}`,
-                            targetLocation: "นำเข้าโดยตรง",
-                            answer: line,
-                            uncertain: false,
-                            citation: "นำเข้าข้อมูลผู้ป่วยโดยตรง"
-                        };
-                    })
-                    : [];
-
-                const now = new Date();
-                const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
-                const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
-                const pKey = normalizePatientKey(patientName);
-                const ownerKey = normalizeUserKey(appState.currentUser?.username || "guest");
-
-                let targetCase = appState.caseLogs.find(c =>
-                    normalizeUserKey(c.ownerUsername || "guest") === ownerKey &&
-                    normalizePatientKey(c.patientName) === pKey
-                );
-
-                if (targetCase) {
-                    targetCase.updatedAtMs = now.getTime();
-                    targetCase.dateStr = dateStr;
-                    targetCase.timeStr = timeStr;
-                    targetCase.planType = planType;
-                    if (symptoms !== "-") targetCase.symptoms = symptoms;
-                    if (treatment !== "-") targetCase.treatment = treatment;
-                    if (dailyAction !== "-") targetCase.dailyAction = dailyAction;
-
-                    const fieldMap = new Map();
-                    (targetCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
-                    parsedExtraFields.forEach((f, i) => fieldMap.set(f.label || `imp_${i}`, f));
-                    targetCase.fieldsSnapshot = Array.from(fieldMap.values());
-                } else {
-                    targetCase = {
-                        id: `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
-                        createdAtMs: now.getTime(),
-                        updatedAtMs: now.getTime(),
-                        ownerUsername: appState.currentUser?.username || "",
-                        ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
-                        dateStr,
-                        timeStr,
-                        templateName: "นำเข้าข้อมูลโดยตรง",
-                        sourceFiles: [],
-                        planType,
-                        patientName,
-                        symptoms,
-                        treatment,
-                        dailyAction,
-                        selectedCareRecommendation: null,
-                        nurseConsultations: [],
-                        fieldsSnapshot: parsedExtraFields,
-                        historyRevisions: [{
-                            updatedAtMs: now.getTime(),
-                            dateStr,
-                            timeStr,
-                            planType,
-                            templateName: "นำเข้าข้อมูลโดยตรง",
-                            sourceFiles: []
-                        }]
-                    };
-                    appState.caseLogs.unshift(targetCase);
-                }
-
-                const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
-                appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
-                localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-                updateUserUI();
-                renderCaseHistoryModal();
-                await syncCasesAcrossDevices();
-
-                closeModalById("directImportCaseModal");
-                showMessage(`นำเข้าข้อมูลผู้ป่วย <strong>"${escapeHtml(patientName)}"</strong> เข้าแฟ้มประวัติเรียบร้อยแล้วครับ`, "success");
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = "บันทึกเข้าแฟ้มประวัติทันที";
-                }
-            }
-        };
+        latestCase.sourceFiles = Array.from(new Set([...(latestCase.sourceFiles || []), ...files.map(f => f.name)]));
+        latestCase.updatedAtMs = Date.now();
+        localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+        renderCaseHistoryModal();
+        await syncCasesAcrossDevices();
+        e.target.value = "";
+        showMessage(`แนบไฟล์ ${files.length} รายการเข้าแฟ้มของ "${escapeHtml(latestCase.patientName)}" เรียบร้อยแล้วครับ`, "success");
+    });
 
               window.saveCurrentCaseToHistory = async function(notifyUser = false) {
           if (!canUserEditOrAddCase()) {
