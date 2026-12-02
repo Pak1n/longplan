@@ -3163,11 +3163,12 @@
                   };
                     await cloudSaveUser(safeUserKey, userRec);
 
-                    appState.currentUser = {
+                                        appState.currentUser = {
                         username: userRec.username,
                         role: "user",
                         displayName: userRec.displayName,
-                        ward: userRec.ward
+                        ward: userRec.ward,
+                        canEditAndAdd: userRec.canEditAndAdd
                     };
                     localStorage.setItem("lp_current_user", JSON.stringify(appState.currentUser));
                     updateUserUI();
