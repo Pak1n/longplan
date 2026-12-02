@@ -575,14 +575,27 @@
             </div>
         </section>
 
-        <!-- กล่องข้อความแจ้งเตือน -->
-        <div id="messageBanner" class="hidden rounded-2xl p-4 flex items-start gap-3 transition-all duration-200">
-            <div id="messageIcon" class="mt-0.5 shrink-0 font-bold"></div>
-            <div class="flex-1 text-sm leading-relaxed" id="messageText"></div>
-            <button type="button" onclick="hideMessage()" class="text-current opacity-60 hover:opacity-100 p-1">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
+                <!-- โมดัลแจ้งเตือนกลางของระบบ -->
+        <div id="globalAlertModal" class="hidden fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-black/10 space-y-4 relative">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="globalAlertIconBadge" class="w-10 h-10 rounded-2xl bg-[#FFEBEB] text-[#D70015] flex items-center justify-center font-bold text-base shrink-0">
+                            !
+                        </div>
+                        <div>
+                            <h3 id="globalAlertTitle" class="text-base font-bold text-[#1D1D1F]">แจ้งเตือนจากระบบ</h3>
+                            <p class="text-[11px] text-[#86868B]">กรุณากดปุ่มกากบาท (✕) มุมขวาบนเพื่อปิดหน้าต่างนี้</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="hideMessage()" class="w-9 h-9 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] flex items-center justify-center transition shrink-0" title="ปิดการแจ้งเตือน">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <div id="globalAlertBody" class="p-3.5 rounded-2xl bg-[#FFEBEB]/70 border border-[#FF3B30]/20 text-xs sm:text-sm text-[#D70015] leading-relaxed max-h-64 overflow-y-auto break-words"></div>
+            </div>
         </div>
+
 
         <!-- ขั้นตอนที่ 1: อัปโหลดแบบฟอร์มต้นฉบับ -->
         <section class="apple-card p-6 sm:p-8 space-y-5">
@@ -1915,31 +1928,47 @@
             return raw.split(",").map(k => k.trim()).filter(Boolean);
         }
 
-        function showMessage(htmlText, type = "info") {
-            const banner = document.getElementById("messageBanner");
-            const iconEl = document.getElementById("messageIcon");
-            const textEl = document.getElementById("messageText");
-            if (!banner || !textEl) return;
+                function showMessage(htmlText, type = "info") {
+            const modal = document.getElementById("globalAlertModal");
+            const badge = document.getElementById("globalAlertIconBadge");
+            const titleEl = document.getElementById("globalAlertTitle");
+            const bodyEl = document.getElementById("globalAlertBody");
+            if (!modal || !bodyEl) return;
 
-            banner.classList.remove("hidden", "bg-[#FFEBEB]", "text-[#D70015]", "border-[#FF3B30]/20", "bg-[#E8F8EE]", "text-[#248A3D]", "border-[#34C759]/20", "bg-[#E8F2FF]", "text-[#0071E3]", "border-[#0071E3]/20");
-            banner.classList.add("border");
+            badge.className = "w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-base shrink-0";
+            bodyEl.className = "p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed max-h-64 overflow-y-auto break-words";
 
             if (type === "error") {
-                banner.classList.add("bg-[#FFEBEB]", "text-[#D70015]", "border-[#FF3B30]/20");
-                iconEl.textContent = "!";
+                badge.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
+                badge.textContent = "!";
+                titleEl.textContent = "พบข้อขัดข้อง / แจ้งเตือนสำคัญ";
+                bodyEl.classList.add("bg-[#FFEBEB]/70", "border-[#FF3B30]/20", "text-[#D70015]");
             } else if (type === "success") {
-                banner.classList.add("bg-[#E8F8EE]", "text-[#248A3D]", "border-[#34C759]/20");
-                iconEl.textContent = "✓";
+                badge.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
+                badge.textContent = "✓";
+                titleEl.textContent = "ดำเนินการสำเร็จ";
+                bodyEl.classList.add("bg-[#E8F8EE]/70", "border-[#34C759]/20", "text-[#1B6B32]");
             } else {
-                banner.classList.add("bg-[#E8F2FF]", "text-[#0071E3]", "border-[#0071E3]/20");
-                iconEl.textContent = "i";
+                badge.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
+                badge.textContent = "i";
+                titleEl.textContent = "ข้อความแจ้งเตือนจากระบบ";
+                bodyEl.classList.add("bg-[#F5F9FF]", "border-[#0071E3]/20", "text-[#1D1D1F]");
             }
-            textEl.innerHTML = htmlText;
+
+            bodyEl.innerHTML = htmlText;
+            modal.classList.remove("hidden");
+            document.body.classList.add("modal-locked");
         }
 
         window.hideMessage = function() {
-            document.getElementById("messageBanner")?.classList.add("hidden");
+            document.getElementById("globalAlertModal")?.classList.add("hidden");
+            if (typeof updateBodyScrollLock === "function") {
+                updateBodyScrollLock();
+            } else {
+                document.body.classList.remove("modal-locked");
+            }
         };
+
 
         function setProgress(percent, statusText) {
             const sec = document.getElementById("progressSection");
