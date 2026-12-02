@@ -1671,9 +1671,10 @@
                     <p id="historyUserSubtitle" class="text-xs text-[#86868B]">รวมเคสที่ชื่อเดียวกันไว้ในเล่มเดียว พร้อมเวลาอัปเดตล่าสุด สรุปข้อมูลแบบย่อได้ และแหล่งอ้างอิงครบถ้วน</p>
                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openDirectImportCaseModal()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] transition">
-                        + นำเข้าเคสใหม่
-                    </button>
+                    <label class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] transition cursor-pointer">
+    + แนบไฟล์เข้าแฟ้ม
+    <input type="file" id="historyAttachAnyFileInput" multiple class="hidden">
+</label>
                     <button type="button" id="syncHistoryCloudBtn" onclick="manualSyncCaseHistory()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F2FF] text-[#0071E3] hover:bg-[#D6E8FF] transition">
                         ซิงค์แฟ้มประวัติ
                     </button>
