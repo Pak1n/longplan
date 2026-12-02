@@ -575,24 +575,22 @@
             </div>
         </section>
 
-                <!-- โมดัลแจ้งเตือนกลางของระบบ -->
-        <div id="globalAlertModal" class="hidden fixed inset-0 z-[80] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-black/10 space-y-4 relative">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div id="globalAlertIconBadge" class="w-10 h-10 rounded-2xl bg-[#FFEBEB] text-[#D70015] flex items-center justify-center font-bold text-base shrink-0">
-                            !
-                        </div>
-                        <div>
-                            <h3 id="globalAlertTitle" class="text-base font-bold text-[#1D1D1F]">แจ้งเตือนจากระบบ</h3>
-                            <p class="text-[11px] text-[#86868B]">กรุณากดปุ่มกากบาท (✕) มุมขวาบนเพื่อปิดหน้าต่างนี้</p>
-                        </div>
-                    </div>
-                    <button type="button" onclick="hideMessage()" class="w-9 h-9 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] flex items-center justify-center transition shrink-0" title="ปิดการแจ้งเตือน">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
+                        <!-- แถบแจ้งเตือนสไตล์ iPhone ด้านบน (ไม่ล็อกจอ ปัดขึ้นเพื่อปิดได้) -->
+        <div id="iphoneToastBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[80] w-[92vw] max-w-md transition-all duration-300 ease-out -translate-y-24 opacity-0 pointer-events-auto">
+            <div id="iphoneToastCard" class="rounded-2xl bg-white/95 backdrop-blur-xl shadow-2xl border border-black/10 px-4 py-3 flex items-start gap-3">
+                <div id="iphoneToastBadge" class="w-8 h-8 rounded-xl bg-[#E8F8EE] text-[#248A3D] flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                    ✓
                 </div>
-                <div id="globalAlertBody" class="p-3.5 rounded-2xl bg-[#FFEBEB]/70 border border-[#FF3B30]/20 text-xs sm:text-sm text-[#D70015] leading-relaxed max-h-64 overflow-y-auto break-words"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="iphoneToastTitle" class="text-xs font-bold text-[#1D1D1F]">Med Plan Studio</span>
+                        <span class="text-[10px] text-[#86868B] shrink-0">ปัดขึ้นเพื่อปิด</span>
+                    </div>
+                    <div id="iphoneToastBody" class="text-xs text-[#1D1D1F] leading-snug mt-0.5 break-words"></div>
+                </div>
+                <button type="button" onclick="hideMessage()" class="p-1 rounded-full hover:bg-black/5 text-[#86868B] hover:text-[#1D1D1F] transition shrink-0" title="ปิดแจ้งเตือน">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
             </div>
         </div>
 
