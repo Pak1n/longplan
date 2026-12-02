@@ -1926,46 +1926,96 @@
             return raw.split(",").map(k => k.trim()).filter(Boolean);
         }
 
-                function showMessage(htmlText, type = "info") {
-            const modal = document.getElementById("globalAlertModal");
-            const badge = document.getElementById("globalAlertIconBadge");
-            const titleEl = document.getElementById("globalAlertTitle");
-            const bodyEl = document.getElementById("globalAlertBody");
-            if (!modal || !bodyEl) return;
+                    let iphoneToastTimer = null;
+        let iphoneToastTouchStartY = null;
 
-            badge.className = "w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-base shrink-0";
-            bodyEl.className = "p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed max-h-64 overflow-y-auto break-words";
+        function showMessage(htmlText, type = "info", durationMs = 4500) {
+            const banner = document.getElementById("iphoneToastBanner");
+            const badge = document.getElementById("iphoneToastBadge");
+            const titleEl = document.getElementById("iphoneToastTitle");
+            const bodyEl = document.getElementById("iphoneToastBody");
+            if (!banner || !bodyEl) return;
+
+            clearTimeout(iphoneToastTimer);
+            badge.className = "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 mt-0.5";
 
             if (type === "error") {
                 badge.classList.add("bg-[#FFEBEB]", "text-[#D70015]");
                 badge.textContent = "!";
-                titleEl.textContent = "พบข้อขัดข้อง / แจ้งเตือนสำคัญ";
-                bodyEl.classList.add("bg-[#FFEBEB]/70", "border-[#FF3B30]/20", "text-[#D70015]");
+                if (titleEl) titleEl.textContent = "แจ้งเตือนข้อขัดข้อง";
             } else if (type === "success") {
                 badge.classList.add("bg-[#E8F8EE]", "text-[#248A3D]");
                 badge.textContent = "✓";
-                titleEl.textContent = "ดำเนินการสำเร็จ";
-                bodyEl.classList.add("bg-[#E8F8EE]/70", "border-[#34C759]/20", "text-[#1B6B32]");
+                if (titleEl) titleEl.textContent = "ดำเนินการสำเร็จ";
             } else {
                 badge.classList.add("bg-[#E8F2FF]", "text-[#0071E3]");
                 badge.textContent = "i";
-                titleEl.textContent = "ข้อความแจ้งเตือนจากระบบ";
-                bodyEl.classList.add("bg-[#F5F9FF]", "border-[#0071E3]/20", "text-[#1D1D1F]");
+                if (titleEl) titleEl.textContent = "Med Plan Studio";
             }
 
             bodyEl.innerHTML = htmlText;
-            modal.classList.remove("hidden");
-            document.body.classList.add("modal-locked");
+            banner.style.transform = "";
+            banner.style.opacity = "";
+            banner.classList.remove("hidden");
+
+            requestAnimationFrame(() => {
+                banner.classList.remove("-translate-y-24", "opacity-0");
+                banner.classList.add("translate-y-0", "opacity-100");
+            });
+
+            if (durationMs > 0) {
+                iphoneToastTimer = setTimeout(() => {
+                    window.hideMessage();
+                }, durationMs);
+            }
         }
 
         window.hideMessage = function() {
-            document.getElementById("globalAlertModal")?.classList.add("hidden");
-            if (typeof updateBodyScrollLock === "function") {
-                updateBodyScrollLock();
-            } else {
-                document.body.classList.remove("modal-locked");
-            }
+            clearTimeout(iphoneToastTimer);
+            const banner = document.getElementById("iphoneToastBanner");
+            if (!banner || banner.classList.contains("hidden")) return;
+            banner.classList.remove("translate-y-0", "opacity-100");
+            banner.classList.add("-translate-y-24", "opacity-0");
+            setTimeout(() => {
+                banner.classList.add("hidden");
+                banner.style.transform = "";
+                banner.style.opacity = "";
+            }, 260);
         };
+
+        (function initIphoneToastSwipeUp() {
+            const banner = document.getElementById("iphoneToastBanner");
+            if (!banner) return;
+            banner.addEventListener("touchstart", (e) => {
+                if (e.touches.length === 1) {
+                    iphoneToastTouchStartY = e.touches[0].clientY;
+                    banner.style.transition = "none";
+                }
+            }, { passive: true });
+
+            banner.addEventListener("touchmove", (e) => {
+                if (iphoneToastTouchStartY === null || e.touches.length !== 1) return;
+                const deltaY = e.touches[0].clientY - iphoneToastTouchStartY;
+                if (deltaY < 0) {
+                    banner.style.transform = `translate(-50%, ${deltaY}px)`;
+                    banner.style.opacity = String(Math.max(0.2, 1 + deltaY / 120));
+                }
+            }, { passive: true });
+
+            banner.addEventListener("touchend", (e) => {
+                if (iphoneToastTouchStartY === null) return;
+                const endY = e.changedTouches[0]?.clientY ?? iphoneToastTouchStartY;
+                const deltaY = endY - iphoneToastTouchStartY;
+                banner.style.transition = "";
+                iphoneToastTouchStartY = null;
+                if (deltaY < -35) {
+                    window.hideMessage();
+                } else {
+                    banner.style.transform = "";
+                    banner.style.opacity = "";
+                }
+            }, { passive: true });
+        })();
 
 
         function setProgress(percent, statusText) {
