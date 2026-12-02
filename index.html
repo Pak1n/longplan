@@ -3226,10 +3226,13 @@
                 const readKey = getActiveApiKeys()[0] || "";
                 const createdAt = Date.now();
 
+                                const canEditAndAdd = Boolean(document.getElementById("adminNewCanEditAndAdd")?.checked);
+
                 const portableCode = encodePortableAccessCode({
                     u: newUsername,
                     d: newDisplayName,
                     w: newWard,
+                    e: canEditAndAdd,
                     h: pwHash,
                     c: createdAt,
                     f: driveDbFolderId || "",
@@ -3243,10 +3246,12 @@
                     username: newUsername,
                     displayName: newDisplayName,
                     ward: newWard,
+                    canEditAndAdd,
                     pwHash,
                     inviteCode: portableCode,
                     createdAt
                 });
+
 
                 renderAdminManagedUsersList();
 
