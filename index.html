@@ -5925,11 +5925,23 @@ ${fieldsSummary}`;
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
 
-        const latestCase = appState.caseLogs[0];
+                let latestCase = appState.caseLogs[0];
         if (!latestCase) {
-            showMessage("ยังไม่มีเคสในแฟ้มประวัติ กรุณาสร้างเคสก่อนแนบไฟล์ครับ", "error");
-            e.target.value = "";
-            return;
+            const nowStr = new Date().toLocaleString("th-TH");
+            const newCase = {
+                id: "case_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                patientName: "เคสใหม่",
+                title: "เคสใหม่",
+                createdAt: nowStr,
+                updatedAt: nowStr,
+                updatedAtMs: Date.now(),
+                sourceFiles: [],
+                notes: [],
+                analysisText: "",
+                fullText: ""
+            };
+            appState.caseLogs.unshift(newCase);
+            latestCase = newCase;
         }
 
         latestCase.sourceFiles = Array.from(new Set([...(latestCase.sourceFiles || []), ...files.map(f => f.name)]));
