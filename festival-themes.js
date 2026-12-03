@@ -1,15 +1,63 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (Soft Snow + Reduced Count)
+   Med Plan Studio — Festival Themes Controller (3D Christmas + Soft Snow)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
+
+    const SANTA_3D_SVG = `
+    <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="santaRed3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF4D5A"/>
+                <stop offset="100%" stop-color="#A61420"/>
+            </linearGradient>
+            <linearGradient id="gold3d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FDE047"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
+            </linearGradient>
+            <linearGradient id="treeGreen3d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34D399"/>
+                <stop offset="100%" stop-color="#065F46"/>
+            </linearGradient>
+        </defs>
+        <polygon points="48,14 38,34 58,34" fill="url(#treeGreen3d)"/>
+        <polygon points="48,24 36,44 60,44" fill="url(#treeGreen3d)"/>
+        <circle cx="48" cy="11" r="3.5" fill="url(#gold3d)"/>
+        <rect x="46" y="44" width="4" height="6" rx="1" fill="#78350F"/>
+        <ellipse cx="25" cy="43" rx="14" ry="12" fill="url(#santaRed3d)"/>
+        <circle cx="25" cy="27" r="9.5" fill="#FFEDD5"/>
+        <path d="M15 24 C16 12 34 11 38 22 Z" fill="url(#santaRed3d)"/>
+        <rect x="14" y="22" width="22" height="5" rx="2.5" fill="#FFFFFF"/>
+        <circle cx="39" cy="22" r="3.5" fill="#FFFFFF"/>
+        <circle cx="22" cy="26.5" r="1.4" fill="#1F2937"/>
+        <circle cx="28" cy="26.5" r="1.4" fill="#1F2937"/>
+        <circle cx="25" cy="29.5" r="2.2" fill="#EF4444"/>
+        <path d="M16 31 C18 37 32 37 34 31 C31 39 19 39 16 31 Z" fill="#FFFFFF"/>
+        <path d="M8 53 H42 C46 53 48 50 48 47" stroke="url(#gold3d)" stroke-width="3" stroke-linecap="round"/>
+        <line x1="15" y1="53" x2="15" y2="57" stroke="url(#gold3d)" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="35" y1="53" x2="35" y2="57" stroke="url(#gold3d)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+
+    const BELL_3D_SVG = `
+    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="bellGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="55%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#B45309"/>
+            </linearGradient>
+        </defs>
+        <path d="M20 7 C13.5 7 10 12 10 18.5 L8 25 H32 L30 18.5 C30 12 26.5 7 20 7 Z" fill="url(#bellGoldGrad)"/>
+        <circle cx="20" cy="27.5" r="3" fill="#92400E"/>
+        <path d="M12 11 C15 8 25 8 28 11" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
 
     const FESTIVALS = {
         default: {
             id: "default",
             label: "ธีมปกติ",
             icon: "🩺",
-            buddy: "",
+            buddyHtml: "",
             falling: [],
             swatch: "#0071E3",
             lightBg: "#F5F5F7",
@@ -19,7 +67,7 @@
             id: "newyear",
             label: "ปีใหม่",
             icon: "❄️",
-            buddy: "🥳",
+            buddyHtml: `<span style="font-size:1.85rem;">🥳</span>`,
             falling: ["❄️", "❅", "❄️", "✨"],
             swatch: "#EAB308",
             lightBg: "#F4F7FC",
@@ -28,18 +76,18 @@
         christmas: {
             id: "christmas",
             label: "คริสต์มาส",
-            icon: "☃️",
-            buddy: "☃️",
+            icon: "🎄",
+            buddyHtml: SANTA_3D_SVG,
             falling: ["❄️", "❅", "❄️", "❅"],
-            swatch: "#1B4332",
-            lightBg: "#F8F4E6",
-            darkBg: "#071710"
+            swatch: "#C81E2B",
+            lightBg: "#FFF8F8",
+            darkBg: "#190608"
         },
         chinesenewyear: {
             id: "chinesenewyear",
             label: "ตรุษจีน",
             icon: "❄️",
-            buddy: "🐉",
+            buddyHtml: `<span style="font-size:1.85rem;">🐉</span>`,
             falling: ["❄️", "❅", "🏮", "❄️"],
             swatch: "#C81E1E",
             lightBg: "#FFF6F2",
@@ -49,7 +97,7 @@
             id: "songkran",
             label: "สงกรานต์",
             icon: "💧",
-            buddy: "💦",
+            buddyHtml: `<span style="font-size:1.85rem;">💦</span>`,
             falling: ["💧", "❄️", "💧", "❅"],
             swatch: "#0284C7",
             lightBg: "#F0FAFF",
@@ -89,7 +137,34 @@
         }
     }
 
+    function ensureChristmasBanner(themeId) {
+        const mainApp = document.getElementById("authenticatedMainApp");
+        if (!mainApp) return;
+
+        let banner = document.getElementById("festChristmas3dBanner");
+        if (!banner) {
+            banner = document.createElement("div");
+            banner.id = "festChristmas3dBanner";
+            banner.className = "fest-3d-banner";
+            banner.innerHTML = `
+                <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
+                    <div style="flex-shrink:0;">${BELL_3D_SVG}</div>
+                    <div style="min-width:0;">
+                        <p style="font-size:0.85rem;font-weight:700;line-height:1.25;">Merry Christmas & Happy Care</p>
+                        <p style="font-size:0.72rem;opacity:0.9;line-height:1.3;">ธีมเทศกาลคริสต์มาสประจำวอร์ด • ดูแลผู้ป่วยอย่างอบอุ่นตลอดเทศกาล</p>
+                    </div>
+                </div>
+                <div style="flex-shrink:0;display:none;" class="sm:block">${SANTA_3D_SVG}</div>
+            `;
+            mainApp.prepend(banner);
+        }
+
+        banner.style.display = themeId === "christmas" ? "flex" : "none";
+    }
+
     function renderFestivalDecorations(theme) {
+        ensureChristmasBanner(theme?.id || "default");
+
         let layer = document.getElementById("festFallingLayer");
         if (!layer) {
             layer = document.createElement("div");
@@ -110,15 +185,14 @@
 
         if (!theme || !Array.isArray(theme.falling) || theme.falling.length === 0) {
             layer.innerHTML = "";
-            buddy.textContent = "";
+            buddy.innerHTML = "";
             buddy.classList.add("hidden");
             return;
         }
 
-        buddy.textContent = theme.buddy || theme.icon || "";
-        buddy.classList.toggle("hidden", !buddy.textContent);
+        buddy.innerHTML = theme.buddyHtml || "";
+        buddy.classList.toggle("hidden", !buddy.innerHTML);
 
-        // ลดจำนวนชิ้นที่ตกลงให้เบาและสบายตาขึ้น
         const isMobile = window.innerWidth < 640;
         const count = isMobile ? 7 : 12;
         let html = "";
