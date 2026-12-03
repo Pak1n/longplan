@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes + Global Nurse Avatar (Mobile Theme Sync Fix)
+   Med Plan Studio — Festival Themes + Global Nurse Avatar (401 Fix & Sync)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -197,6 +197,7 @@
 
     let pollTimerId = null;
     let isPulling = false;
+    let drive401BlockedUntil = 0;
 
     function normalizeThemeId(rawId) {
         const clean = String(rawId || "").trim().toLowerCase();
@@ -462,18 +463,41 @@
                 }
             }
 
-            if (!syncedFromSource) {
+            if (!syncedFromSource && Date.now() > drive401BlockedUntil) {
                 const driveFileId = localStorage.getItem("lp_server_drive_file_id");
+                const accessToken = window.appState?.googleAccessToken || "";
                 const driveKey =
                     window.appState?.driveReadApiKey ||
                     (localStorage.getItem("lp_gemini_api_keys") || "").split(",")[0]?.trim() ||
                     "";
-                if (driveFileId && driveKey) {
+
+                if (driveFileId && accessToken) {
+                    const r = await fetch(
+                        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&_t=${Date.now()}`,
+                        {
+                            cache: "no-store",
+                            headers: { Authorization: `Bearer ${accessToken}` }
+                        }
+                    );
+                    if (r.status === 401 || r.status === 403) {
+                        drive401BlockedUntil = Date.now() + 5 * 60 * 1000;
+                    } else if (r.ok) {
+                        const raw = await r.text();
+                        let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                        if (typeof db === "string") db = JSON.parse(db);
+                        if (db && db.data && typeof db.data === "object") {
+                            applyCloudPayload(db.data);
+                        }
+                        applyCloudPayload(db);
+                    }
+                } else if (driveFileId && driveKey) {
                     const r = await fetch(
                         `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}&_t=${Date.now()}`,
                         { cache: "no-store" }
                     );
-                    if (r.ok) {
+                    if (r.status === 401 || r.status === 403) {
+                        drive401BlockedUntil = Date.now() + 5 * 60 * 1000;
+                    } else if (r.ok) {
                         const raw = await r.text();
                         let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
                         if (typeof db === "string") db = JSON.parse(db);
