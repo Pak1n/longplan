@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Single Hanger at Blue Sketch)
+   Med Plan Studio — Festival Themes Stylesheet (Hanger Below Red Banner Edge)
    ============================================================================ */
 
 :root {
@@ -207,6 +207,7 @@ html[data-festival-theme]:not([data-festival-theme="default"]) #templateLibraryB
     border-radius: 24px;
     position: relative;
     margin-top: 1.25rem;
+    margin-bottom: 3.4rem;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
 }
 
@@ -239,23 +240,22 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
-/* ขนมตัวอ้วนห้อยแกว่งตรงตำแหน่งเส้นร่างสีน้ำเงิน โดยไม่เลยขอบขวา */
+/* ขนมตัวอ้วนห้อยลงมาจากขอบล่างของแบนเนอร์แดง ตรงฝั่งขวาใต้ Med Plan Studio ไม่เลยขอบข้าง */
 .fest-sketch-hanger {
-    position: fixed;
-    top: 13.2rem;
-    right: max(1rem, calc((100vw - 56rem) / 2 + 1rem));
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 22px;
     transform-origin: top center;
     pointer-events: none;
     user-select: none;
-    z-index: 38;
+    z-index: 12;
     animation: festSketchSwing 3.2s ease-in-out infinite;
 }
 
 @media (max-width: 639px) {
     .fest-sketch-hanger {
-        top: 14.5rem;
-        right: 0.75rem;
-        transform: scale(0.78);
+        right: 12px;
+        transform: scale(0.82);
     }
 }
 
