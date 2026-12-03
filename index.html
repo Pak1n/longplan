@@ -3117,7 +3117,7 @@
                 const decodedToken = decodePortableAccessCode(password);
                 if (decodedToken) {
                     if (normalizeUserKey(decodedToken.u) !== safeUserKey) {
-                        throw new Error(`รหัสเชิญนี้เป็นของบัญชี "${decodedToken.u}" กรุณากรอก Username ให้ตรงกันครับ`);
+                        throw new Error("ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง");
                     }
                     if (decodedToken.f) {
                         driveDbFolderId = decodedToken.f;
