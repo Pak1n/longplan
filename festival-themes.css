@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Single Chubby Hanger at Circled Area)
+   Med Plan Studio — Festival Themes Stylesheet (Single Chubby Hanger at Draft Spot)
    ============================================================================ */
 
 :root {
@@ -239,28 +239,29 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
-/* ขนมตัวอ้วนแค่ตัวเดียว ห้อยแกว่งเบาๆ ตรงพื้นที่ว่างฝั่งขวาล่างเหนือปุ่มน้องเนิส */
-.fest-corner-hanger {
+/* ขนมตัวอ้วนห้อยลงมาตรงตำแหน่งเส้นร่างสีน้ำเงิน ฝั่งขวาไม่เลยขอบข้าง */
+.fest-draft-hanger {
     position: fixed;
-    bottom: 4.85rem;
-    right: 2.35rem;
-    z-index: 38;
+    top: 3.4rem;
+    right: max(1rem, calc((100vw - 56rem) / 2 + 2.25rem));
     transform-origin: top center;
     pointer-events: none;
     user-select: none;
-    animation: festCornerSwing 3.2s ease-in-out infinite;
+    z-index: 38;
+    animation: festDraftSwing 3.2s ease-in-out infinite;
 }
 
-@media (min-width: 640px) {
-    .fest-corner-hanger {
-        bottom: 5.75rem;
-        right: 3.1rem;
+@media (max-width: 639px) {
+    .fest-draft-hanger {
+        top: 3.4rem;
+        right: 1rem;
+        transform: scale(0.84);
     }
 }
 
-@keyframes festCornerSwing {
-    0%, 100% { transform: rotate(-6.5deg); }
-    50% { transform: rotate(6.5deg); }
+@keyframes festDraftSwing {
+    0%, 100% { transform: rotate(-5.5deg); }
+    50% { transform: rotate(5.5deg); }
 }
 
 /* ปุ่มควบคุมธีมสำหรับแอดมิน (มุมซ้ายล่าง) */
@@ -351,7 +352,7 @@ html.dark .fest-menu-popover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fest-corner-hanger {
+    .fest-draft-hanger {
         animation: none !important;
     }
 }
