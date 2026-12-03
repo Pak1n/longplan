@@ -684,6 +684,25 @@
                     </details>
                 </div>
             </div>
+                            <!-- เฉพาะแอดมิน: เทรนสไตล์การตอบจาก PDF ต้นแบบ (รองรับไฟล์ยาวเกิน 10 หน้าแบบแบ่งรอบคุม Token) -->
+                <div id="adminStyleTrainerBox" class="hidden p-3.5 rounded-xl bg-white border border-[#0071E3]/25 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-[#1D1D1F]">เทรนสไตล์การตอบจากไฟล์ PDF ต้นแบบ (เฉพาะแอดมิน)</p>
+                            <p class="text-[11px] text-[#86868B]">สกัดรูปแบบการเขียนและตัวอย่างย่อเก็บไว้ให้ทุกคนใช้อัตโนมัติ โดยไม่ส่ง PDF ยาวซ้ำทุกเคส</p>
+                        </div>
+                        <span id="activeStyleBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F5F7] text-[#86868B]">ยังไม่มีสไตล์ที่เทรน</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" id="adminReferencePdfInput" accept="application/pdf,.pdf" class="block w-full sm:w-auto flex-1 text-[11px] text-[#1D1D1F] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#F5F5F7] file:text-[#1D1D1F] hover:file:bg-[#E5E5EA]">
+                        <button type="button" id="trainStyleFromPdfBtn" onclick="trainStyleGuideFromReferencePdf()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1D1D1F] hover:bg-[#3A3A3C] text-white transition shrink-0">
+                            เริ่มเทรนสไตล์จาก PDF
+                        </button>
+                    </div>
+
+                    <textarea id="trainedStyleGuideText" rows="3" placeholder="สรุปสไตล์การตอบและตัวอย่างย่อที่เทรนไว้ (ระบบจะเติมให้อัตโนมัติหลังเทรน หรือแอดมินแก้ข้อความได้โดยตรง)..." class="w-full px-3 py-2 rounded-xl bg-[#F5F5F7]/70 border border-black/10 text-[11px] text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"></textarea>
+                </div>
         </section>
 
         <!-- ขั้นตอนที่ 2: ข้อมูลเคสผู้ป่วย -->
