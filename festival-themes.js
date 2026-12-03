@@ -1,11 +1,11 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (3D Hero + Festive Bakery SVG)
+   Med Plan Studio — Festival Themes Controller (Hanging 3D Bakery Ornaments)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
 
     const SANTA_HERO_3D_SVG = `
-    <svg width="118" height="118" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.28));">
+    <svg width="116" height="116" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.28));">
         <defs>
             <radialGradient id="s3dFace" cx="45%" cy="38%" r="60%">
                 <stop offset="0%" stop-color="#FFE6CE"/>
@@ -55,45 +55,62 @@
         <circle cx="94" cy="108" r="9.5" fill="url(#s3dFace)"/>
     </svg>`;
 
-    // เบเกอรี่ 3D: เค้กขอนไม้คริสต์มาส
-    const XMAS_YULE_LOG_3D_SVG = `
-    <svg width="34" height="28" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.22));">
+    // ขนมปังขิง 3D ขนาดใหญ่สำหรับห้อยแกว่งในธีมคริสต์มาส
+    const GINGERBREAD_HANG_3D_SVG = `
+    <svg width="92" height="128" viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,0.25));">
         <defs>
-            <linearGradient id="chocoLog" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#8B4513"/>
-                <stop offset="100%" stop-color="#4A2208"/>
+            <linearGradient id="gbCookie3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#C6783C"/>
+                <stop offset="55%" stop-color="#9A521E"/>
+                <stop offset="100%" stop-color="#6E350E"/>
             </linearGradient>
         </defs>
-        <rect x="6" y="13" width="32" height="16" rx="8" fill="url(#chocoLog)"/>
-        <ellipse cx="14" cy="21" rx="7" ry="8" fill="#FFF8F0" stroke="#7A3E12" stroke-width="2"/>
-        <circle cx="14" cy="21" r="3" fill="#D92634"/>
-        <path d="M13 13 Q20 18 26 13 Q32 18 37 13" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="29" cy="10" r="3.5" fill="#EF4444"/>
-        <circle cx="33" cy="11" r="2.2" fill="#22C55E"/>
+        <!-- สายห้อยด้านบน -->
+        <line x1="50" y1="0" x2="50" y2="22" stroke="#E5E7EB" stroke-width="2.5" stroke-dasharray="3 2"/>
+        <circle cx="50" cy="24" r="4" fill="#FACC15"/>
+        <!-- ตัวขนมปังขิง 3D -->
+        <path d="M36 42 C36 31 64 31 64 42 C64 48 61 52 57 54 L76 62 C82 65 78 75 71 73 L58 68 L62 96 L72 116 C75 123 64 128 60 121 L50 102 L40 121 C36 128 25 123 28 116 L38 96 L42 68 L29 73 C22 75 18 65 24 62 L43 54 C39 52 36 48 36 42 Z" fill="url(#gbCookie3d)"/>
+        <!-- ไอซิ่งสีขาว -->
+        <circle cx="45" cy="43" r="2.6" fill="#FFFFFF"/>
+        <circle cx="55" cy="43" r="2.6" fill="#FFFFFF"/>
+        <path d="M43 49 Q50 54 57 49" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M39 56 Q50 61 61 56" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="50" cy="72" r="3.4" fill="#EF4444"/>
+        <circle cx="50" cy="83" r="3.4" fill="#22C55E"/>
+        <path d="M23 64 L28 71 M77 64 L72 71 M31 118 L39 114 M69 118 L61 114" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`;
 
-    // เบเกอรี่ 3D: คัพเค้กฉลองปีใหม่
-    const NEWYEAR_CUPCAKE_3D_SVG = `
-    <svg width="32" height="28" viewBox="0 0 40 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.22));">
-        <polygon points="10,18 30,18 26,32 14,32" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
-        <path d="M9 18 C9 10 14 7 20 7 C26 7 31 10 31 18 Z" fill="#60A5FA"/>
-        <circle cx="20" cy="5.5" r="3.2" fill="#FACC15"/>
+    // คัพเค้กปีใหม่ 3D ขนาดใหญ่ห้อยแกว่ง
+    const NEWYEAR_HANG_3D_SVG = `
+    <svg width="88" height="122" viewBox="0 0 96 132" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,0.24));">
+        <line x1="48" y1="0" x2="48" y2="22" stroke="#E5E7EB" stroke-width="2.5" stroke-dasharray="3 2"/>
+        <circle cx="48" cy="24" r="4" fill="#FACC15"/>
+        <path d="M20 58 C20 38 33 28 48 28 C63 28 76 38 76 58 Z" fill="#3B82F6"/>
+        <path d="M22 56 Q35 66 48 56 Q61 66 74 56" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="24,58 72,58 64,114 32,114" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+        <circle cx="48" cy="25" r="5" fill="#FACC15"/>
     </svg>`;
 
-    // เบเกอรี่ 3D: เค้ก/ขนมมงคลตรุษจีน
-    const CNY_CAKE_3D_SVG = `
-    <svg width="32" height="28" viewBox="0 0 40 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.22));">
-        <path d="M8 28 C8 16 14 11 20 11 C26 11 32 16 32 28 Z" fill="#DC2626" stroke="#FBBF24" stroke-width="1.8"/>
-        <path d="M12 20 L20 15 L28 20 L20 25 Z" fill="#FDE047"/>
+    // เค้ก/ขนมมงคลตรุษจีน 3D ขนาดใหญ่ห้อยแกว่ง
+    const CNY_HANG_3D_SVG = `
+    <svg width="88" height="122" viewBox="0 0 96 132" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,0.24));">
+        <line x1="48" y1="0" x2="48" y2="22" stroke="#FDE047" stroke-width="2.5"/>
+        <circle cx="48" cy="24" r="4" fill="#FACC15"/>
+        <path d="M18 106 C18 62 31 36 48 36 C65 36 78 62 78 106 Z" fill="#DC2626" stroke="#FBBF24" stroke-width="2.5"/>
+        <rect x="14" y="104" width="68" height="10" rx="5" fill="#FBBF24"/>
+        <path d="M35 72 L48 58 L61 72 L48 86 Z" fill="#FEF08A"/>
     </svg>`;
 
-    // เบเกอรี่ 3D: ทาร์ตผลไม้สงกรานต์
-    const SONGKRAN_TART_3D_SVG = `
-    <svg width="32" height="28" viewBox="0 0 40 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.22));">
-        <polygon points="8,18 32,18 28,31 12,31" fill="#F59E0B" stroke="#B45309" stroke-width="1.5"/>
-        <ellipse cx="20" cy="17" rx="11" ry="5" fill="#FEF3C7"/>
-        <circle cx="16" cy="15" r="3.5" fill="#F43F5E"/>
-        <circle cx="24" cy="15" r="3.5" fill="#22C55E"/>
+    // ทาร์ตผลไม้สงกรานต์ 3D ขนาดใหญ่ห้อยแกว่ง
+    const SONGKRAN_HANG_3D_SVG = `
+    <svg width="88" height="122" viewBox="0 0 96 132" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,0.24));">
+        <line x1="48" y1="0" x2="48" y2="22" stroke="#BAE6FD" stroke-width="2.5"/>
+        <circle cx="48" cy="24" r="4" fill="#38BDF8"/>
+        <polygon points="18,62 78,62 68,112 28,112" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+        <ellipse cx="48" cy="60" rx="31" ry="12" fill="#FEF3C7"/>
+        <circle cx="38" cy="57" r="7" fill="#F43F5E"/>
+        <circle cx="58" cy="57" r="7" fill="#22C55E"/>
+        <circle cx="48" cy="53" r="6.5" fill="#FACC15"/>
     </svg>`;
 
     const FESTIVALS = {
@@ -109,9 +126,8 @@
             ledgeText: "",
             headline: "",
             subline: "",
-            bakeryLabel: "",
-            bakerySvg: "",
-            heroArt: ""
+            heroArt: "",
+            hangingSvg: ""
         },
         christmas: {
             id: "christmas",
@@ -125,9 +141,8 @@
             ledgeText: "#7F1D1D",
             headline: "MERRY CHRISTMAS",
             subline: "ธีมเทศกาลคริสต์มาสสำหรับวอร์ด • ดูแลผู้ป่วยอย่างอบอุ่นตลอดเทศกาล",
-            bakeryLabel: "เค้กขอนไม้คริสต์มาส & คุกกี้เทศกาล",
-            bakerySvg: XMAS_YULE_LOG_3D_SVG,
-            heroArt: SANTA_HERO_3D_SVG
+            heroArt: SANTA_HERO_3D_SVG,
+            hangingSvg: GINGERBREAD_HANG_3D_SVG
         },
         newyear: {
             id: "newyear",
@@ -141,9 +156,8 @@
             ledgeText: "#854D0E",
             headline: "HAPPY NEW YEAR",
             subline: "เริ่มต้นปีใหม่อย่างราบรื่น • พร้อมระบบวางแผนการพยาบาลครบถ้วน",
-            bakeryLabel: "คัพเค้กฉลองปีใหม่",
-            bakerySvg: NEWYEAR_CUPCAKE_3D_SVG,
-            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🥳</div>`
+            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🥳</div>`,
+            hangingSvg: NEWYEAR_HANG_3D_SVG
         },
         chinesenewyear: {
             id: "chinesenewyear",
@@ -157,9 +171,8 @@
             ledgeText: "#92400E",
             headline: "HAPPY CHINESE NEW YEAR",
             subline: "เฮงๆ รวยๆ สุขภาพแข็งแรง • ธีมมงคลโทนแดง-ทองสำหรับหน้าเว็บ",
-            bakeryLabel: "เค้กมงคลสีแดง-ทอง",
-            bakerySvg: CNY_CAKE_3D_SVG,
-            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🐉</div>`
+            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🐉</div>`,
+            hangingSvg: CNY_HANG_3D_SVG
         },
         songkran: {
             id: "songkran",
@@ -173,9 +186,8 @@
             ledgeText: "#0369A1",
             headline: "SONGKRAN FESTIVAL",
             subline: "เย็นกายสบายใจรับเทศกาลสงกรานต์ • ธีมฟ้าสดใสสบายตา",
-            bakeryLabel: "ทาร์ตผลไม้สดชื่นรับสงกรานต์",
-            bakerySvg: SONGKRAN_TART_3D_SVG,
-            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🌊</div>`
+            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🌊</div>`,
+            hangingSvg: SONGKRAN_HANG_3D_SVG
         }
     };
 
@@ -211,16 +223,29 @@
         }
     }
 
-    function cleanupOldDecorations() {
-        document.getElementById("festFallingLayer")?.remove();
-        document.getElementById("festMascotBuddy")?.remove();
-        document.getElementById("festChristmas3dBanner")?.remove();
-        document.querySelectorAll(".fest-perched-badge").forEach((el) => el.remove());
-        document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
+    function renderHangingBakery(theme) {
+        let hangingLayer = document.getElementById("festHangingLayer");
+        if (!theme || theme.id === "default" || !theme.hangingSvg) {
+            hangingLayer?.remove();
+            return;
+        }
+
+        if (!hangingLayer) {
+            hangingLayer = document.createElement("div");
+            hangingLayer.id = "festHangingLayer";
+            hangingLayer.className = "fest-hanging-layer";
+            hangingLayer.setAttribute("aria-hidden", "true");
+            document.body.appendChild(hangingLayer);
+        }
+
+        hangingLayer.innerHTML = `
+            <div class="fest-swing-ornament">${theme.hangingSvg}</div>
+            <div class="fest-swing-ornament is-alt hidden sm:block">${theme.hangingSvg}</div>
+        `;
     }
 
     function renderHeroShowcase(theme) {
-        cleanupOldDecorations();
+        renderHangingBakery(theme);
 
         const mainApp = document.getElementById("authenticatedMainApp");
         let showcase = document.getElementById("festHeroShowcase");
@@ -251,10 +276,6 @@
                         <p style="font-size:0.8rem;opacity:0.92;margin-top:0.35rem;line-height:1.4;">
                             ${theme.subline}
                         </p>
-                        <div class="fest-bakery-tag">
-                            ${theme.bakerySvg}
-                            <span>${theme.bakeryLabel}</span>
-                        </div>
                     </div>
                     <div style="flex-shrink:0;margin-bottom:-2.35rem;z-index:5;">
                         ${theme.heroArt}
@@ -262,9 +283,8 @@
                 </div>
 
                 <div class="fest-hero-ledge" style="background:${theme.ledgeBg};color:${theme.ledgeText};">
-                    <span style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.75rem;font-weight:700;">
-                        ${theme.bakerySvg}
-                        <span>ยินดีต้อนรับสู่โหมดธีม ${theme.label}</span>
+                    <span style="font-size:0.75rem;font-weight:700;">
+                        ${theme.icon} ยินดีต้อนรับสู่โหมดธีม ${theme.label}
                     </span>
                     <span style="font-size:0.68rem;opacity:0.8;font-weight:600;">
                         Med Plan Studio
