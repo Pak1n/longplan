@@ -4220,6 +4220,8 @@ ${partialNotes.join("\n---\n")}`,
                 await handleTemplateFile(fileObj);
                 appState.preScannedSchema = Array.isArray(target.preScannedSchema) ? target.preScannedSchema : null;
                 renderPreScannedSchemaPreview();
+                                appState.activeStyleGuide = String(target.styleGuide || "").trim();
+                syncAdminStyleTrainerVisibility();
                 const schemaMsg = appState.preScannedSchema
                     ? ` (ใช้ผังหัวข้อที่สแกนไว้แล้ว ${appState.preScannedSchema.length} จุด ประหยัด Token)`
                     : "";
