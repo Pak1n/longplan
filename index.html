@@ -4852,6 +4852,24 @@ ${partialNotes.join("\n---\n")}`,
                 const slotsInstruction = activeSchemaList.length > 0
                     ? `รายการช่องกรอกในแบบฟอร์ม (${activeSchemaList.length} จุด รูปแบบ id|หัวข้อ):\n${activeSchemaList.map(s => `${s.id}|${s.context.slice(0, 55)}`).join("\n")}`
                     : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับ แล้วสร้างรายการคำตอบให้ครบ (ใช้ id เป็น "slot_1", "slot_2", ...)`;
+                                    const selectedTplObj = savedTemplateLibrary.find(
+                    t => t.id === (document.getElementById("templateLibrarySelect")?.value || "")
+                );
+                const resolvedStyleGuide = String(
+                    appState.activeStyleGuide || selectedTplObj?.styleGuide || ""
+                ).trim();
+
+                const styleGuideInstruction = resolvedStyleGuide
+                    ? `\n\n[คู่มือสไตล์การตอบที่เทรนไว้ - ต้องทำตามรูปแบบนี้ทุกเคส โดยห้ามนำข้อมูลผู้ป่วยจากตัวอย่างมาใส่แทนเคสปัจจุบัน]\n${resolvedStyleGuide}` : ""; ```  2. **แปะ `${styleGuideInstruction}` ต่อท้ายบรรทัดที่ `4872`** (`"medicationGuide": รายชื่อยา ขนาดยา (mg/มื้อ) ความถี่ และวิธีรับประทานยาที่เหมาะสมตามแผนการรักษาและน้ำหนักตัวผู้ป่วย${styleGuideInstruction}\`;`)[span_2](start_span)[span_2](end_span)
+
+---
+
+### เสร็จครบทุกขั้นตอนแล้ว!
+* แตะ **Commit** สีเขียวที่มุมขวาบนเพื่อบันทึกไฟล์ลง GitHub[span_3](start_span)[span_3](end_span)
+* รอ 1–2 นาทีให้เว็บอัปเดต แล้วรีเฟรชหน้าเว็บ
+* ล็อกอินแอดมิน -> เลือกฟอร์มจากคลัง -> อัปโหลด PDF ตัวอย่าง -> กด **"เริ่มเทรนสไตล์จาก PDF"** -> กด **"+ บันทึกเข้าคลัง"** -> จากนั้นลองกด **"เริ่มวิเคราะห์"** เคสใหม่ได้เลยครับ
+
+วางแล้วกด Commit เสร็จเรียบร้อยไหมครับ? ถ้ามีจุดไหนติดหรืออยากเทสต์ฟีเจอร์ไหนต่อ บอกได้เลยครับ!
 
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
