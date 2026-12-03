@@ -143,7 +143,7 @@
             ledgeBg: "#FFF8F0",
             ledgeText: "#7F1D1D",
             headline: "MERRY CHRISTMAS",
-            subline: "ธีมเทศกาลคริสต์มาสสำหรับวอร์ด • ดูแลผู้ป่วยอย่างอบอุ่นตลอดเทศกาล",
+            subline: "ขอให้เป็นคริสต์มาสที่ดี",
             heroArt: SANTA_HERO_3D_SVG,
             hangerSvg: CHUBBY_GINGERBREAD_SVG
         },
@@ -158,7 +158,7 @@
             ledgeBg: "#FEFCE8",
             ledgeText: "#854D0E",
             headline: "HAPPY NEW YEAR",
-            subline: "เริ่มต้นปีใหม่อย่างราบรื่น • พร้อมระบบวางแผนการพยาบาลครบถ้วน",
+            subline: "ขอให้เริ่มต้นปีใหม่อย่างราบรื่น",
             heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🥳</div>`,
             hangerSvg: CHUBBY_NEWYEAR_CAKE_SVG
         },
@@ -173,7 +173,7 @@
             ledgeBg: "#FFFBEB",
             ledgeText: "#92400E",
             headline: "HAPPY CHINESE NEW YEAR",
-            subline: "เฮงๆ รวยๆ สุขภาพแข็งแรง • ธีมมงคลโทนแดง-ทองสำหรับหน้าเว็บ",
+            subline: "เฮงๆ รวยๆ สุขภาพแข็งแรง",
             heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🐉</div>`,
             hangerSvg: CHUBBY_CNY_BUN_SVG
         },
@@ -188,7 +188,7 @@
             ledgeBg: "#F0F9FF",
             ledgeText: "#0369A1",
             headline: "SONGKRAN FESTIVAL",
-            subline: "เย็นกายสบายใจรับเทศกาลสงกรานต์ • ธีมฟ้าสดใสสบายตา",
+            subline: "เย็นกายสบายใจรับเทศกาลสงกรานต์",
             heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🌊</div>`,
             hangerSvg: CHUBBY_SONGKRAN_TART_SVG
         }
