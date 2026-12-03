@@ -1,55 +1,38 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (3D Christmas + Soft Snow)
+   Med Plan Studio — Festival Themes Controller (3D Perched Badges, No Fall)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
 
-    const SANTA_3D_SVG = `
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    const MINI_SANTA_3D_SVG = `
+    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-            <linearGradient id="santaRed3d" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="miniSantaRed" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#FF4D5A"/>
                 <stop offset="100%" stop-color="#A61420"/>
             </linearGradient>
-            <linearGradient id="gold3d" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FDE047"/>
-                <stop offset="100%" stop-color="#CA8A04"/>
-            </linearGradient>
-            <linearGradient id="treeGreen3d" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#34D399"/>
-                <stop offset="100%" stop-color="#065F46"/>
-            </linearGradient>
         </defs>
-        <polygon points="48,14 38,34 58,34" fill="url(#treeGreen3d)"/>
-        <polygon points="48,24 36,44 60,44" fill="url(#treeGreen3d)"/>
-        <circle cx="48" cy="11" r="3.5" fill="url(#gold3d)"/>
-        <rect x="46" y="44" width="4" height="6" rx="1" fill="#78350F"/>
-        <ellipse cx="25" cy="43" rx="14" ry="12" fill="url(#santaRed3d)"/>
-        <circle cx="25" cy="27" r="9.5" fill="#FFEDD5"/>
-        <path d="M15 24 C16 12 34 11 38 22 Z" fill="url(#santaRed3d)"/>
-        <rect x="14" y="22" width="22" height="5" rx="2.5" fill="#FFFFFF"/>
-        <circle cx="39" cy="22" r="3.5" fill="#FFFFFF"/>
-        <circle cx="22" cy="26.5" r="1.4" fill="#1F2937"/>
-        <circle cx="28" cy="26.5" r="1.4" fill="#1F2937"/>
-        <circle cx="25" cy="29.5" r="2.2" fill="#EF4444"/>
-        <path d="M16 31 C18 37 32 37 34 31 C31 39 19 39 16 31 Z" fill="#FFFFFF"/>
-        <path d="M8 53 H42 C46 53 48 50 48 47" stroke="url(#gold3d)" stroke-width="3" stroke-linecap="round"/>
-        <line x1="15" y1="53" x2="15" y2="57" stroke="url(#gold3d)" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="35" y1="53" x2="35" y2="57" stroke="url(#gold3d)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="10" fill="#FFEDD5"/>
+        <path d="M9 15 C10 6 25 5 28 14 Z" fill="url(#miniSantaRed)"/>
+        <rect x="8.5" y="13.5" width="19" height="4.5" rx="2.2" fill="#FFFFFF"/>
+        <circle cx="29" cy="13.5" r="2.8" fill="#FFFFFF"/>
+        <circle cx="15" cy="17.5" r="1.2" fill="#1F2937"/>
+        <circle cx="21" cy="17.5" r="1.2" fill="#1F2937"/>
+        <circle cx="18" cy="20" r="1.8" fill="#EF4444"/>
+        <path d="M11 22 C13 27 23 27 25 22 C22 29 14 29 11 22 Z" fill="#FFFFFF"/>
     </svg>`;
 
-    const BELL_3D_SVG = `
-    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    const MINI_BELL_3D_SVG = `
+    <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-            <linearGradient id="bellGoldGrad" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="miniBellGold" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#FEF08A"/>
-                <stop offset="55%" stop-color="#FACC15"/>
                 <stop offset="100%" stop-color="#B45309"/>
             </linearGradient>
         </defs>
-        <path d="M20 7 C13.5 7 10 12 10 18.5 L8 25 H32 L30 18.5 C30 12 26.5 7 20 7 Z" fill="url(#bellGoldGrad)"/>
-        <circle cx="20" cy="27.5" r="3" fill="#92400E"/>
-        <path d="M12 11 C15 8 25 8 28 11" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
+        <path d="M16 5 C11 5 8 9 8 14.5 L6.5 20 H25.5 L24 14.5 C24 9 21 5 16 5 Z" fill="url(#miniBellGold)"/>
+        <circle cx="16" cy="22.5" r="2.5" fill="#92400E"/>
+        <circle cx="16" cy="5.5" r="2.2" fill="#E11D48"/>
     </svg>`;
 
     const FESTIVALS = {
@@ -57,51 +40,51 @@
             id: "default",
             label: "ธีมปกติ",
             icon: "🩺",
-            buddyHtml: "",
-            falling: [],
             swatch: "#0071E3",
             lightBg: "#F5F5F7",
-            darkBg: "#000000"
+            darkBg: "#000000",
+            btnBadge: "",
+            cardBadge: ""
         },
         newyear: {
             id: "newyear",
             label: "ปีใหม่",
-            icon: "❄️",
-            buddyHtml: `<span style="font-size:1.85rem;">🥳</span>`,
-            falling: ["❄️", "❅", "❄️", "✨"],
-            swatch: "#EAB308",
-            lightBg: "#F4F7FC",
-            darkBg: "#080D1A"
+            icon: "✨",
+            swatch: "#2563EB",
+            lightBg: "#F3F6FC",
+            darkBg: "#080D1A",
+            btnBadge: `<span style="font-size:15px;">🎉</span>`,
+            cardBadge: `<span style="font-size:15px;">🥂</span>`
         },
         christmas: {
             id: "christmas",
             label: "คริสต์มาส",
             icon: "🎄",
-            buddyHtml: SANTA_3D_SVG,
-            falling: ["❄️", "❅", "❄️", "❅"],
             swatch: "#C81E2B",
-            lightBg: "#FFF8F8",
-            darkBg: "#190608"
+            lightBg: "#FFF7F8",
+            darkBg: "#180608",
+            btnBadge: MINI_SANTA_3D_SVG,
+            cardBadge: MINI_BELL_3D_SVG
         },
         chinesenewyear: {
             id: "chinesenewyear",
             label: "ตรุษจีน",
-            icon: "❄️",
-            buddyHtml: `<span style="font-size:1.85rem;">🐉</span>`,
-            falling: ["❄️", "❅", "🏮", "❄️"],
-            swatch: "#C81E1E",
-            lightBg: "#FFF6F2",
-            darkBg: "#1A0505"
+            icon: "🏮",
+            swatch: "#B91C1C",
+            lightBg: "#FFF8F4",
+            darkBg: "#190606",
+            btnBadge: `<span style="font-size:15px;">🧧</span>`,
+            cardBadge: `<span style="font-size:15px;">🏮</span>`
         },
         songkran: {
             id: "songkran",
             label: "สงกรานต์",
             icon: "💧",
-            buddyHtml: `<span style="font-size:1.85rem;">💦</span>`,
-            falling: ["💧", "❄️", "💧", "❅"],
             swatch: "#0284C7",
-            lightBg: "#F0FAFF",
-            darkBg: "#05151E"
+            lightBg: "#F1FAFF",
+            darkBg: "#05141D",
+            btnBadge: `<span style="font-size:15px;">💦</span>`,
+            cardBadge: `<span style="font-size:15px;">🌸</span>`
         }
     };
 
@@ -137,79 +120,52 @@
         }
     }
 
-    function ensureChristmasBanner(themeId) {
-        const mainApp = document.getElementById("authenticatedMainApp");
-        if (!mainApp) return;
-
-        let banner = document.getElementById("festChristmas3dBanner");
-        if (!banner) {
-            banner = document.createElement("div");
-            banner.id = "festChristmas3dBanner";
-            banner.className = "fest-3d-banner";
-            banner.innerHTML = `
-                <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
-                    <div style="flex-shrink:0;">${BELL_3D_SVG}</div>
-                    <div style="min-width:0;">
-                        <p style="font-size:0.85rem;font-weight:700;line-height:1.25;">Merry Christmas & Happy Care</p>
-                        <p style="font-size:0.72rem;opacity:0.9;line-height:1.3;">ธีมเทศกาลคริสต์มาสประจำวอร์ด • ดูแลผู้ป่วยอย่างอบอุ่นตลอดเทศกาล</p>
-                    </div>
-                </div>
-                <div style="flex-shrink:0;display:none;" class="sm:block">${SANTA_3D_SVG}</div>
-            `;
-            mainApp.prepend(banner);
-        }
-
-        banner.style.display = themeId === "christmas" ? "flex" : "none";
+    // ล้างเลเยอร์ของตกเก่าออกหากเคยมีอยู่
+    function clearLegacyFallingLayer() {
+        document.getElementById("festFallingLayer")?.remove();
+        document.getElementById("festMascotBuddy")?.remove();
+        document.getElementById("festChristmas3dBanner")?.remove();
     }
 
-    function renderFestivalDecorations(theme) {
-        ensureChristmasBanner(theme?.id || "default");
+    // ติดลูกเล่น 3D/ไอคอนเกาะบนปุ่มหลักและมุมการ์ดแบบไม่บังข้อความ
+    function renderPerchedAccents(theme) {
+        clearLegacyFallingLayer();
 
-        let layer = document.getElementById("festFallingLayer");
-        if (!layer) {
-            layer = document.createElement("div");
-            layer.id = "festFallingLayer";
-            layer.className = "fest-falling-layer";
-            layer.setAttribute("aria-hidden", "true");
-            document.body.appendChild(layer);
+        document.querySelectorAll(".fest-perched-badge").forEach((el) => el.remove());
+        document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
+
+        if (!theme || theme.id === "default") return;
+
+        // 1. เกาะบนปุ่มหลักสำคัญ (เช่น ปุ่มเริ่มวิเคราะห์, ปุ่มบันทึกเข้าคลัง)
+        const primaryBtns = Array.from(document.querySelectorAll(".apple-btn-primary")).filter(
+            (btn) => btn.offsetParent !== null && !btn.closest("#festThemeWidget")
+        );
+
+        if (primaryBtns.length > 0 && theme.btnBadge) {
+            const mainActionBtn = primaryBtns[0];
+            mainActionBtn.classList.add("fest-anchor-host");
+            const badge = document.createElement("span");
+            badge.className = "fest-perched-badge fest-perch-top-right";
+            badge.setAttribute("aria-hidden", "true");
+            badge.innerHTML = theme.btnBadge;
+            mainActionBtn.appendChild(badge);
         }
 
-        let buddy = document.getElementById("festMascotBuddy");
-        if (!buddy) {
-            buddy = document.createElement("div");
-            buddy.id = "festMascotBuddy";
-            buddy.className = "fest-mascot-buddy";
-            buddy.setAttribute("aria-hidden", "true");
-            document.body.appendChild(buddy);
+        // 2. เกาะมุมบนซ้ายของการ์ดหลักที่มองเห็นอยู่ (ไม่เกิน 2 การ์ดเพื่อไม่ให้รก)
+        const visibleCards = Array.from(document.querySelectorAll("main .apple-card")).filter(
+            (card) => card.offsetParent !== null
+        );
+
+        if (theme.cardBadge) {
+            visibleCards.slice(0, 2).forEach((card) => {
+                card.classList.add("fest-anchor-host");
+                const cornerBadge = document.createElement("span");
+                cornerBadge.className = "fest-perched-badge fest-perch-top-left";
+                cornerBadge.setAttribute("aria-hidden", "true");
+                cornerBadge.innerHTML = theme.cardBadge;
+                card.appendChild(cornerBadge);
+            });
         }
-
-        if (!theme || !Array.isArray(theme.falling) || theme.falling.length === 0) {
-            layer.innerHTML = "";
-            buddy.innerHTML = "";
-            buddy.classList.add("hidden");
-            return;
-        }
-
-        buddy.innerHTML = theme.buddyHtml || "";
-        buddy.classList.toggle("hidden", !buddy.innerHTML);
-
-        const isMobile = window.innerWidth < 640;
-        const count = isMobile ? 7 : 12;
-        let html = "";
-
-        for (let i = 0; i < count; i++) {
-            const glyph = theme.falling[i % theme.falling.length];
-            const leftPct = Math.round(((i + 0.5) / count) * 100 + ((i % 2 === 0 ? -1 : 1) * 2));
-            const durationSec = (9 + (i % 5) * 1.8).toFixed(1);
-            const delaySec = -((i * 1.6) % 10).toFixed(1);
-            const fontSizePx = 15 + (i % 3) * 3;
-            const driftX = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 8)) + "px";
-            const spinDeg = ((i % 2 === 0 ? 1 : -1) * (90 + (i % 2) * 60)) + "deg";
-
-            html += `<span class="fest-fall-item" style="left:${Math.max(4, Math.min(94, leftPct))}%;font-size:${fontSizePx}px;animation-duration:${durationSec}s;animation-delay:${delaySec}s;--fest-drift-x:${driftX};--fest-spin:${spinDeg};">${glyph}</span>`;
-        }
-
-        layer.innerHTML = html;
     }
 
     async function pushThemeToCloud(themeId) {
@@ -280,7 +236,7 @@
         const isDark = htmlEl.classList.contains("dark");
         htmlEl.style.setProperty("--apple-bg", isDark ? theme.darkBg : theme.lightBg);
 
-        renderFestivalDecorations(theme);
+        renderPerchedAccents(theme);
 
         if (persist) {
             try {
@@ -370,8 +326,16 @@
 
         ["userAuthBtn", "logoutUserBtn", "submitAuthBtn"].forEach((id) => {
             document.getElementById(id)?.addEventListener("click", () => {
-                setTimeout(syncAdminControlVisibility, 120);
-                setTimeout(syncAdminControlVisibility, 800);
+                setTimeout(() => {
+                    syncAdminControlVisibility();
+                    const saved = localStorage.getItem(STORAGE_KEY) || "default";
+                    applyFestivalTheme(saved, false, false);
+                }, 150);
+                setTimeout(() => {
+                    syncAdminControlVisibility();
+                    const saved = localStorage.getItem(STORAGE_KEY) || "default";
+                    applyFestivalTheme(saved, false, false);
+                }, 850);
             });
         });
 
