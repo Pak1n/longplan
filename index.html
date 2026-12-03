@@ -5731,8 +5731,6 @@ ${fieldsSummary}`;
             if (!sec) return;
             sec.classList.remove("hidden");
 
-            async function saveCurrentCaseToHistory(notifyUser = true) {
-
             const meta = appState.extractedCaseMeta || {};
             const nowStr = new Date().toLocaleString("th-TH", { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
 
@@ -6103,6 +6101,111 @@ ${fieldsSummary}`;
                 showMessage(`แนบไฟล์แล้ว แต่การวิเคราะห์เนื้อหาสะดุด: ${escapeHtml(err?.message || "ลองใหม่อีกครั้งได้ครับ")}`, "error");
             }
         });
+                async function saveCurrentCaseToHistory(notifyUser = true) {
+            const meta = appState.extractedCaseMeta || {};
+            const now = new Date();
+            const patientName = meta.patientName || "ไม่ระบุชื่อ";
+            const pKey = normalizePatientKey(patientName);
+            const ownerKey = normalizeUserKey(appState.currentUser?.username || "guest");
+
+            let existingCase = appState.currentCaseId
+                ? appState.caseLogs.find(c => c.id === appState.currentCaseId)
+                : null;
+
+            if (!existingCase && pKey && pKey !== "ไม่ระบุชื่อผู้ป่วย" && pKey !== "ไม่ระบุชื่อ") {
+                existingCase = appState.caseLogs.find(c => {
+                    const cOwner = normalizeUserKey(c.ownerUsername || "guest");
+                    const cPKey = normalizePatientKey(c.patientName);
+                    return cOwner === ownerKey && cPKey === pKey;
+                });
+            }
+
+            const newFields = appState.filledResults.map(r => ({
+                id: r.id,
+                label: r.label,
+                targetLocation: r.targetLocation || "",
+                answer: r.answer,
+                uncertain: Boolean(r.uncertain),
+                citation: r.citation || "เอกสารข้อมูลเคสที่แนบ"
+            }));
+
+            const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+            if (existingCase) {
+                appState.currentCaseId = existingCase.id;
+                existingCase.updatedAtMs = now.getTime();
+                existingCase.dateStr = dateStr;
+                existingCase.timeStr = timeStr;
+                existingCase.planType = appState.selectedPlanType;
+                existingCase.templateName = appState.templateFile?.name || existingCase.templateName || "แบบฟอร์มรายงาน";
+                existingCase.sourceFiles = Array.from(new Set([...(existingCase.sourceFiles || []), ...appState.caseFiles.map(f => f.name)]));
+                if (meta.symptoms && meta.symptoms !== "-") existingCase.symptoms = meta.symptoms;
+                if (meta.treatment && meta.treatment !== "-") existingCase.treatment = meta.treatment;
+                if (meta.dailyAction && meta.dailyAction !== "-") existingCase.dailyAction = meta.dailyAction;
+                if (appState.acceptedCareRecommendation) {
+                    existingCase.selectedCareRecommendation = appState.acceptedCareRecommendation;
+                }
+
+                const fieldMap = new Map();
+                (existingCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                newFields.forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                existingCase.fieldsSnapshot = Array.from(fieldMap.values());
+
+                existingCase.historyRevisions = [
+                    {
+                        updatedAtMs: now.getTime(),
+                        dateStr,
+                        timeStr,
+                        planType: appState.selectedPlanType,
+                        templateName: appState.templateFile?.name || "",
+                        sourceFiles: appState.caseFiles.map(f => f.name)
+                    },
+                    ...(existingCase.historyRevisions || [])
+                ].slice(0, 3);
+            } else {
+                const caseId = `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`;
+                appState.currentCaseId = caseId;
+
+                const entry = {
+                    id: caseId,
+                    createdAtMs: now.getTime(),
+                    updatedAtMs: now.getTime(),
+                    ownerUsername: appState.currentUser?.username || "",
+                    ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
+                    dateStr,
+                    timeStr,
+                    templateName: appState.templateFile?.name || "แบบฟอร์มรายงาน",
+                    sourceFiles: appState.caseFiles.map(f => f.name),
+                    planType: appState.selectedPlanType,
+                    patientName,
+                    symptoms: meta.symptoms || "-",
+                    treatment: meta.treatment || "-",
+                    dailyAction: meta.dailyAction || "-",
+                    selectedCareRecommendation: appState.acceptedCareRecommendation || null,
+                    nurseConsultations: [],
+                    fieldsSnapshot: newFields,
+                    historyRevisions: [{
+                        updatedAtMs: now.getTime(),
+                        dateStr,
+                        timeStr,
+                        planType: appState.selectedPlanType,
+                        templateName: appState.templateFile?.name || "",
+                        sourceFiles: appState.caseFiles.map(f => f.name)
+                    }]
+                };
+                appState.caseLogs.unshift(entry);
+            }
+
+            const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+            appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            updateUserUI();
+            await syncCasesAcrossDevices();
+            if (notifyUser) {
+                showMessage(`บันทึกข้อมูลเคส "${escapeHtml(patientName)}" เข้าแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
+            }
+        }
 
         window.toggleAdminEditCaseInHistory = function(caseId) {
             if (!canUserEditOrAddCase()) {
