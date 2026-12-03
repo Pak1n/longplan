@@ -4583,7 +4583,7 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                 const enhanceEnabled = document.getElementById("enhanceToggle").checked;
                 const contentParts = [];
 
-                if (!appState.isDocxTemplate) {
+                    if (!appState.isDocxTemplate && !appState.preScannedSchema) {
                     if (appState.templateTextPart) {
                         contentParts.push({ text: appState.templateTextPart });
                     } else if (appState.templateMediaPart) {
@@ -4624,9 +4624,11 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                     ? `\nฐานข้อมูลอ้างอิงจากเคสเดิม (${refCase.planType} - ${refCase.patientName}):\n- อาการ: ${refCase.symptoms}\n- การรักษา: ${refCase.treatment}\n- รายละเอียด: ${refCase.dailyAction}${refDetailsSnippet}`
                     : "";
 
-            const limitedSlots = appState.slots.slice(0, 120);
-                const slotsInstruction = appState.isDocxTemplate && limitedSlots.length > 0
-                    ? `รายการช่องกรอกในแบบฟอร์ม (${limitedSlots.length} จุด รูปแบบ id|หัวข้อ):\n${limitedSlots.map(s => `${s.id}|${s.context.slice(0, 45)}`).join("\n")}`
+                            const activeSchemaList = Array.isArray(appState.preScannedSchema) && appState.preScannedSchema.length > 0
+                    ? appState.preScannedSchema.slice(0, 120).map(s => ({ id: s.id, context: s.label }))
+                    : appState.slots.slice(0, 120);
+                const slotsInstruction = activeSchemaList.length > 0
+                    ? `รายการช่องกรอกในแบบฟอร์ม (${activeSchemaList.length} จุด รูปแบบ id|หัวข้อ):\n${activeSchemaList.map(s => `${s.id}|${s.context.slice(0, 55)}`).join("\n")}`
                     : `จงสแกนตรวจดูทุกหัวข้อ ทุกช่องว่าง และทุกตารางจากแบบฟอร์มต้นฉบับ แล้วสร้างรายการคำตอบให้ครบ (ใช้ id เป็น "slot_1", "slot_2", ...)`;
 
 
