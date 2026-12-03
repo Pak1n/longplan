@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (Single Chubby Hanger on Banner)
+   Med Plan Studio — Festival Themes Controller (1 Chubby Bakery Below Med Plan Studio)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -64,7 +64,7 @@
                 <stop offset="100%" stop-color="#6F350C"/>
             </linearGradient>
         </defs>
-        <line x1="50" y1="0" x2="50" y2="16" stroke="#FDE68A" stroke-width="2.6" stroke-dasharray="3 2"/>
+        <line x1="50" y1="0" x2="50" y2="16" stroke="#D97706" stroke-width="2.6" stroke-dasharray="3 2"/>
         <circle cx="50" cy="18" r="4" fill="#FACC15"/>
         <circle cx="50" cy="40" r="18" fill="url(#chubbyGbGrad)"/>
         <ellipse cx="50" cy="76" rx="25" ry="22" fill="url(#chubbyGbGrad)"/>
@@ -84,7 +84,7 @@
 
     const CHUBBY_NEWYEAR_CAKE_SVG = `
     <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
-        <line x1="48" y1="0" x2="48" y2="16" stroke="#FEF08A" stroke-width="2.6"/>
+        <line x1="48" y1="0" x2="48" y2="16" stroke="#D97706" stroke-width="2.6"/>
         <circle cx="48" cy="18" r="4" fill="#FACC15"/>
         <ellipse cx="48" cy="52" rx="30" ry="22" fill="#60A5FA"/>
         <path d="M22 54 Q35 64 48 54 Q61 64 74 54" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
@@ -94,7 +94,7 @@
 
     const CHUBBY_CNY_BUN_SVG = `
     <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
-        <line x1="48" y1="0" x2="48" y2="16" stroke="#FDE047" stroke-width="2.6"/>
+        <line x1="48" y1="0" x2="48" y2="16" stroke="#D97706" stroke-width="2.6"/>
         <circle cx="48" cy="18" r="4" fill="#FACC15"/>
         <ellipse cx="48" cy="72" rx="32" ry="28" fill="#EF4444" stroke="#FBBF24" stroke-width="2.2"/>
         <path d="M40 45 Q48 37 56 45" stroke="#FEF08A" stroke-width="3" stroke-linecap="round"/>
@@ -105,7 +105,7 @@
 
     const CHUBBY_SONGKRAN_TART_SVG = `
     <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
-        <line x1="48" y1="0" x2="48" y2="16" stroke="#BAE6FD" stroke-width="2.6"/>
+        <line x1="48" y1="0" x2="48" y2="16" stroke="#0284C7" stroke-width="2.6"/>
         <circle cx="48" cy="18" r="4" fill="#38BDF8"/>
         <path d="M18 58 L78 58 L69 102 C68 107 28 107 27 102 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
         <ellipse cx="48" cy="56" rx="33" ry="14" fill="#FEF3C7"/>
@@ -253,7 +253,6 @@
 
         showcase.innerHTML = `
             <div class="fest-hero-panel" style="background:${theme.heroBg};">
-                ${theme.hangerSvg ? `<div class="fest-banner-hanger" aria-hidden="true">${theme.hangerSvg}</div>` : ""}
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
                     <div style="max-width:34rem;min-width:0;">
                         <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.2rem 0.65rem;border-radius:9999px;background:rgba(255,255,255,0.16);font-size:0.7rem;font-weight:600;margin-bottom:0.45rem;">
@@ -279,6 +278,7 @@
                     <span style="font-size:0.68rem;opacity:0.8;font-weight:600;">
                         Med Plan Studio
                     </span>
+                    ${theme.hangerSvg ? `<div class="fest-ledge-hanger" aria-hidden="true">${theme.hangerSvg}</div>` : ""}
                 </div>
             </div>
         `;
