@@ -1,0 +1,155 @@
+/* ============================================================================
+   Med Plan Studio — Festival Themes Stylesheet (Admin Controlled)
+   ============================================================================ */
+
+:root {
+    --fest-accent: #0071E3;
+    --fest-accent-hover: #0077ED;
+    --fest-badge-bg: rgba(0, 113, 227, 0.12);
+    --fest-badge-text: #0071E3;
+    --fest-card-border: rgba(0, 0, 0, 0.08);
+}
+
+/* ธีมปีใหม่ (ทอง-น้ำเงินกรมท่า) */
+html[data-festival-theme="newyear"] {
+    --fest-accent: #1D4ED8;
+    --fest-accent-hover: #1E40AF;
+    --fest-badge-bg: rgba(234, 179, 8, 0.18);
+    --fest-badge-text: #A16207;
+    --fest-card-border: rgba(234, 179, 8, 0.45);
+}
+
+/* ธีมคริสต์มาส (เขียวเข้ม-แดง-ครีมทอง) */
+html[data-festival-theme="christmas"] {
+    --fest-accent: #1B4332;
+    --fest-accent-hover: #0F3D2E;
+    --fest-badge-bg: rgba(215, 0, 21, 0.12);
+    --fest-badge-text: #B91C1C;
+    --fest-card-border: rgba(27, 67, 50, 0.35);
+}
+
+/* ธีมตรุษจีน (แดงมงคล-ทองคำ) */
+html[data-festival-theme="chinesenewyear"] {
+    --fest-accent: #C81E1E;
+    --fest-accent-hover: #9B1C1C;
+    --fest-badge-bg: rgba(245, 158, 11, 0.2);
+    --fest-badge-text: #B45309;
+    --fest-card-border: rgba(200, 30, 30, 0.35);
+}
+
+/* ธีมสงกรานต์ (ฟ้าเทอร์ควอยซ์-ปะการังสดใส) */
+html[data-festival-theme="songkran"] {
+    --fest-accent: #0284C7;
+    --fest-accent-hover: #0369A1;
+    --fest-badge-bg: rgba(244, 63, 94, 0.14);
+    --fest-badge-text: #E11D48;
+    --fest-card-border: rgba(2, 132, 199, 0.35);
+}
+
+html[data-festival-theme]:not([data-festival-theme="default"]) {
+    --apple-blue: var(--fest-accent);
+    --apple-blue-hover: var(--fest-accent-hover);
+}
+
+html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
+    border-color: var(--fest-card-border) !important;
+}
+
+@keyframes festFloatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+}
+
+.fest-floating-widget {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 40;
+}
+
+@media (min-width: 640px) {
+    .fest-floating-widget {
+        bottom: 1.5rem;
+        left: 1.5rem;
+    }
+}
+
+.fest-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #1D1D1F;
+    border: 1px solid var(--fest-card-border);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    backdrop-filter: blur(14px);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fest-pill-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.16);
+}
+
+html.dark .fest-pill-btn {
+    background: rgba(28, 28, 30, 0.94);
+    color: #F5F5F7;
+}
+
+.fest-menu-popover {
+    position: absolute;
+    bottom: 3.25rem;
+    left: 0;
+    width: 15rem;
+    padding: 0.5rem;
+    border-radius: 1.25rem;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(16px);
+}
+
+html.dark .fest-menu-popover {
+    background: rgba(28, 28, 30, 0.98);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.fest-theme-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease;
+}
+
+.fest-theme-option:hover {
+    background: rgba(0, 113, 227, 0.08);
+}
+
+.fest-theme-option.is-active {
+    background: var(--fest-badge-bg);
+    color: var(--fest-badge-text);
+    font-weight: 700;
+}
+
+.fest-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    animation: festFloatSlow 2.6s ease-in-out infinite;
+}
