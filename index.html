@@ -6000,7 +6000,7 @@ ${fieldsSummary}`;
             showMessage(`แนบไฟล์แล้ว แต่การอ่านรายละเอียดอัตโนมัติสะดุด: ${escapeHtml(err?.message || "กรอกข้อมูลเพิ่มได้ในแฟ้ม")}`, "error");
         }
               return;
-          }
+         
           const meta = appState.extractedCaseMeta || {};
             const now = new Date();
             const patientName = meta.patientName || "ไม่ระบุชื่อ";
@@ -6101,7 +6101,7 @@ ${fieldsSummary}`;
             localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
             updateUserUI();
             await syncCasesAcrossDevices();
-            if (notifyUser) {
+            if (typeof notifyUser !== "undefined" && notifyUser)
                 showMessage(`บันทึกข้อมูลเคส "${escapeHtml(patientName)}" เข้าแฟ้มประวัติเรียบร้อยแล้วครับ!`, "success");
             }
         };
