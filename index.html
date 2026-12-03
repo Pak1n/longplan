@@ -5912,7 +5912,7 @@ ${fieldsSummary}`;
         // ============================================================================
         // แฟ้มประวัติเคสผู้ป่วย (ประวัติการอัปเดตเคสแสดงเฉพาะ 3 ครั้งล่าสุด)
         // ============================================================================
-                 document.getElementById("historyAttachAnyFileInput")?.addEventListener("change", async (e) => {
+                       document.getElementById("historyAttachAnyFileInput")?.addEventListener("change", async (e) => {
             if (!requireAuthAction()) {
                 e.target.value = "";
                 return;
@@ -5922,25 +5922,54 @@ ${fieldsSummary}`;
                 e.target.value = "";
                 return;
             }
+
             const files = Array.from(e.target.files || []);
             if (files.length === 0) return;
 
+            const keys = getActiveApiKeys();
+            if (!keys || keys.length === 0) {
+                e.target.value = "";
+                openModalById("settingsModal");
+                showMessage("กรุณากรอก <strong>Gemini API Key</strong> ในตั้งค่าก่อนให้ระบบวิเคราะห์ไฟล์ครับ", "error");
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" });
+            const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+            const nowStr = now.toLocaleString("th-TH");
+            const fallbackName = files[0]?.name?.replace(/\.[^/.]+$/, "").replace(/_+/g, " ").trim() || "เคสใหม่";
+
             let latestCase = appState.caseLogs[0];
             const isNewCaseFlow = !latestCase;
-            const nowStr = new Date().toLocaleString("th-TH");
 
             if (isNewCaseFlow) {
                 latestCase = {
-                    id: "case_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-                    patientName: files[0]?.name?.replace(/\.[^/.]+$/, "") || "เคสใหม่",
-                    title: files[0]?.name?.replace(/\.[^/.]+$/, "") || "เคสใหม่",
-                    createdAt: nowStr,
-                    updatedAt: nowStr,
-                    updatedAtMs: Date.now(),
+                    id: `case_${now.getTime()}_${Math.random().toString(36).slice(2, 6)}`,
+                    createdAtMs: now.getTime(),
+                    updatedAtMs: now.getTime(),
+                    dateStr,
+                    timeStr,
+                    ownerUsername: appState.currentUser?.username || "",
+                    ownerDisplayName: appState.currentUser?.displayName || appState.currentUser?.username || "ผู้ใช้งานทั่วไป",
+                    templateName: appState.templateFile?.name || "แนบไฟล์เข้าแฟ้มประวัติ",
                     sourceFiles: [],
-                    notes: [],
-                    analysisText: "",
-                    fullText: ""
+                    planType: appState.selectedPlanType || "Long Plan",
+                    patientName: fallbackName,
+                    symptoms: "-",
+                    treatment: "-",
+                    dailyAction: "-",
+                    selectedCareRecommendation: null,
+                    nurseConsultations: [],
+                    fieldsSnapshot: [],
+                    historyRevisions: [{
+                        updatedAtMs: now.getTime(),
+                        dateStr,
+                        timeStr,
+                        planType: appState.selectedPlanType || "Long Plan",
+                        templateName: appState.templateFile?.name || "",
+                        sourceFiles: files.map(f => f.name)
+                    }]
                 };
                 appState.caseLogs.unshift(latestCase);
             }
@@ -5948,59 +5977,130 @@ ${fieldsSummary}`;
             const setSpinStatus = (text) => {
                 try {
                     if (typeof showMessage === "function") {
-                        showMessage(`<span class="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin mr-1.5 align-middle"></span>${escapeHtml(text)}`, "info", 0);
+                        showMessage(
+                            `<span class="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin mr-1.5 align-middle"></span>${escapeHtml(text)}`,
+                            "info",
+                            0
+                        );
                     }
                 } catch (_) {}
             };
 
             try {
-                if (isNewCaseFlow) {
-                    setSpinStatus("กำลังอ่านรายละเอียดไฟล์และกรอกข้อมูลเคส...");
-                    if (typeof extractTextFromUploadedFiles === "function") {
-                        const extracted = await extractTextFromUploadedFiles(files);
-                        if (extracted && String(extracted).trim()) {
-                            latestCase.fullText = String(extracted).trim();
-                            if (typeof callGeminiForCase === "function") {
-                                setSpinStatus("กำลังวิเคราะห์ข้อมูลเคสและเติมรายละเอียด...");
-                                const aiRes = await callGeminiForCase(latestCase.fullText);
-                                if (aiRes) {
-                                    const parsedName = aiRes.patientName || aiRes.patient_name || aiRes.caseTitle || "";
-                                    if (parsedName) {
-                                        latestCase.patientName = String(parsedName).trim();
-                                        latestCase.title = String(parsedName).trim();
-                                    }
-                                    const summaryText = aiRes.summary || aiRes.diagnosis || aiRes.analysisText || (typeof aiRes === "string" ? aiRes : JSON.stringify(aiRes, null, 2));
-                                    latestCase.analysisText = String(summaryText).trim();
-                                    latestCase.notes.push({
-                                        id: "note_" + Date.now(),
-                                        createdAt: nowStr,
-                                        text: latestCase.analysisText
-                                    });
-                                }
-                            } else {
-                                latestCase.analysisText = latestCase.fullText.slice(0, 1500);
-                            }
-                        }
+                setSpinStatus(`กำลังเตรียมและอ่านเนื้อหาไฟล์ (${files.length} ไฟล์)...`);
+                const contentParts = [];
+                const enhanceEnabled = document.getElementById("enhanceToggle")?.checked ?? true;
+
+                for (let i = 0; i < files.length; i++) {
+                    const f = files[i];
+                    const lowerName = f.name.toLowerCase();
+                    const mime = f.type || guessMimeType(f.name);
+
+                    if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv") || lowerName.endsWith(".md") || lowerName.endsWith(".json")) {
+                        const txt = await f.text();
+                        contentParts.push({ text: `เนื้อหาจากไฟล์ ${f.name}:\n${txt.slice(0, 25000)}` });
+                    } else if (lowerName.endsWith(".docx")) {
+                        const docxTxt = await extractPlainTextFromDocxFile(f);
+                        contentParts.push({ text: `เนื้อหาจากเอกสาร Word (${f.name}):\n${docxTxt.slice(0, 25000)}` });
+                    } else if (mime.startsWith("image/")) {
+                        const b64 = await compressImageForAi(f, enhanceEnabled);
+                        contentParts.push({ text: `[ภาพเวชระเบียน/ข้อมูลเคส: ${f.name}]` });
+                        contentParts.push({ inlineData: { mimeType: "image/jpeg", data: b64 } });
+                    } else {
+                        const b64 = await fileToBase64(f);
+                        contentParts.push({ text: `[เอกสารข้อมูลเคส: ${f.name}]` });
+                        contentParts.push({ inlineData: { mimeType: mime || "application/pdf", data: b64 } });
                     }
-                    setSpinStatus("กำลังบันทึกและซิงค์แฟ้มประวัติ...");
+                }
+
+                setSpinStatus("กำลังวิเคราะห์ชื่อผู้ป่วย อาการ การรักษา และรายละเอียด...");
+                contentParts.push({
+                    text: `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญ จงอ่านข้อมูลทั้งหมดจากไฟล์ที่แนบนี้ แล้วสรุปและแยกข้อมูลสำคัญเป็น JSON (ห้ามใช้อิโมจิหรือคำพูดเล่น):
+1. caseSummary:
+   - patientName: ชื่อ-นามสกุลผู้ป่วย (ถ้ามี HN/อายุ/เพศ ให้ใส่ต่อท้ายสั้นๆ เช่น "นางสาวสมหญิง ใจดี (HN 12345)" หากไม่พบให้ใช้ "${fallbackName}")
+   - symptoms: อาการสำคัญ / การวินิจฉัยโรค / สัญญาณชีพสำคัญ
+   - treatment: การรักษาและยาที่ได้รับ
+   - dailyAction: สิ่งที่ดำเนินการวันนี้ / กิจกรรมการพยาบาลหรือผลตรวจสำคัญ
+2. careRecommendation:
+   - nursingCare: แนวทางการดูแลรักษาและการพยาบาลที่ควรทำ
+   - medicationGuide: คำแนะนำการใช้ยาและขนาดยา
+3. fields: รายการหัวข้อและรายละเอียดสำคัญที่ดึงได้จากเอกสาร (เช่น ข้อมูลทั่วไป, อาการสำคัญ, ประวัติเจ็บป่วย, สัญญาณชีพ, ผลตรวจ Lab, การวินิจฉัย, แผนการรักษา/ยา, แผนการพยาบาล) โดยแต่ละรายการมี id ("f_1", ...), label, targetLocation ("ดึงจากไฟล์แนบ"), answer, uncertain (boolean), citation (ชื่อไฟล์ที่พบข้อมูล)`
+                });
+
+                const aiJson = await callGeminiStructuredWithRotation(keys, appState.selectedModel || "gemini-3-flash-preview", contentParts);
+
+                setSpinStatus("กำลังกรอกข้อมูลลงเคสและซิงค์แฟ้มประวัติ...");
+                const rawMeta = aiJson?.caseSummary || {};
+                const parsedName = stripEmojisAndStrangeWords(rawMeta.patientName || "").trim();
+                if (parsedName && parsedName !== "ไม่ระบุชื่อผู้ป่วย" && parsedName !== "ไม่ระบุชื่อ") {
+                    latestCase.patientName = parsedName;
+                } else if (!latestCase.patientName || latestCase.patientName === "เคสใหม่") {
+                    latestCase.patientName = fallbackName;
+                }
+
+                if (rawMeta.symptoms) latestCase.symptoms = stripEmojisAndStrangeWords(rawMeta.symptoms);
+                if (rawMeta.treatment) latestCase.treatment = stripEmojisAndStrangeWords(rawMeta.treatment);
+                if (rawMeta.dailyAction) latestCase.dailyAction = stripEmojisAndStrangeWords(rawMeta.dailyAction);
+
+                if (aiJson?.careRecommendation) {
+                    latestCase.selectedCareRecommendation = {
+                        nursingCare: stripEmojisAndStrangeWords(aiJson.careRecommendation.nursingCare || "-"),
+                        medicationGuide: stripEmojisAndStrangeWords(aiJson.careRecommendation.medicationGuide || "-"),
+                        acceptedAt: `${dateStr} ${timeStr} น.`
+                    };
+                }
+
+                const extractedFields = (aiJson?.fields || []).map((f, idx) => ({
+                    id: f.id || `f_${Date.now()}_${idx + 1}`,
+                    label: stripEmojisAndStrangeWords(f.label || `หัวข้อที่ ${idx + 1}`),
+                    targetLocation: stripEmojisAndStrangeWords(f.targetLocation || "ข้อมูลจากไฟล์ที่แนบ"),
+                    answer: stripEmojisAndStrangeWords(f.answer || "-"),
+                    uncertain: Boolean(f.uncertain),
+                    citation: stripEmojisAndStrangeWords(f.citation || files.map(x => x.name).join(", "))
+                }));
+
+                if (extractedFields.length > 0) {
+                    const fieldMap = new Map();
+                    (latestCase.fieldsSnapshot || []).forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                    extractedFields.forEach((f, i) => fieldMap.set(f.label || `f_${i}`, f));
+                    latestCase.fieldsSnapshot = Array.from(fieldMap.values());
                 }
 
                 latestCase.sourceFiles = Array.from(new Set([...(latestCase.sourceFiles || []), ...files.map(f => f.name)]));
-                latestCase.updatedAt = nowStr;
-                latestCase.updatedAtMs = Date.now();
+                latestCase.updatedAtMs = now.getTime();
+                latestCase.dateStr = dateStr;
+                latestCase.timeStr = timeStr;
+                latestCase.historyRevisions = [
+                    {
+                        updatedAtMs: now.getTime(),
+                        dateStr,
+                        timeStr,
+                        planType: latestCase.planType || "Long Plan",
+                        templateName: latestCase.templateName || "แนบไฟล์เข้าแฟ้มประวัติ",
+                        sourceFiles: files.map(f => f.name)
+                    },
+                    ...(latestCase.historyRevisions || [])
+                ].slice(0, 3);
+
+                const deletedSet = new Set(JSON.parse(localStorage.getItem("lp_deleted_case_ids") || "[]"));
+                appState.caseLogs = deduplicateCasesByPatient(appState.caseLogs, deletedSet);
                 localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+                updateUserUI();
                 renderCaseHistoryModal();
                 await syncCasesAcrossDevices();
                 e.target.value = "";
-                showMessage(`แนบไฟล์ ${files.length} รายการเข้าแฟ้มของ "${escapeHtml(latestCase.patientName)}" เรียบร้อยแล้วครับ`, "success");
+                showMessage(`วิเคราะห์และกรอกข้อมูลของ "${escapeHtml(latestCase.patientName)}" เข้าแฟ้มประวัติเรียบร้อยแล้วครับ`, "success");
             } catch (err) {
-                e.target.value = "";
+                latestCase.sourceFiles = Array.from(new Set([...(latestCase.sourceFiles || []), ...files.map(f => f.name)]));
+                latestCase.updatedAtMs = now.getTime();
+                latestCase.dateStr = dateStr;
+                latestCase.timeStr = timeStr;
                 localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
                 renderCaseHistoryModal();
-                showMessage(`แนบไฟล์แล้ว แต่การอ่านรายละเอียดอัตโนมัติสะดุด: ${escapeHtml(err?.message || "กรอกข้อมูลเพิ่มได้ในแฟ้ม")}`, "error");
+                e.target.value = "";
+                showMessage(`แนบไฟล์แล้ว แต่การวิเคราะห์เนื้อหาสะดุด: ${escapeHtml(err?.message || "ลองใหม่อีกครั้งได้ครับ")}`, "error");
             }
         });
-
 
         window.toggleAdminEditCaseInHistory = function(caseId) {
             if (!canUserEditOrAddCase()) {
