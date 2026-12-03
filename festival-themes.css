@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Admin Controlled + Effects)
+   Med Plan Studio — Festival Themes Stylesheet (Soft Effects + White Snow)
    ============================================================================ */
 
 :root {
@@ -14,36 +14,36 @@
 html[data-festival-theme="newyear"] {
     --fest-accent: #1D4ED8;
     --fest-accent-hover: #1E40AF;
-    --fest-badge-bg: rgba(234, 179, 8, 0.18);
+    --fest-badge-bg: rgba(234, 179, 8, 0.16);
     --fest-badge-text: #A16207;
-    --fest-card-border: rgba(234, 179, 8, 0.45);
+    --fest-card-border: rgba(234, 179, 8, 0.35);
 }
 
 /* ธีมคริสต์มาส */
 html[data-festival-theme="christmas"] {
     --fest-accent: #1B4332;
     --fest-accent-hover: #0F3D2E;
-    --fest-badge-bg: rgba(215, 0, 21, 0.12);
+    --fest-badge-bg: rgba(215, 0, 21, 0.1);
     --fest-badge-text: #B91C1C;
-    --fest-card-border: rgba(27, 67, 50, 0.35);
+    --fest-card-border: rgba(27, 67, 50, 0.28);
 }
 
 /* ธีมตรุษจีน */
 html[data-festival-theme="chinesenewyear"] {
     --fest-accent: #C81E1E;
     --fest-accent-hover: #9B1C1C;
-    --fest-badge-bg: rgba(245, 158, 11, 0.2);
+    --fest-badge-bg: rgba(245, 158, 11, 0.16);
     --fest-badge-text: #B45309;
-    --fest-card-border: rgba(200, 30, 30, 0.35);
+    --fest-card-border: rgba(200, 30, 30, 0.28);
 }
 
 /* ธีมสงกรานต์ */
 html[data-festival-theme="songkran"] {
     --fest-accent: #0284C7;
     --fest-accent-hover: #0369A1;
-    --fest-badge-bg: rgba(244, 63, 94, 0.14);
+    --fest-badge-bg: rgba(244, 63, 94, 0.12);
     --fest-badge-text: #E11D48;
-    --fest-card-border: rgba(2, 132, 199, 0.35);
+    --fest-card-border: rgba(2, 132, 199, 0.28);
 }
 
 html[data-festival-theme]:not([data-festival-theme="default"]) {
@@ -55,7 +55,7 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
     border-color: var(--fest-card-border) !important;
 }
 
-/* เลเยอร์เอฟเฟกต์ตกจากด้านบน (ไม่บังการคลิก) */
+/* เลเยอร์เอฟเฟกต์ตกแบบจางละมุน (ไม่บังการคลิกและไม่อ่านยาก) */
 .fest-falling-layer {
     position: fixed;
     inset: 0;
@@ -66,11 +66,11 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
 
 .fest-fall-item {
     position: absolute;
-    top: -2.5rem;
-    font-size: 24px !important;
+    top: -2rem;
     line-height: 1;
-    opacity: 0.95 !important;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    color: #FFFFFF;
+    opacity: 0.42;
+    text-shadow: 0 1px 6px rgba(15, 23, 42, 0.24);
     z-index: 35;
     user-select: none;
     pointer-events: none;
@@ -80,52 +80,59 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
     animation-iteration-count: infinite;
 }
 
+html.dark .fest-fall-item {
+    color: #F8FAFC;
+    opacity: 0.34;
+    text-shadow: 0 1px 5px rgba(255, 255, 255, 0.12);
+}
+
 @keyframes festFallDrift {
     0% {
-        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        transform: translate3d(0, -8vh, 0) rotate(0deg);
         opacity: 0;
     }
-    12% {
-        opacity: 0.92;
+    15% {
+        opacity: 0.42;
     }
-    88% {
-        opacity: 0.92;
+    85% {
+        opacity: 0.42;
     }
     100% {
-        transform: translate3d(var(--fest-drift-x, 28px), 108vh, 0) rotate(var(--fest-spin, 180deg));
+        transform: translate3d(var(--fest-drift-x, 20px), 106vh, 0) rotate(var(--fest-spin, 140deg));
         opacity: 0;
     }
 }
 
-/* ตัวละครน่ารักประจำเทศกาลมุมล่าง (ขยับเบาๆ ไม่บังปุ่มแชทขวาล่าง) */
+/* ตัวละครน่ารักมุมล่างแบบจางละมุน */
 .fest-mascot-buddy {
     position: fixed;
     bottom: 4.9rem;
     right: 1.15rem;
     z-index: 39;
     pointer-events: none;
-    font-size: 1.85rem;
+    font-size: 1.65rem;
     line-height: 1;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.14));
-    animation: festBuddyBob 2.6s ease-in-out infinite;
+    opacity: 0.72;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.1));
+    animation: festBuddyBob 3s ease-in-out infinite;
 }
 
 @media (min-width: 640px) {
     .fest-mascot-buddy {
         bottom: 5.75rem;
         right: 1.85rem;
-        font-size: 2.15rem;
+        font-size: 1.9rem;
     }
 }
 
 @keyframes festBuddyBob {
-    0%, 100% { transform: translateY(0px) rotate(-2deg); }
-    50% { transform: translateY(-6px) rotate(3deg); }
+    0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
 }
 
 @keyframes festFloatSlow {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-3px); }
+    50% { transform: translateY(-2px); }
 }
 
 .fest-floating-widget {
