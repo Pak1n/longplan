@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Single Chubby Hanger Bottom-Right)
+   Med Plan Studio — Festival Themes Stylesheet (Single Chubby Hanger at Circled Area)
    ============================================================================ */
 
 :root {
@@ -201,13 +201,12 @@ html[data-festival-theme]:not([data-festival-theme="default"]) #templateLibraryB
     border-color: var(--fest-card-border) !important;
 }
 
-/* แบนเนอร์เทศกาลและขนมตัวอ้วนห้อยตรงขอบล่างฝั่งขวาใต้ Med Plan Studio */
+/* แบนเนอร์เทศกาล */
 .fest-hero-showcase {
     display: none;
     border-radius: 24px;
     position: relative;
     margin-top: 1.25rem;
-    margin-bottom: 2.2rem;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
 }
 
@@ -240,25 +239,26 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
-.fest-ledge-hanger {
-    position: absolute;
-    top: calc(100% - 6px);
-    right: 26px;
+/* ขนมตัวอ้วนแค่ตัวเดียว ห้อยแกว่งเบาๆ ตรงพื้นที่ว่างฝั่งขวาล่างเหนือปุ่มน้องเนิส */
+.fest-corner-hanger {
+    position: fixed;
+    bottom: 4.85rem;
+    right: 2.35rem;
+    z-index: 38;
     transform-origin: top center;
     pointer-events: none;
     user-select: none;
-    z-index: 10;
-    animation: festLedgeSwing 3.2s ease-in-out infinite;
+    animation: festCornerSwing 3.2s ease-in-out infinite;
 }
 
-@media (max-width: 639px) {
-    .fest-ledge-hanger {
-        right: 16px;
-        transform: scale(0.85);
+@media (min-width: 640px) {
+    .fest-corner-hanger {
+        bottom: 5.75rem;
+        right: 3.1rem;
     }
 }
 
-@keyframes festLedgeSwing {
+@keyframes festCornerSwing {
     0%, 100% { transform: rotate(-6.5deg); }
     50% { transform: rotate(6.5deg); }
 }
@@ -351,7 +351,7 @@ html.dark .fest-menu-popover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fest-ledge-hanger {
+    .fest-corner-hanger {
         animation: none !important;
     }
 }
