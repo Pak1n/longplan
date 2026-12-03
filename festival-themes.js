@@ -507,3 +507,217 @@
         init();
     }
 })();
+/* ============================================================================
+   Admin Nurse Avatar From Google Drive (Synced Across System)
+   ============================================================================ */
+(function () {
+    const NURSE_AVATAR_KEY = "lp_custom_nurse_avatar_url_v1";
+    let originalNurseSrc = "";
+
+    function extractDriveDirectUrl(rawInput) {
+        const val = String(rawInput || "").trim();
+        if (!val) return "";
+
+        // หากเป็นลิงก์ตรงอยู่แล้วและไม่ใช่ลิงก์หน้าเว็บ drive /view
+        if (/^https?:\/\//i.test(val) && !val.includes("drive.google.com")) {
+            return val;
+        }
+
+        // รองรับทั้งแบบวาง FILE_ID ล้วนๆ หรือวางลิงก์ Google Drive
+        const idMatch =
+            val.match(/\/d\/([a-zA-Z0-9_-]{10,})/) ||
+            val.match(/[?&]id=([a-zA-Z0-9_-]{10,})/) ||
+            val.match(/^([a-zA-Z0-9_-]{15,})$/);
+
+        if (idMatch && idMatch[1]) {
+            return `https://drive.google.com/thumbnail?id=${encodeURIComponent(idMatch[1])}&sz=w800`;
+        }
+
+        return val;
+    }
+
+    function findNurseImages() {
+        return Array.from(document.querySelectorAll("img")).filter((img) => {
+            const alt = (img.getAttribute("alt") || "").toLowerCase();
+            const src = (img.getAttribute("src") || "").toLowerCase();
+            const id = (img.id || "").toLowerCase();
+            const textNear = (img.parentElement?.textContent || "").toLowerCase();
+            return (
+                id.includes("nurse") ||
+                alt.includes("เนิส") ||
+                alt.includes("nurse") ||
+                src.includes("nurse") ||
+                textNear.includes("น้องเนิส")
+            );
+        });
+    }
+
+    function applyNurseAvatar(rawUrl, persist = true, syncCloud = false) {
+        const imgs = findNurseImages();
+        if (imgs.length > 0 && !originalNurseSrc) {
+            originalNurseSrc = imgs[0].getAttribute("src") || "";
+        }
+
+        const resolvedUrl = extractDriveDirectUrl(rawUrl);
+
+        imgs.forEach((img) => {
+            if (!img.dataset.festOrigSrc) {
+                img.dataset.festOrigSrc = img.getAttribute("src") || "";
+            }
+            if (resolvedUrl) {
+                img.onerror = function () {
+                    if (img.dataset.festOrigSrc) {
+                        img.src = img.dataset.festOrigSrc;
+                    }
+                };
+                img.src = resolvedUrl;
+            } else if (img.dataset.festOrigSrc) {
+                img.src = img.dataset.festOrigSrc;
+            }
+        });
+
+        if (persist) {
+            try {
+                if (resolvedUrl) {
+                    localStorage.setItem(NURSE_AVATAR_KEY, resolvedUrl);
+                } else {
+                    localStorage.removeItem(NURSE_AVATAR_KEY);
+                }
+            } catch (_) {}
+        }
+
+        if (syncCloud && typeof window.MedPlanFestivalThemes !== "undefined") {
+            pushNurseAvatarToCloud(resolvedUrl);
+        }
+    }
+
+    async function pushNurseAvatarToCloud(avatarUrl) {
+        try {
+            if (window.appState?.driveAppsScriptUrl) {
+                await fetch(window.appState.driveAppsScriptUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "setNurseAvatar",
+                        nurseAvatarUrl: avatarUrl || "",
+                        updatedAt: Date.now()
+                    })
+                });
+            }
+        } catch (_) {}
+
+        try {
+            if (typeof window.pushAllStateToGoogleDrive === "function" && window.appState?.googleAccessToken) {
+                await window.pushAllStateToGoogleDrive();
+            }
+        } catch (_) {}
+    }
+
+    async function pullNurseAvatarFromCloud() {
+        try {
+            if (window.appState?.driveAppsScriptUrl) {
+                const res = await fetch(window.appState.driveAppsScriptUrl, { cache: "no-store" });
+                if (res.ok) {
+                    const raw = await res.text();
+                    let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                    if (typeof parsed === "string") parsed = JSON.parse(parsed);
+                    if (parsed && typeof parsed.nurseAvatarUrl === "string") {
+                        applyNurseAvatar(parsed.nurseAvatarUrl, true, false);
+                    }
+                }
+            }
+        } catch (_) {}
+
+        try {
+            const driveFileId = localStorage.getItem("lp_server_drive_file_id");
+            const driveKey =
+                window.appState?.driveReadApiKey ||
+                (localStorage.getItem("lp_gemini_api_keys") || "").split(",")[0]?.trim() ||
+                "";
+            if (driveFileId && driveKey) {
+                const r = await fetch(
+                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}`,
+                    { cache: "no-store" }
+                );
+                if (r.ok) {
+                    const raw = await r.text();
+                    let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                    if (typeof db === "string") db = JSON.parse(db);
+                    if (db && typeof db.nurseAvatarUrl === "string") {
+                        applyNurseAvatar(db.nurseAvatarUrl, true, false);
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+
+    function attachAdminNurseButton() {
+        const popover = document.getElementById("festThemePopover");
+        if (!popover || document.getElementById("festSetNurseAvatarBtn")) return;
+
+        const divider = document.createElement("div");
+        divider.style.cssText = "height:1px;background:rgba(128,128,128,0.2);margin:0.35rem 0;";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "festSetNurseAvatarBtn";
+        btn.className = "fest-theme-option";
+        btn.innerHTML = `
+            <span style="display:inline-flex;align-items:center;gap:0.5rem;">
+                <span>🖼️</span>
+                <span>ตั้งค่ารูปน้องเนิส (Drive)</span>
+            </span>
+            <span>›</span>
+        `;
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isAdmin = window.MedPlanFestivalThemes?.refreshVisibility
+                ? (window.MedPlanFestivalThemes.refreshVisibility(), true)
+                : false;
+            if (!isAdmin) return;
+
+            const currentSaved = localStorage.getItem(NURSE_AVATAR_KEY) || "";
+            const input = window.prompt(
+                "วางลิงก์หรือ File ID ของรูปน้องเนิสใน Google Drive (เว้นว่างเพื่อคืนค่ารูปเดิม):",
+                currentSaved
+            );
+            if (input === null) return;
+            applyNurseAvatar(input, true, true);
+        });
+
+        popover.appendChild(divider);
+        popover.appendChild(btn);
+    }
+
+    function initNurseAvatarSync() {
+        attachAdminNurseButton();
+        let saved = "";
+        try {
+            saved = localStorage.getItem(NURSE_AVATAR_KEY) || "";
+        } catch (_) {}
+        if (saved) {
+            applyNurseAvatar(saved, false, false);
+        }
+        pullNurseAvatarFromCloud();
+
+        const observer = new MutationObserver(() => {
+            attachAdminNurseButton();
+            const latest = localStorage.getItem(NURSE_AVATAR_KEY);
+            if (latest) {
+                findNurseImages().forEach((img) => {
+                    if (img.src !== latest) {
+                        img.src = latest;
+                    }
+                });
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initNurseAvatarSync);
+    } else {
+        initNurseAvatarSync();
+    }
+})();
