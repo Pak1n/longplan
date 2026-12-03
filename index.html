@@ -1877,7 +1877,8 @@
         // ระบบล็อกการเลื่อนหน้าจอพื้นหลังเมื่อมีป๊อปอัพเปิดอยู่
         // ============================================================================
                 function updateBodyScrollLock() {
-            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal", "confirmDeleteModal", "mindMapModal", "savedMindMapsModal", "directImportCaseModal"];
+            const modalIds = ["settingsModal", "authModal", "historyModal", "tycoonModal", "nurseCalcModal", "confirmDeleteModal", "mindMapModal", "savedMindMapsModal", "directImportCaseModal","userGuideModal"
+];
             const anyModalOpen = modalIds.some(id => {
                 const el = document.getElementById(id);
                 return el && !el.classList.contains("hidden");
