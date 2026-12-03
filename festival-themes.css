@@ -1,103 +1,97 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (No Falling Emojis + Button Badges)
+   Med Plan Studio — Festival Themes Stylesheet (Hero 3D Festive Layout)
    ============================================================================ */
 
 :root {
     --fest-accent: #0071E3;
     --fest-accent-hover: #0077ED;
-    --fest-btn-grad: linear-gradient(135deg, #0071E3 0%, #28A0F6 100%);
+    --fest-btn-grad: linear-gradient(180deg, #1E88E5 0%, #005BB5 100%);
     --fest-badge-bg: rgba(0, 113, 227, 0.12);
     --fest-badge-text: #0071E3;
-    --fest-card-bg: rgba(255, 255, 255, 0.94);
+    --fest-card-bg: rgba(255, 255, 255, 0.95);
     --fest-card-border: rgba(0, 0, 0, 0.09);
     --fest-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-    --fest-dropzone-bg: rgba(245, 245, 247, 0.65);
+    --fest-dropzone-bg: rgba(245, 245, 247, 0.68);
     --fest-dropzone-border: #C7C7CC;
-    --fest-ink: #1D1D1F;
 }
 
-/* ธีมปีใหม่: น้ำเงินกรมท่า-ทองแชมเปญ */
+/* ปีใหม่ */
 html[data-festival-theme="newyear"] {
     --fest-accent: #1D4ED8;
     --fest-accent-hover: #1E40AF;
-    --fest-btn-grad: linear-gradient(135deg, #1E40AF 0%, #2563EB 100%);
+    --fest-btn-grad: linear-gradient(180deg, #2563EB 0%, #1E3A8A 100%);
     --fest-badge-bg: rgba(234, 179, 8, 0.16);
     --fest-badge-text: #92400E;
-    --fest-card-bg: rgba(255, 255, 255, 0.95);
-    --fest-card-border: rgba(202, 138, 4, 0.34);
-    --fest-card-shadow: 0 10px 26px rgba(30, 64, 175, 0.08);
-    --fest-dropzone-bg: rgba(239, 246, 255, 0.72);
-    --fest-dropzone-border: #93C5FD;
-    --fest-ink: #111827;
-}
-
-/* ธีมคริสต์มาส: แดงเทศกาล-ขาวสะอาด-ทองอบอุ่น */
-html[data-festival-theme="christmas"] {
-    --fest-accent: #C81E2B;
-    --fest-accent-hover: #9E141F;
-    --fest-btn-grad: linear-gradient(180deg, #DF2A37 0%, #A61420 100%);
-    --fest-badge-bg: rgba(200, 30, 43, 0.12);
-    --fest-badge-text: #9E141F;
     --fest-card-bg: rgba(255, 255, 255, 0.96);
-    --fest-card-border: rgba(200, 30, 43, 0.25);
-    --fest-card-shadow: 0 10px 26px rgba(166, 20, 32, 0.08);
-    --fest-dropzone-bg: rgba(255, 245, 246, 0.78);
-    --fest-dropzone-border: #F3A5AC;
-    --fest-ink: #1F1618;
+    --fest-card-border: rgba(217, 119, 6, 0.32);
+    --fest-card-shadow: 0 10px 26px rgba(30, 58, 138, 0.09);
+    --fest-dropzone-bg: rgba(239, 246, 255, 0.75);
+    --fest-dropzone-border: #93C5FD;
 }
 
-/* ธีมตรุษจีน: แดงมงคล-ทองคำ */
+/* คริสต์มาส: แดงเข้มไล่เฉด-ขาวสะอาด-ทองอบอุ่น แบบภาพตัวอย่าง */
+html[data-festival-theme="christmas"] {
+    --fest-accent: #B91C28;
+    --fest-accent-hover: #8E121C;
+    --fest-btn-grad: linear-gradient(180deg, #D92634 0%, #8E121C 100%);
+    --fest-badge-bg: rgba(185, 28, 40, 0.12);
+    --fest-badge-text: #99131E;
+    --fest-card-bg: #FFFFFF;
+    --fest-card-border: rgba(185, 28, 40, 0.22);
+    --fest-card-shadow: 0 10px 26px rgba(142, 18, 28, 0.08);
+    --fest-dropzone-bg: #FFF7F8;
+    --fest-dropzone-border: #E89AA0;
+}
+
+/* ตรุษจีน */
 html[data-festival-theme="chinesenewyear"] {
     --fest-accent: #B91C1C;
     --fest-accent-hover: #991B1B;
-    --fest-btn-grad: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
+    --fest-btn-grad: linear-gradient(180deg, #DC2626 0%, #7F1D1D 100%);
     --fest-badge-bg: rgba(217, 119, 6, 0.16);
     --fest-badge-text: #92400E;
-    --fest-card-bg: rgba(255, 253, 250, 0.96);
-    --fest-card-border: rgba(185, 28, 28, 0.26);
-    --fest-card-shadow: 0 10px 26px rgba(185, 28, 28, 0.08);
-    --fest-dropzone-bg: rgba(255, 251, 235, 0.78);
+    --fest-card-bg: #FFFDF9;
+    --fest-card-border: rgba(185, 28, 28, 0.25);
+    --fest-card-shadow: 0 10px 26px rgba(127, 29, 29, 0.08);
+    --fest-dropzone-bg: #FFFBEB;
     --fest-dropzone-border: #FCD34D;
-    --fest-ink: #241414;
 }
 
-/* ธีมสงกรานต์: ฟ้าเทอร์ควอยซ์-ปะการังสดใส */
+/* สงกรานต์ */
 html[data-festival-theme="songkran"] {
     --fest-accent: #0284C7;
     --fest-accent-hover: #0369A1;
-    --fest-btn-grad: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%);
+    --fest-btn-grad: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%);
     --fest-badge-bg: rgba(2, 132, 199, 0.13);
     --fest-badge-text: #0369A1;
-    --fest-card-bg: rgba(255, 255, 255, 0.96);
-    --fest-card-border: rgba(2, 132, 199, 0.26);
-    --fest-card-shadow: 0 10px 26px rgba(2, 132, 199, 0.08);
-    --fest-dropzone-bg: rgba(240, 249, 255, 0.78);
+    --fest-card-bg: #FFFFFF;
+    --fest-card-border: rgba(2, 132, 199, 0.25);
+    --fest-card-shadow: 0 10px 26px rgba(3, 105, 161, 0.08);
+    --fest-dropzone-bg: #F0F9FF;
     --fest-dropzone-border: #7DD3FC;
-    --fest-ink: #0F293A;
 }
 
-/* โหมดกลางคืน: รักษาความตัดกันของตัวหนังสือให้อ่านง่าย */
+/* โหมดกลางคืน: คุมพื้นหลังและตัวหนังสือให้อ่านง่าย */
 html.dark[data-festival-theme] {
-    --fest-card-bg: rgba(28, 28, 30, 0.95);
-    --fest-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-    --fest-dropzone-bg: rgba(44, 44, 46, 0.65);
+    --fest-card-bg: #1C1C1E;
+    --fest-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    --fest-dropzone-bg: #2C2C2E;
     --fest-dropzone-border: rgba(255, 255, 255, 0.22);
-    --fest-ink: #F5F5F7;
 }
 
 html.dark[data-festival-theme="christmas"] {
     --fest-accent: #FF4D5E;
-    --fest-accent-hover: #FF6B79;
-    --fest-btn-grad: linear-gradient(180deg, #E12D39 0%, #9E141F 100%);
+    --fest-accent-hover: #FF6E7C;
+    --fest-btn-grad: linear-gradient(180deg, #D92634 0%, #8E121C 100%);
     --fest-badge-bg: rgba(255, 77, 94, 0.2);
-    --fest-badge-text: #FF8A95;
-    --fest-card-border: rgba(255, 107, 121, 0.34);
+    --fest-badge-text: #FF8E99;
+    --fest-card-border: rgba(255, 110, 124, 0.34);
 }
 
 html.dark[data-festival-theme="chinesenewyear"] {
     --fest-accent: #F87171;
     --fest-accent-hover: #FCA5A5;
-    --fest-btn-grad: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
+    --fest-btn-grad: linear-gradient(180deg, #DC2626 0%, #7F1D1D 100%);
     --fest-badge-bg: rgba(251, 191, 36, 0.18);
     --fest-badge-text: #FCD34D;
     --fest-card-border: rgba(251, 191, 36, 0.32);
@@ -106,7 +100,7 @@ html.dark[data-festival-theme="chinesenewyear"] {
 html.dark[data-festival-theme="newyear"] {
     --fest-accent: #60A5FA;
     --fest-accent-hover: #93C5FD;
-    --fest-btn-grad: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    --fest-btn-grad: linear-gradient(180deg, #2563EB 0%, #1E3A8A 100%);
     --fest-badge-bg: rgba(250, 204, 21, 0.16);
     --fest-badge-text: #FDE047;
     --fest-card-border: rgba(250, 204, 21, 0.32);
@@ -115,13 +109,12 @@ html.dark[data-festival-theme="newyear"] {
 html.dark[data-festival-theme="songkran"] {
     --fest-accent: #38BDF8;
     --fest-accent-hover: #7DD3FC;
-    --fest-btn-grad: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+    --fest-btn-grad: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%);
     --fest-badge-bg: rgba(56, 189, 248, 0.18);
     --fest-badge-text: #7DD3FC;
     --fest-card-border: rgba(56, 189, 248, 0.32);
 }
 
-/* เปลี่ยนกรอบและพื้นหลังตามธีมโดยไม่กระทบความชัดเจนของตัวหนังสือ */
 html[data-festival-theme]:not([data-festival-theme="default"]) {
     --apple-blue: var(--fest-accent);
     --apple-blue-hover: var(--fest-accent-hover);
@@ -149,34 +142,44 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-btn-primar
     color: #FFFFFF !important;
 }
 
-/* ลูกเล่นไอคอน/ตัวละคร 3D เกาะบนปุ่มหรือการ์ดแบบไม่บังข้อความ */
-.fest-anchor-host {
+/* แบนเนอร์ 3D ขนาดใหญ่เกาะขอบแถบด้านบนแบบภาพที่ 2 */
+.fest-hero-showcase {
+    display: none;
+    border-radius: 24px;
+    overflow: visible;
     position: relative;
+    margin-top: 1.25rem;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
 }
 
-.fest-perched-badge {
-    position: absolute;
-    pointer-events: none;
-    user-select: none;
-    z-index: 12;
-    line-height: 1;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.16));
-    animation: festPerchBounce 2.8s ease-in-out infinite;
+html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showcase {
+    display: block;
 }
 
-.fest-perch-top-left {
-    top: -11px;
-    left: 10px;
+.fest-hero-panel {
+    border-radius: 24px;
+    padding: 1.5rem 1.35rem 1.35rem;
+    position: relative;
+    overflow: visible;
+    color: #FFFFFF;
 }
 
-.fest-perch-top-right {
-    top: -12px;
-    right: 12px;
+@media (min-width: 640px) {
+    .fest-hero-panel {
+        padding: 1.75rem 2rem 1.5rem;
+    }
 }
 
-@keyframes festPerchBounce {
-    0%, 100% { transform: translateY(0px) rotate(-2deg); }
-    50% { transform: translateY(-3px) rotate(3deg); }
+.fest-hero-ledge {
+    margin-top: 1rem;
+    border-radius: 16px;
+    padding: 0.7rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
 /* ปุ่มควบคุมธีมสำหรับแอดมิน (มุมซ้ายล่าง) */
@@ -264,10 +267,4 @@ html.dark .fest-menu-popover {
     background: var(--fest-badge-bg);
     color: var(--fest-badge-text);
     font-weight: 700;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .fest-perched-badge {
-        animation: none !important;
-    }
 }
