@@ -3767,12 +3767,6 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
         }
                 appState.activeStyleGuide = "";
 
-        function isCurrentUserAdmin() {
-            return typeof isAdminLoggedIn === "function"
-                ? Boolean(isAdminLoggedIn())
-                : Boolean(window.isAdmin === true || localStorage.getItem("lp_admin_authed") === "true");
-        }
-
         function syncAdminStyleTrainerVisibility() {
             const box = document.getElementById("adminStyleTrainerBox");
             const badge = document.getElementById("activeStyleBadge");
