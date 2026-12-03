@@ -3765,6 +3765,205 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                 </div>
             `).join("");
         }
+                appState.activeStyleGuide = "";
+
+        function isCurrentUserAdmin() {
+            return typeof isAdminLoggedIn === "function"
+                ? Boolean(isAdminLoggedIn())
+                : Boolean(window.isAdmin === true || localStorage.getItem("lp_admin_authed") === "true");
+        }
+
+        function syncAdminStyleTrainerVisibility() {
+            const box = document.getElementById("adminStyleTrainerBox");
+            const badge = document.getElementById("activeStyleBadge");
+            const textarea = document.getElementById("trainedStyleGuideText");
+            if (!box) return;
+
+            if (isCurrentUserAdmin()) {
+                box.classList.remove("hidden");
+            } else {
+                box.classList.add("hidden");
+            }
+
+            const guide = String(appState.activeStyleGuide || "").trim();
+            if (textarea && document.activeElement !== textarea) {
+                textarea.value = guide;
+            }
+            if (badge) {
+                if (guide) {
+                    badge.textContent = "เปิดใช้สไตล์อัตโนมัติแล้ว";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F8EE] text-[#1B6B32]";
+                } else {
+                    badge.textContent = "ยังไม่มีสไตล์ที่เทรน";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F5F7] text-[#86868B]";
+                }
+            }
+        }
+
+        // อ่านข้อความจาก PDF เป็นหน้าๆ เพื่อแบ่งสกัดทีละช่วง (ลด Token และกันชนโควต้าเมื่อไฟล์ยาวเกิน 10 หน้า)
+        async function extractPdfPagesTextList(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            if (typeof pdfjsLib !== "undefined" && pdfjsLib.getDocument) {
+                const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const pages = [];
+                for (let p = 1; p <= pdfDoc.numPages; p++) {
+                    const page = await pdfDoc.getPage(p);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
+                    pages.push({ pageNum: p, text: pageText });
+                }
+                return { numPages: pdfDoc.numPages, pages };
+            }
+            return { numPages: 0, pages: [] };
+        }
+
+        async function callGeminiTextOnly(promptText, keys, preferredModel = "gemini-2.5-flash") {
+            const models = [preferredModel, "gemini-3-flash-preview", "gemini-3.5-flash-lite"];
+            let lastErr = null;
+            for (const mName of models) {
+                for (let i = 0; i < keys.length; i++) {
+                    try {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[i])}`;
+                        const res = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [{ role: "user", parts: [{ text: promptText }] }]
+                            })
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            const out = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (out && out.trim()) return out.trim();
+                        }
+                        lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                    } catch (e) {
+                        lastErr = e;
+                    }
+                }
+            }
+            throw lastErr || new Error("เรียกโมเดลไม่สำเร็จ");
+        }
+
+        window.trainStyleGuideFromReferencePdf = async function() {
+            if (!isCurrentUserAdmin()) {
+                showMessage("ฟีเจอร์เทรนสไตล์จาก PDF สงวนสิทธิ์สำหรับแอดมินเท่านั้นครับ", "error");
+                return;
+            }
+            const fileInput = document.getElementById("adminReferencePdfInput");
+            const file = fileInput?.files?.[0];
+            if (!file) {
+                showMessage("กรุณาเลือกไฟล์ PDF ที่เสร็จสมบูรณ์ก่อนกดเริ่มเทรนครับ", "error");
+                return;
+            }
+
+            const keys = getActiveApiKeys();
+            if (keys.length === 0) {
+                openModalById("settingsModal");
+                showMessage("กรุณาตั้งค่า Gemini API Key ก่อนเริ่มเทรนครับ", "error");
+                return;
+            }
+
+            const btn = document.getElementById("trainStyleFromPdfBtn");
+            const origText = btn?.textContent || "เริ่มเทรนสไตล์จาก PDF";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "กำลังสกัดสไตล์...";
+            }
+
+            try {
+                const extracted = await extractPdfPagesTextList(file);
+                const nonEmptyPages = extracted.pages.filter(p => p.text && p.text.length > 15);
+                const partialNotes = [];
+
+                if (nonEmptyPages.length > 0) {
+                    // แบ่งเป็นชุดละ 6 หน้า เพื่อไม่ให้ Token บวมแม้ไฟล์ยาวเกิน 10 หน้า
+                    const chunkSize = 6;
+                    for (let start = 0; start < nonEmptyPages.length; start += chunkSize) {
+                        const chunk = nonEmptyPages.slice(start, start + chunkSize);
+                        const joinedChunk = chunk
+                            .map(c => `[หน้า ${c.pageNum}]\n${c.text.slice(0, 2500)}`)
+                            .join("\n\n");
+
+                        const chunkPrompt = `จงวิเคราะห์เฉพาะ "รูปแบบการเขียน ระดับความละเอียด วิธีใช้คำย่อ และโครงสร้างคำตอบ" จากเอกสารตัวอย่างส่วนนี้
+ห้ามดึงชื่อผู้ป่วยหรือข้อมูลส่วนตัวของผู้ป่วยในตัวอย่างไปใช้ และห้ามใส่อิโมจิ
+สรุปเป็นข้อสั้นๆ กระชับไม่เกิน 180 คำ:
+
+${joinedChunk}`;
+                        const note = await callGeminiTextOnly(chunkPrompt, keys, "gemini-2.5-flash");
+                        partialNotes.push(stripEmojisAndStrangeWords(note));
+                        if (start + chunkSize < nonEmptyPages.length) {
+                            await new Promise(r => setTimeout(r, 400));
+                        }
+                    }
+                } else {
+                    // กรณี PDF เป็นภาพสแกนล้วน (ไม่มี text layer) ส่งเฉพาะส่วนต้นของไฟล์เพื่อคุม Token
+                    const b64 = await fileToBase64(file);
+                    const models = ["gemini-2.5-flash", "gemini-3-flash-preview"];
+                    let visionNote = "";
+                    for (const mName of models) {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[0])}`;
+                        const res = await fetch(url, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [{
+                                    role: "user",
+                                    parts: [
+                                        { inlineData: { mimeType: "application/pdf", data: b64 } },
+                                        { text: "วิเคราะห์เฉพาะรูปแบบการเขียน ระดับความละเอียด และโครงสร้างคำตอบของไฟล์ตัวอย่างนี้ ห้ามคัดลอกข้อมูลผู้ป่วยจริง ห้ามใส่อิโมจิ สรุปกระชับไม่เกิน 220 คำ" }
+                                    ]
+                                }]
+                            })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                            visionNote = data.candidates[0].content.parts[0].text.trim();
+                            break;
+                        }
+                    }
+                    if (!visionNote) throw new Error("ไม่สามารถอ่านเนื้อหาจากไฟล์ PDF นี้ได้");
+                    partialNotes.push(stripEmojisAndStrangeWords(visionNote));
+                }
+
+                const mergedSummary = await callGeminiTextOnly(
+                    `รวมบันทึกสไตล์ต่อไปนี้ให้เป็น "คู่มือสไตล์การตอบมาตรฐาน" ที่กระชับ ชัดเจน ครอบคลุมทุกหัวข้อสำคัญ และยาวรวมไม่เกิน 350 คำ
+เน้น: โทนภาษา ความละเอียด วิธีเขียนคำย่อ/ตัวเลข/แผนการดูแล และตัวอย่างสั้นๆ ของรูปแบบคำตอบ (ห้ามใส่ข้อมูลคนไข้จากต้นฉบับ ห้ามใส่อิโมจิ):
+
+${partialNotes.join("\n---\n")}`,
+                    keys,
+                    "gemini-2.5-flash"
+                );
+
+                appState.activeStyleGuide = stripEmojisAndStrangeWords(mergedSummary).slice(0, 2200);
+                syncAdminStyleTrainerVisibility();
+
+                // บันทึกลงฟอร์มที่เลือกในคลังทันที (ถ้ามี) เพื่อให้ทุกคนใช้งานได้อัตโนมัติ
+                const selectEl = document.getElementById("templateLibrarySelect");
+                const selectedId = selectEl?.value || "";
+                if (selectedId) {
+                    const idx = savedTemplateLibrary.findIndex(t => t.id === selectedId);
+                    if (idx >= 0) {
+                        savedTemplateLibrary[idx].styleGuide = appState.activeStyleGuide;
+                        savedTemplateLibrary[idx].updatedAtMs = Date.now();
+                        localStorage.setItem("lp_template_library_v1", JSON.stringify(savedTemplateLibrary));
+                        if (typeof pushCloudSyncState === "function") {
+                            pushCloudSyncState();
+                        }
+                    }
+                }
+
+                showMessage("เทรนสไตล์จาก PDF สำเร็จแล้วครับ! ระบบจะนำสไตล์นี้ไปใช้ให้อัตโนมัติกับทุกเคสและทุกผู้ใช้งาน", "success");
+            } catch (err) {
+                showMessage(`เทรนสไตล์จาก PDF ไม่สำเร็จ: ${escapeHtml(err.message)}`, "error");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
+        };
+
 
         function updateTemplateLibraryUI(selectedId = "") {
             const countEl = document.getElementById("templateLibraryCount");
