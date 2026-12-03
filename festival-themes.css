@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Single Chubby Hanger at Draft Spot)
+   Med Plan Studio — Festival Themes Stylesheet (Single Hanger at Blue Sketch)
    ============================================================================ */
 
 :root {
@@ -239,27 +239,27 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
-/* ขนมตัวอ้วนห้อยลงมาตรงตำแหน่งเส้นร่างสีน้ำเงิน ฝั่งขวาไม่เลยขอบข้าง */
-.fest-draft-hanger {
+/* ขนมตัวอ้วนห้อยแกว่งตรงตำแหน่งเส้นร่างสีน้ำเงิน โดยไม่เลยขอบขวา */
+.fest-sketch-hanger {
     position: fixed;
-    top: 3.4rem;
-    right: max(1rem, calc((100vw - 56rem) / 2 + 2.25rem));
+    top: 13.2rem;
+    right: max(1rem, calc((100vw - 56rem) / 2 + 1rem));
     transform-origin: top center;
     pointer-events: none;
     user-select: none;
     z-index: 38;
-    animation: festDraftSwing 3.2s ease-in-out infinite;
+    animation: festSketchSwing 3.2s ease-in-out infinite;
 }
 
 @media (max-width: 639px) {
-    .fest-draft-hanger {
-        top: 3.4rem;
-        right: 1rem;
-        transform: scale(0.84);
+    .fest-sketch-hanger {
+        top: 14.5rem;
+        right: 0.75rem;
+        transform: scale(0.78);
     }
 }
 
-@keyframes festDraftSwing {
+@keyframes festSketchSwing {
     0%, 100% { transform: rotate(-5.5deg); }
     50% { transform: rotate(5.5deg); }
 }
@@ -352,7 +352,7 @@ html.dark .fest-menu-popover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fest-draft-hanger {
+    .fest-sketch-hanger {
         animation: none !important;
     }
 }
