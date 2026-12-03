@@ -4851,9 +4851,9 @@ ${partialNotes.join("\n---\n")}`,
                 const resolvedStyleGuide = String(
                     appState.activeStyleGuide || selectedTplObj?.styleGuide || ""
                 ).trim();
-
-                const styleGuideInstruction = resolvedStyleGuide
-                    ? `\n\n[คู่มือสไตล์การตอบที่เทรนไว้ - ต้องทำตามรูปแบบนี้ทุกเคส โดยห้ามนำข้อมูลผู้ป่วยจากตัวอย่างมาใส่แทนเคสปัจจุบัน]\n${resolvedStyleGuide}` :
+                                const styleGuideInstruction = resolvedStyleGuide
+                    ? `\n\n[คู่มือสไตล์การตอบที่เทรนไว้ - ต้องทำตามรูปแบบนี้ทุกเคส โดยห้ามนำข้อมูลผู้ป่วยจากตัวอย่างมาใส่แทนเคสปัจจุบัน]\n${resolvedStyleGuide}`
+                    : "";
 
                 const prompt = `คุณคือพยาบาลวิชาชีพผู้เชี่ยวชาญด้านการจัดทำแผนการพยาบาล (${appState.selectedPlanType})
 ${getRealTimeThaiContext()}
@@ -4870,7 +4870,7 @@ ${refPromptText}
 4. **แหล่งอ้างอิง ("citation")**: ระบุชื่อไฟล์หรือหน้าที่พบข้อมูลนั้นอย่างชัดเจนทุกข้อ
 5. **สรุปภาพรวม ("caseSummary")** และ **คำแนะนำการดูแลรักษา ("careRecommendation")**:
    - "nursingCare": กิจกรรมการดูแลรักษาและการพยาบาลที่ควรปฏิบัติอย่างละเอียด
-   - "medicationGuide": รายชื่อยา ขนาดยา (mg/มื้อ) ความถี่ และวิธีรับประทานยาที่เหมาะสมตามแผนการรักษาและน้ำหนักตัวผู้ป่วย${styleGuideInstruction}`;
+   - "medicationGuide": รายชื่อยา ขนาดยา (mg/มื้อ) ความถี่ และวิธีรับประทานยาที่เหมาะสมตามแผนการรักษาและน้ำหนักตัวผู้ป่วย`;
 
                 contentParts.push({ text: prompt });
 
