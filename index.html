@@ -2129,22 +2129,25 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        window.toggleSideDrawer = function(forceOpen) {
-            const panel = document.getElementById("sideDrawerPanel");
-            const backdrop = document.getElementById("sideDrawerBackdrop");
-            if (!panel || !backdrop) return;
-            const isOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("side-drawer-closed");
-            if (isOpen) {
-                backdrop.classList.remove("hidden");
+            window.toggleSideDrawer = function(forceOpen) {
+        const panel = document.getElementById("sideDrawerPanel");
+        const backdrop = document.getElementById("sideDrawerBackdrop");
+        if (!panel || !backdrop) return;
+        const currentlyOpen = panel.classList.contains("side-drawer-open");
+        const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !currentlyOpen;
+        if (shouldOpen) {
+            backdrop.classList.remove("hidden");
+            requestAnimationFrame(() => {
                 panel.classList.remove("side-drawer-closed");
                 panel.classList.add("side-drawer-open");
-            } else {
-                backdrop.classList.add("hidden");
-                panel.classList.remove("side-drawer-open");
-                panel.classList.add("side-drawer-closed");
-            }
-            updateBodyScrollLock();
-        };
+            });
+        } else {
+            panel.classList.remove("side-drawer-open");
+            panel.classList.add("side-drawer-closed");
+            backdrop.classList.add("hidden");
+        }
+        updateBodyScrollLock();
+    };
 
         window.toggleDayNightTheme = function() {
             const isDark = document.documentElement.classList.toggle("dark");
