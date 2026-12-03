@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Hanging 3D Bakery Ornaments)
+   Med Plan Studio — Festival Themes Stylesheet (Single Chubby Hanger on Banner)
    ============================================================================ */
 
 :root {
@@ -201,7 +201,7 @@ html[data-festival-theme]:not([data-festival-theme="default"]) #templateLibraryB
     border-color: var(--fest-card-border) !important;
 }
 
-/* แบนเนอร์ด้านบน (สะอาด ไม่มีกล่องขนมเพิ่มด้านใน) */
+/* แบนเนอร์เทศกาลและขนมตัวอ้วนห้อยตรงขอบแบนเนอร์แค่ตัวเดียว */
 .fest-hero-showcase {
     display: none;
     border-radius: 24px;
@@ -216,15 +216,39 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
 
 .fest-hero-panel {
     border-radius: 24px;
-    padding: 1.5rem 1.35rem 1.35rem;
+    padding: 1.55rem 1.35rem 1.35rem;
     position: relative;
     color: #FFFFFF;
 }
 
 @media (min-width: 640px) {
     .fest-hero-panel {
-        padding: 1.75rem 2rem 1.5rem;
+        padding: 1.8rem 2rem 1.5rem;
     }
+}
+
+.fest-banner-hanger {
+    position: absolute;
+    top: -10px;
+    right: 124px;
+    transform-origin: top center;
+    pointer-events: none;
+    user-select: none;
+    z-index: 8;
+    animation: festBannerSwing 3.2s ease-in-out infinite;
+}
+
+@media (max-width: 639px) {
+    .fest-banner-hanger {
+        top: -8px;
+        right: 16px;
+        transform: scale(0.84);
+    }
+}
+
+@keyframes festBannerSwing {
+    0%, 100% { transform: rotate(-6.5deg); }
+    50% { transform: rotate(6.5deg); }
 }
 
 .fest-hero-ledge {
@@ -237,35 +261,6 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
     gap: 0.75rem;
     position: relative;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-}
-
-/* เบเกอรี่ 3D ขนาดใหญ่ห้อยลงมาและแกว่งเบาๆ (ไม่บังการคลิก) */
-.fest-hanging-layer {
-    position: fixed;
-    top: 3.4rem;
-    left: 0;
-    right: 0;
-    pointer-events: none;
-    z-index: 38;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 6%;
-}
-
-.fest-swing-ornament {
-    transform-origin: top center;
-    animation: festPendulumSwing 3.4s ease-in-out infinite;
-    pointer-events: none;
-    user-select: none;
-}
-
-.fest-swing-ornament.is-alt {
-    animation-delay: -1.6s;
-}
-
-@keyframes festPendulumSwing {
-    0%, 100% { transform: rotate(-6deg); }
-    50% { transform: rotate(6deg); }
 }
 
 /* ปุ่มควบคุมธีมสำหรับแอดมิน (มุมซ้ายล่าง) */
@@ -356,7 +351,7 @@ html.dark .fest-menu-popover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .fest-swing-ornament {
+    .fest-banner-hanger {
         animation: none !important;
     }
 }
