@@ -6823,6 +6823,26 @@ ${getRealTimeThaiContext()}${patientRecordContext}${historySnippet}\n\nคำถ
             e.target.value = "";
         });
 
+        window.addEventListener("error", (event) => {
+            const msg = event?.message || "";
+            if (!msg || msg.includes("ResizeObserver")) return;
+            try {
+                if (typeof showMessage === "function") {
+                    showMessage(`ระบบดักจับข้อผิดพลาดอัตโนมัติ: ${escapeHtml(msg)} (หน้าเว็บยังใช้งานต่อได้)`, "error");
+                }
+            } catch (_) {}
+        });
+
+        window.addEventListener("unhandledrejection", (event) => {
+            const reason = event?.reason?.message || String(event?.reason || "");
+            if (!reason) return;
+            try {
+                if (typeof showMessage === "function") {
+                    showMessage(`ระบบป้องกันการค้างอัตโนมัติ: ${escapeHtml(reason)}`, "error");
+                }
+            } catch (_) {}
+        });
+
         applyNongNurseAvatarEverywhere();
         updateUserUI();
         initCloudSync();
