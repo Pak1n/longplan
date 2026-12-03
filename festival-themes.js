@@ -306,7 +306,20 @@
         pullThemeFromCloud();
     }
 
-    window.MedPlanFestivalThemes = {
+  window.MedPlanFestivalThemes = {
+        setTheme: (id) => {
+            if (!checkIsAdminNow()) return false;
+            applyFestivalTheme(id, true, true);
+            return true;
+        },
+        setThemeFromCloud: (id) => {
+            if (!id || !FESTIVALS[id]) return false;
+            applyFestivalTheme(id, true, false);
+            return true;
+        },
+        getThemes: () => Object.keys(FESTIVALS),
+        refreshVisibility: syncAdminControlVisibility
+    };
         setTheme: (id) => {
             if (!checkIsAdminNow()) return false;
             applyFestivalTheme(id, true, true);
