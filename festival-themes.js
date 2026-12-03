@@ -440,78 +440,44 @@
         return appliedAny;
     }
 
-    async function pullConfigFromCloud() {
-        if (isPulling) return;
-        isPulling = true;
+async function pullConfigFromCloud() {
+    if (isPulling) return;
+    isPulling = true;
 
-        try {
-            let syncedFromSource = false;
-
-            if (window.appState?.driveAppsScriptUrl) {
-                const sep = window.appState.driveAppsScriptUrl.includes("?") ? "&" : "?";
-                const res = await fetch(`${window.appState.driveAppsScriptUrl}${sep}_t=${Date.now()}`, {
-                    cache: "no-store"
-                });
-                if (res.ok) {
-                    const raw = await res.text();
-                    let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
-                    if (typeof parsed === "string") parsed = JSON.parse(parsed);
-                    if (parsed && parsed.data && typeof parsed.data === "object") {
-                        syncedFromSource = applyCloudPayload(parsed.data) || syncedFromSource;
-                    }
-                    syncedFromSource = applyCloudPayload(parsed) || syncedFromSource;
-                }
+    try {
+        // 1. ตรวจจาก window.appState ก่อน (กรณีแอปหลักซิงค์ค่าไว้แล้ว)
+        if (window.appState && typeof window.appState === "object") {
+            applyCloudPayload(window.appState);
+            if (window.appState.data && typeof window.appState.data === "object") {
+                applyCloudPayload(window.appState.data);
             }
-
-            if (!syncedFromSource && Date.now() > drive401BlockedUntil) {
-                const driveFileId = localStorage.getItem("lp_server_drive_file_id");
-                const accessToken = window.appState?.googleAccessToken || "";
-                const driveKey =
-                    window.appState?.driveReadApiKey ||
-                    (localStorage.getItem("lp_gemini_api_keys") || "").split(",")[0]?.trim() ||
-                    "";
-
-                if (driveFileId && accessToken) {
-                    const r = await fetch(
-                        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&_t=${Date.now()}`,
-                        {
-                            cache: "no-store",
-                            headers: { Authorization: `Bearer ${accessToken}` }
-                        }
-                    );
-                    if (r.status === 401 || r.status === 403) {
-                        drive401BlockedUntil = Date.now() + 5 * 60 * 1000;
-                    } else if (r.ok) {
-                        const raw = await r.text();
-                        let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
-                        if (typeof db === "string") db = JSON.parse(db);
-                        if (db && db.data && typeof db.data === "object") {
-                            applyCloudPayload(db.data);
-                        }
-                        applyCloudPayload(db);
-                    }
-                } else if (driveFileId && driveKey) {
-                    const r = await fetch(
-                        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}&_t=${Date.now()}`,
-                        { cache: "no-store" }
-                    );
-                    if (r.status === 401 || r.status === 403) {
-                        drive401BlockedUntil = Date.now() + 5 * 60 * 1000;
-                    } else if (r.ok) {
-                        const raw = await r.text();
-                        let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
-                        if (typeof db === "string") db = JSON.parse(db);
-                        if (db && db.data && typeof db.data === "object") {
-                            applyCloudPayload(db.data);
-                        }
-                        applyCloudPayload(db);
-                    }
-                }
-            }
-        } catch (_) {} finally {
-            isPulling = false;
         }
+
+        // 2. ดึงผ่าน Apps Script URL ถ้ามีตั้งค่าไว้
+        const appsScriptUrl =
+            window.appState?.driveAppsScriptUrl ||
+            localStorage.getItem("lp_drive_apps_script_url") ||
+            "";
+
+        if (appsScriptUrl) {
+            const sep = appsScriptUrl.includes("?") ? "&" : "?";
+            const res = await fetch(`${appsScriptUrl}${sep}_t=${Date.now()}`, {
+                cache: "no-store"
+            });
+            if (res.ok) {
+                const raw = await res.text();
+                let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                if (typeof parsed === "string") parsed = JSON.parse(parsed);
+                if (parsed && parsed.data && typeof parsed.data === "object") {
+                    applyCloudPayload(parsed.data);
+                }
+                applyCloudPayload(parsed);
+            }
+        }
+    } catch (_) {} finally {
+        isPulling = false;
     }
+}
 
     function startAutoSyncLoop() {
         if (pollTimerId) {
