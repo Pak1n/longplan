@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (Admin Controlled + Effects)
+   Med Plan Studio — Festival Themes Controller (Soft Snow + Reduced Count)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -18,9 +18,9 @@
         newyear: {
             id: "newyear",
             label: "ปีใหม่",
-            icon: "🎆",
+            icon: "❄️",
             buddy: "🥳",
-            falling: ["✨", "🎇", "🎉", "⭐"],
+            falling: ["❄️", "❅", "❄️", "✨"],
             swatch: "#EAB308",
             lightBg: "#F4F7FC",
             darkBg: "#080D1A"
@@ -30,7 +30,7 @@
             label: "คริสต์มาส",
             icon: "☃️",
             buddy: "☃️",
-            falling: ["❄️", "❅", "🎄", "✨"],
+            falling: ["❄️", "❅", "❄️", "❅"],
             swatch: "#1B4332",
             lightBg: "#F8F4E6",
             darkBg: "#071710"
@@ -38,9 +38,9 @@
         chinesenewyear: {
             id: "chinesenewyear",
             label: "ตรุษจีน",
-            icon: "🏮",
+            icon: "❄️",
             buddy: "🐉",
-            falling: ["🧧", "🏮", "🪙", "✨"],
+            falling: ["❄️", "❅", "🏮", "❄️"],
             swatch: "#C81E1E",
             lightBg: "#FFF6F2",
             darkBg: "#1A0505"
@@ -48,9 +48,9 @@
         songkran: {
             id: "songkran",
             label: "สงกรานต์",
-            icon: "💦",
-            buddy: "🔫",
-            falling: ["💦", "💧", "🌊", "🌸"],
+            icon: "💧",
+            buddy: "💦",
+            falling: ["💧", "❄️", "💧", "❅"],
             swatch: "#0284C7",
             lightBg: "#F0FAFF",
             darkBg: "#05151E"
@@ -118,20 +118,21 @@
         buddy.textContent = theme.buddy || theme.icon || "";
         buddy.classList.toggle("hidden", !buddy.textContent);
 
+        // ลดจำนวนชิ้นที่ตกลงให้เบาและสบายตาขึ้น
         const isMobile = window.innerWidth < 640;
-        const count = isMobile ? 14 : 24;
+        const count = isMobile ? 7 : 12;
         let html = "";
 
         for (let i = 0; i < count; i++) {
             const glyph = theme.falling[i % theme.falling.length];
-            const leftPct = Math.round(((i + 0.5) / count) * 100 + ((i % 3) - 1) * 2.5);
-            const durationSec = (7.5 + (i % 6) * 1.4).toFixed(1);
-            const delaySec = -((i * 1.15) % 9).toFixed(1);
-            const fontSizePx = 15 + (i % 4) * 4;
-            const driftX = ((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12)) + "px";
-            const spinDeg = ((i % 2 === 0 ? 1 : -1) * (120 + (i % 3) * 90)) + "deg";
+            const leftPct = Math.round(((i + 0.5) / count) * 100 + ((i % 2 === 0 ? -1 : 1) * 2));
+            const durationSec = (9 + (i % 5) * 1.8).toFixed(1);
+            const delaySec = -((i * 1.6) % 10).toFixed(1);
+            const fontSizePx = 15 + (i % 3) * 3;
+            const driftX = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 8)) + "px";
+            const spinDeg = ((i % 2 === 0 ? 1 : -1) * (90 + (i % 2) * 60)) + "deg";
 
-            html += `<span class="fest-fall-item" style="left:${Math.max(2, Math.min(96, leftPct))}%;font-size:${fontSizePx}px;animation-duration:${durationSec}s;animation-delay:${delaySec}s;--fest-drift-x:${driftX};--fest-spin:${spinDeg};">${glyph}</span>`;
+            html += `<span class="fest-fall-item" style="left:${Math.max(4, Math.min(94, leftPct))}%;font-size:${fontSizePx}px;animation-duration:${durationSec}s;animation-delay:${delaySec}s;--fest-drift-x:${driftX};--fest-spin:${spinDeg};">${glyph}</span>`;
         }
 
         layer.innerHTML = html;
@@ -159,7 +160,7 @@
         } catch (_) {}
     }
 
-   async function pullThemeFromCloud() {
+    async function pullThemeFromCloud() {
         try {
             if (window.appState?.driveAppsScriptUrl) {
                 const res = await fetch(window.appState.driveAppsScriptUrl, { cache: "no-store" });
@@ -328,7 +329,7 @@
         pullThemeFromCloud();
     }
 
-  window.MedPlanFestivalThemes = {
+    window.MedPlanFestivalThemes = {
         setTheme: (id) => {
             if (!checkIsAdminNow()) return false;
             applyFestivalTheme(id, true, true);
