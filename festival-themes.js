@@ -1,10 +1,11 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes + Global Nurse Avatar (Synced via Admin)
+   Med Plan Studio — Festival Themes + Global Nurse Avatar (Auto-Poll Sync)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
     const NURSE_AVATAR_KEY = "lp_custom_nurse_avatar_url_v1";
     const DEFAULT_DRIVE_NURSE_URL = "https://drive.google.com/thumbnail?id=14DapSMs6ZI4kLyqyux5xMhBAAQWgkbwG&sz=w800";
+    const POLL_INTERVAL_MS = 20000;
 
     const SANTA_HERO_3D_SVG = `
     <svg width="116" height="116" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.28));">
@@ -143,7 +144,7 @@
             ledgeBg: "#FFF8F0",
             ledgeText: "#7F1D1D",
             headline: "MERRY CHRISTMAS",
-            subline: "ขอให้เป็นคริสต์มาสที่ดี",
+            subline: "ธีมเทศกาลคริสต์มาสสำหรับวอร์ด • ดูแลผู้ป่วยอย่างอบอุ่นตลอดเทศกาล",
             heroArt: SANTA_HERO_3D_SVG,
             hangerSvg: CHUBBY_GINGERBREAD_SVG
         },
@@ -158,7 +159,7 @@
             ledgeBg: "#FEFCE8",
             ledgeText: "#854D0E",
             headline: "HAPPY NEW YEAR",
-            subline: "ขอให้เริ่มต้นปีใหม่อย่างราบรื่น",
+            subline: "เริ่มต้นปีใหม่อย่างราบรื่น • พร้อมระบบวางแผนการพยาบาลครบถ้วน",
             heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🥳</div>`,
             hangerSvg: CHUBBY_NEWYEAR_CAKE_SVG
         },
@@ -173,7 +174,7 @@
             ledgeBg: "#FFFBEB",
             ledgeText: "#92400E",
             headline: "HAPPY CHINESE NEW YEAR",
-            subline: "เฮงๆ รวยๆ สุขภาพแข็งแรง",
+            subline: "เฮงๆ รวยๆ สุขภาพแข็งแรง • ธีมมงคลโทนแดง-ทองสำหรับหน้าเว็บ",
             heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🐉</div>`,
             hangerSvg: CHUBBY_CNY_BUN_SVG
         },
@@ -188,11 +189,14 @@
             ledgeBg: "#F0F9FF",
             ledgeText: "#0369A1",
             headline: "SONGKRAN FESTIVAL",
-            subline: "เย็นกายสบายใจรับเทศกาลสงกรานต์",
+            subline: "เย็นกายสบายใจรับเทศกาลสงกรานต์ • ธีมฟ้าสดใสสบายตา",
             heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🌊</div>`,
             hangerSvg: CHUBBY_SONGKRAN_TART_SVG
         }
     };
+
+    let pollTimerId = null;
+    let isPulling = false;
 
     function checkIsAdminNow() {
         try {
@@ -383,7 +387,12 @@
     }
 
     async function pullConfigFromCloud() {
+        if (isPulling) return;
+        isPulling = true;
+
         try {
+            let syncedFromSource = false;
+
             if (window.appState?.driveAppsScriptUrl) {
                 const res = await fetch(window.appState.driveAppsScriptUrl, { cache: "no-store" });
                 if (res.ok) {
@@ -392,42 +401,79 @@
                     if (typeof parsed === "string") parsed = JSON.parse(parsed);
                     if (parsed) {
                         if (parsed.festivalTheme && FESTIVALS[parsed.festivalTheme]) {
-                            applyFestivalTheme(parsed.festivalTheme, true, false);
+                            const localTheme = localStorage.getItem(STORAGE_KEY) || "default";
+                            if (parsed.festivalTheme !== localTheme) {
+                                applyFestivalTheme(parsed.festivalTheme, true, false);
+                            }
+                            syncedFromSource = true;
                         }
                         if (typeof parsed.nurseAvatarUrl === "string" && parsed.nurseAvatarUrl.trim()) {
-                            applyNurseAvatar(parsed.nurseAvatarUrl, true, false);
+                            const localAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || "";
+                            const resolved = extractDriveDirectUrl(parsed.nurseAvatarUrl);
+                            if (resolved && resolved !== localAvatar) {
+                                applyNurseAvatar(resolved, true, false);
+                            }
+                            syncedFromSource = true;
                         }
                     }
                 }
             }
-        } catch (_) {}
 
-        try {
-            const driveFileId = localStorage.getItem("lp_server_drive_file_id");
-            const driveKey =
-                window.appState?.driveReadApiKey ||
-                (localStorage.getItem("lp_gemini_api_keys") || "").split(",")[0]?.trim() ||
-                "";
-            if (driveFileId && driveKey) {
-                const r = await fetch(
-                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}`,
-                    { cache: "no-store" }
-                );
-                if (r.ok) {
-                    const raw = await r.text();
-                    let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
-                    if (typeof db === "string") db = JSON.parse(db);
-                    if (db) {
-                        if (db.festivalTheme && FESTIVALS[db.festivalTheme]) {
-                            applyFestivalTheme(db.festivalTheme, true, false);
-                        }
-                        if (typeof db.nurseAvatarUrl === "string" && db.nurseAvatarUrl.trim()) {
-                            applyNurseAvatar(db.nurseAvatarUrl, true, false);
+            if (!syncedFromSource) {
+                const driveFileId = localStorage.getItem("lp_server_drive_file_id");
+                const driveKey =
+                    window.appState?.driveReadApiKey ||
+                    (localStorage.getItem("lp_gemini_api_keys") || "").split(",")[0]?.trim() ||
+                    "";
+                if (driveFileId && driveKey) {
+                    const r = await fetch(
+                        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}`,
+                        { cache: "no-store" }
+                    );
+                    if (r.ok) {
+                        const raw = await r.text();
+                        let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                        if (typeof db === "string") db = JSON.parse(db);
+                        if (db) {
+                            if (db.festivalTheme && FESTIVALS[db.festivalTheme]) {
+                                const localTheme = localStorage.getItem(STORAGE_KEY) || "default";
+                                if (db.festivalTheme !== localTheme) {
+                                    applyFestivalTheme(db.festivalTheme, true, false);
+                                }
+                            }
+                            if (typeof db.nurseAvatarUrl === "string" && db.nurseAvatarUrl.trim()) {
+                                const localAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || "";
+                                const resolved = extractDriveDirectUrl(db.nurseAvatarUrl);
+                                if (resolved && resolved !== localAvatar) {
+                                    applyNurseAvatar(resolved, true, false);
+                                }
+                            }
                         }
                     }
                 }
             }
-        } catch (_) {}
+        } catch (_) {} finally {
+            isPulling = false;
+        }
+    }
+
+    function startAutoSyncLoop() {
+        if (pollTimerId) {
+            clearInterval(pollTimerId);
+            pollTimerId = null;
+        }
+
+        pollTimerId = setInterval(() => {
+            if (document.visibilityState === "visible") {
+                pullConfigFromCloud();
+            }
+        }, POLL_INTERVAL_MS);
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                pullConfigFromCloud();
+            }
+        });
     }
 
     function applyFestivalTheme(themeId, persist = true, syncCloud = false) {
@@ -597,6 +643,7 @@
         applyFestivalTheme(savedTheme, false, false);
         applyNurseAvatar(savedAvatar, false, false);
         pullConfigFromCloud();
+        startAutoSyncLoop();
 
         const observer = new MutationObserver(() => {
             const latestAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || DEFAULT_DRIVE_NURSE_URL;
@@ -626,6 +673,7 @@
             applyNurseAvatar(url, true, false);
             return true;
         },
+        syncNow: pullConfigFromCloud,
         getThemes: () => Object.keys(FESTIVALS),
         refreshVisibility: syncAdminControlVisibility
     };
