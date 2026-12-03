@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (1 Chubby Bakery at Circled Spot)
+   Med Plan Studio — Festival Themes Controller (1 Chubby Hanger at Draft Spot)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -56,7 +56,7 @@
     </svg>`;
 
     const CHUBBY_GINGERBREAD_SVG = `
-    <svg width="88" height="116" viewBox="0 0 100 132" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
+    <svg width="92" height="148" viewBox="0 0 100 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.22));">
         <defs>
             <linearGradient id="chubbyGbGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#CF7E3E"/>
@@ -64,54 +64,54 @@
                 <stop offset="100%" stop-color="#6F350C"/>
             </linearGradient>
         </defs>
-        <line x1="50" y1="0" x2="50" y2="16" stroke="#D97706" stroke-width="2.6" stroke-dasharray="3 2"/>
-        <circle cx="50" cy="18" r="4" fill="#FACC15"/>
-        <circle cx="50" cy="40" r="18" fill="url(#chubbyGbGrad)"/>
-        <ellipse cx="50" cy="76" rx="25" ry="22" fill="url(#chubbyGbGrad)"/>
-        <ellipse cx="22" cy="64" rx="11" ry="7.5" transform="rotate(-16 22 64)" fill="url(#chubbyGbGrad)"/>
-        <ellipse cx="78" cy="64" rx="11" ry="7.5" transform="rotate(16 78 64)" fill="url(#chubbyGbGrad)"/>
-        <ellipse cx="37" cy="104" rx="9" ry="12" fill="url(#chubbyGbGrad)"/>
-        <ellipse cx="63" cy="104" rx="9" ry="12" fill="url(#chubbyGbGrad)"/>
-        <circle cx="43" cy="39" r="2.6" fill="#FFFFFF"/>
-        <circle cx="57" cy="39" r="2.6" fill="#FFFFFF"/>
-        <circle cx="38" cy="44" r="3" fill="#FDA4AF" opacity="0.8"/>
-        <circle cx="62" cy="44" r="3" fill="#FDA4AF" opacity="0.8"/>
-        <path d="M44 46 Q50 51 56 46" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M33 56 Q50 63 67 56" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="50" cy="71" r="3.6" fill="#EF4444"/>
-        <circle cx="50" cy="83" r="3.6" fill="#22C55E"/>
+        <line x1="50" y1="0" x2="50" y2="48" stroke="#94A3B8" stroke-width="2.2" stroke-dasharray="3 2"/>
+        <circle cx="50" cy="50" r="3.8" fill="#FACC15"/>
+        <circle cx="50" cy="70" r="17.5" fill="url(#chubbyGbGrad)"/>
+        <ellipse cx="50" cy="104" rx="24.5" ry="21.5" fill="url(#chubbyGbGrad)"/>
+        <ellipse cx="22" cy="92" rx="11" ry="7.5" transform="rotate(-16 22 92)" fill="url(#chubbyGbGrad)"/>
+        <ellipse cx="78" cy="92" rx="11" ry="7.5" transform="rotate(16 78 92)" fill="url(#chubbyGbGrad)"/>
+        <ellipse cx="37" cy="130" rx="9" ry="11.5" fill="url(#chubbyGbGrad)"/>
+        <ellipse cx="63" cy="130" rx="9" ry="11.5" fill="url(#chubbyGbGrad)"/>
+        <circle cx="43" cy="69" r="2.5" fill="#FFFFFF"/>
+        <circle cx="57" cy="69" r="2.5" fill="#FFFFFF"/>
+        <circle cx="38" cy="74" r="3" fill="#FDA4AF" opacity="0.8"/>
+        <circle cx="62" cy="74" r="3" fill="#FDA4AF" opacity="0.8"/>
+        <path d="M44 76 Q50 81 56 76" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M33 86 Q50 93 67 86" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="50" cy="99" r="3.5" fill="#EF4444"/>
+        <circle cx="50" cy="110" r="3.5" fill="#22C55E"/>
     </svg>`;
 
     const CHUBBY_NEWYEAR_CAKE_SVG = `
-    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
-        <line x1="48" y1="0" x2="48" y2="16" stroke="#D97706" stroke-width="2.6"/>
-        <circle cx="48" cy="18" r="4" fill="#FACC15"/>
-        <ellipse cx="48" cy="52" rx="30" ry="22" fill="#60A5FA"/>
-        <path d="M22 54 Q35 64 48 54 Q61 64 74 54" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
-        <path d="M24 58 L72 58 L65 106 C64 111 32 111 31 106 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
-        <circle cx="48" cy="27" r="5" fill="#FACC15"/>
+    <svg width="88" height="142" viewBox="0 0 96 154" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.22));">
+        <line x1="48" y1="0" x2="48" y2="46" stroke="#94A3B8" stroke-width="2.2"/>
+        <circle cx="48" cy="48" r="3.8" fill="#FACC15"/>
+        <ellipse cx="48" cy="82" rx="29.5" ry="21.5" fill="#60A5FA"/>
+        <path d="M22 84 Q35 94 48 84 Q61 94 74 84" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
+        <path d="M24 88 L72 88 L65 134 C64 139 32 139 31 134 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+        <circle cx="48" cy="57" r="4.8" fill="#FACC15"/>
     </svg>`;
 
     const CHUBBY_CNY_BUN_SVG = `
-    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
-        <line x1="48" y1="0" x2="48" y2="16" stroke="#D97706" stroke-width="2.6"/>
-        <circle cx="48" cy="18" r="4" fill="#FACC15"/>
-        <ellipse cx="48" cy="72" rx="32" ry="28" fill="#EF4444" stroke="#FBBF24" stroke-width="2.2"/>
-        <path d="M40 45 Q48 37 56 45" stroke="#FEF08A" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="38" cy="71" r="2.6" fill="#1F2937"/>
-        <circle cx="58" cy="71" r="2.6" fill="#1F2937"/>
-        <path d="M43 78 Q48 83 53 78" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/>
+    <svg width="88" height="142" viewBox="0 0 96 154" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.22));">
+        <line x1="48" y1="0" x2="48" y2="46" stroke="#D97706" stroke-width="2.2"/>
+        <circle cx="48" cy="48" r="3.8" fill="#FACC15"/>
+        <ellipse cx="48" cy="100" rx="31" ry="27" fill="#EF4444" stroke="#FBBF24" stroke-width="2.2"/>
+        <path d="M40 74 Q48 66 56 74" stroke="#FEF08A" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="38" cy="99" r="2.5" fill="#1F2937"/>
+        <circle cx="58" cy="99" r="2.5" fill="#1F2937"/>
+        <path d="M43 106 Q48 111 53 106" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/>
     </svg>`;
 
     const CHUBBY_SONGKRAN_TART_SVG = `
-    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
-        <line x1="48" y1="0" x2="48" y2="16" stroke="#0284C7" stroke-width="2.6"/>
-        <circle cx="48" cy="18" r="4" fill="#38BDF8"/>
-        <path d="M18 58 L78 58 L69 102 C68 107 28 107 27 102 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
-        <ellipse cx="48" cy="56" rx="33" ry="14" fill="#FEF3C7"/>
-        <circle cx="36" cy="53" r="8" fill="#FB7185"/>
-        <circle cx="60" cy="53" r="8" fill="#34D399"/>
-        <circle cx="48" cy="49" r="7.5" fill="#FACC15"/>
+    <svg width="88" height="142" viewBox="0 0 96 154" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.22));">
+        <line x1="48" y1="0" x2="48" y2="46" stroke="#0284C7" stroke-width="2.2"/>
+        <circle cx="48" cy="48" r="3.8" fill="#38BDF8"/>
+        <path d="M18 88 L78 88 L69 130 C68 135 28 135 27 130 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+        <ellipse cx="48" cy="86" rx="32" ry="13.5" fill="#FEF3C7"/>
+        <circle cx="36" cy="83" r="7.5" fill="#FB7185"/>
+        <circle cx="60" cy="83" r="7.5" fill="#34D399"/>
+        <circle cx="48" cy="79" r="7" fill="#FACC15"/>
     </svg>`;
 
     const FESTIVALS = {
@@ -229,12 +229,13 @@
         document.getElementById("festMascotBuddy")?.remove();
         document.getElementById("festChristmas3dBanner")?.remove();
         document.getElementById("festHangingLayer")?.remove();
+        document.getElementById("festCornerHanger")?.remove();
         document.querySelectorAll(".fest-perched-badge").forEach((el) => el.remove());
         document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
     }
 
-    function renderCornerHanger(theme) {
-        let hanger = document.getElementById("festCornerHanger");
+    function renderDraftHanger(theme) {
+        let hanger = document.getElementById("festDraftHanger");
         if (!theme || theme.id === "default" || !theme.hangerSvg) {
             hanger?.remove();
             return;
@@ -242,8 +243,8 @@
 
         if (!hanger) {
             hanger = document.createElement("div");
-            hanger.id = "festCornerHanger";
-            hanger.className = "fest-corner-hanger";
+            hanger.id = "festDraftHanger";
+            hanger.className = "fest-draft-hanger";
             hanger.setAttribute("aria-hidden", "true");
             document.body.appendChild(hanger);
         }
@@ -253,7 +254,7 @@
 
     function renderHeroShowcase(theme) {
         cleanupOldDecorations();
-        renderCornerHanger(theme);
+        renderDraftHanger(theme);
 
         const mainApp = document.getElementById("authenticatedMainApp");
         let showcase = document.getElementById("festHeroShowcase");
