@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Full Theme Elements via CSS)
+   Med Plan Studio — Festival Themes Stylesheet (3D Hero + Festive Bakery)
    ============================================================================ */
 
 :root {
@@ -37,7 +37,7 @@ html[data-festival-theme="newyear"] {
     --fest-step-num-text: #FEF08A;
 }
 
-/* คริสต์มาส: แดงเทศกาล-ขาวสะอาด-ทอง/เขียวมิ้นต์อบอุ่น */
+/* คริสต์มาส */
 html[data-festival-theme="christmas"] {
     --fest-accent: #B91C28;
     --fest-accent-hover: #8E121C;
@@ -151,7 +151,6 @@ html.dark[data-festival-theme="songkran"] {
     --fest-step-num-text: #FFFFFF;
 }
 
-/* บังคับใช้กับองค์ประกอบหลักและปุ่มต่างๆ เมื่อเปิดธีมเทศกาล */
 html[data-festival-theme]:not([data-festival-theme="default"]) {
     --apple-blue: var(--fest-accent);
     --apple-blue-hover: var(--fest-accent-hover);
@@ -202,7 +201,7 @@ html[data-festival-theme]:not([data-festival-theme="default"]) #templateLibraryB
     border-color: var(--fest-card-border) !important;
 }
 
-/* แบนเนอร์ 3D ขนาดใหญ่เกาะขอบแถบด้านบน */
+/* แบนเนอร์ 3D + ขนมเบเกอรี่ประจำเทศกาล */
 .fest-hero-showcase {
     display: none;
     border-radius: 24px;
@@ -228,6 +227,20 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .fest-hero-showca
     .fest-hero-panel {
         padding: 1.75rem 2rem 1.5rem;
     }
+}
+
+.fest-bakery-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-top: 0.7rem;
 }
 
 .fest-hero-ledge {
