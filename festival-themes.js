@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (Admin Controlled)
+   Med Plan Studio — Festival Themes Controller (Admin Controlled + Effects)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -8,6 +8,9 @@
         default: {
             id: "default",
             label: "ธีมปกติ",
+            icon: "🩺",
+            buddy: "",
+            falling: [],
             swatch: "#0071E3",
             lightBg: "#F5F5F7",
             darkBg: "#000000"
@@ -15,6 +18,9 @@
         newyear: {
             id: "newyear",
             label: "ปีใหม่",
+            icon: "🎆",
+            buddy: "🥳",
+            falling: ["✨", "🎇", "🎉", "⭐"],
             swatch: "#EAB308",
             lightBg: "#F4F7FC",
             darkBg: "#080D1A"
@@ -22,6 +28,9 @@
         christmas: {
             id: "christmas",
             label: "คริสต์มาส",
+            icon: "☃️",
+            buddy: "☃️",
+            falling: ["❄️", "❅", "🎄", "✨"],
             swatch: "#1B4332",
             lightBg: "#F8F4E6",
             darkBg: "#071710"
@@ -29,6 +38,9 @@
         chinesenewyear: {
             id: "chinesenewyear",
             label: "ตรุษจีน",
+            icon: "🏮",
+            buddy: "🐉",
+            falling: ["🧧", "🏮", "🪙", "✨"],
             swatch: "#C81E1E",
             lightBg: "#FFF6F2",
             darkBg: "#1A0505"
@@ -36,6 +48,9 @@
         songkran: {
             id: "songkran",
             label: "สงกรานต์",
+            icon: "💦",
+            buddy: "🔫",
+            falling: ["💦", "💧", "🌊", "🌸"],
             swatch: "#0284C7",
             lightBg: "#F0FAFF",
             darkBg: "#05151E"
@@ -74,6 +89,54 @@
         }
     }
 
+    function renderFestivalDecorations(theme) {
+        let layer = document.getElementById("festFallingLayer");
+        if (!layer) {
+            layer = document.createElement("div");
+            layer.id = "festFallingLayer";
+            layer.className = "fest-falling-layer";
+            layer.setAttribute("aria-hidden", "true");
+            document.body.appendChild(layer);
+        }
+
+        let buddy = document.getElementById("festMascotBuddy");
+        if (!buddy) {
+            buddy = document.createElement("div");
+            buddy.id = "festMascotBuddy";
+            buddy.className = "fest-mascot-buddy";
+            buddy.setAttribute("aria-hidden", "true");
+            document.body.appendChild(buddy);
+        }
+
+        if (!theme || !Array.isArray(theme.falling) || theme.falling.length === 0) {
+            layer.innerHTML = "";
+            buddy.textContent = "";
+            buddy.classList.add("hidden");
+            return;
+        }
+
+        buddy.textContent = theme.buddy || theme.icon || "";
+        buddy.classList.toggle("hidden", !buddy.textContent);
+
+        const isMobile = window.innerWidth < 640;
+        const count = isMobile ? 14 : 24;
+        let html = "";
+
+        for (let i = 0; i < count; i++) {
+            const glyph = theme.falling[i % theme.falling.length];
+            const leftPct = Math.round(((i + 0.5) / count) * 100 + ((i % 3) - 1) * 2.5);
+            const durationSec = (7.5 + (i % 6) * 1.4).toFixed(1);
+            const delaySec = -((i * 1.15) % 9).toFixed(1);
+            const fontSizePx = 15 + (i % 4) * 4;
+            const driftX = ((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12)) + "px";
+            const spinDeg = ((i % 2 === 0 ? 1 : -1) * (120 + (i % 3) * 90)) + "deg";
+
+            html += `<span class="fest-fall-item" style="left:${Math.max(2, Math.min(96, leftPct))}%;font-size:${fontSizePx}px;animation-duration:${durationSec}s;animation-delay:${delaySec}s;--fest-drift-x:${driftX};--fest-spin:${spinDeg};">${glyph}</span>`;
+        }
+
+        layer.innerHTML = html;
+    }
+
     async function pushThemeToCloud(themeId) {
         try {
             if (window.appState?.driveAppsScriptUrl) {
@@ -105,7 +168,7 @@
                     let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
                     if (typeof parsed === "string") parsed = JSON.parse(parsed);
                     if (parsed && parsed.festivalTheme && FESTIVALS[parsed.festivalTheme]) {
-                        applyFestivalTheme(parsed.festivalTheme, true);
+                        applyFestivalTheme(parsed.festivalTheme, true, false);
                     }
                 }
             }
@@ -119,6 +182,8 @@
 
         const isDark = htmlEl.classList.contains("dark");
         htmlEl.style.setProperty("--apple-bg", isDark ? theme.darkBg : theme.lightBg);
+
+        renderFestivalDecorations(theme);
 
         if (persist) {
             try {
@@ -137,10 +202,10 @@
     function updateWidgetUI(activeId) {
         const current = FESTIVALS[activeId] || FESTIVALS.default;
         const activeLabelEl = document.getElementById("festActiveLabel");
-        const activeDotEl = document.getElementById("festActiveDot");
+        const activeIconEl = document.getElementById("festActiveIcon");
 
         if (activeLabelEl) activeLabelEl.textContent = `ธีมแอดมิน: ${current.label}`;
-        if (activeDotEl) activeDotEl.style.backgroundColor = current.swatch;
+        if (activeIconEl) activeIconEl.textContent = current.icon;
 
         document.querySelectorAll(".fest-theme-option").forEach((btn) => {
             const isMatch = btn.getAttribute("data-fest-id") === current.id;
@@ -160,7 +225,7 @@
                 (t) => `
                 <button type="button" class="fest-theme-option" data-fest-id="${t.id}">
                     <span style="display:inline-flex;align-items:center;gap:0.5rem;">
-                        <span class="fest-dot" style="background:${t.swatch};"></span>
+                        <span style="font-size:0.95rem;line-height:1;">${t.icon}</span>
                         <span>${t.label}</span>
                     </span>
                     <span>›</span>
@@ -173,7 +238,7 @@
                 ${optionsHtml}
             </div>
             <button type="button" id="festThemeToggleBtn" class="fest-pill-btn" aria-label="ตั้งค่าธีมเทศกาล (เฉพาะแอดมิน)">
-                <span id="festActiveDot" class="fest-dot" style="background:#0071E3;"></span>
+                <span id="festActiveIcon" style="font-size:0.95rem;line-height:1;">🩺</span>
                 <span id="festActiveLabel">ธีมแอดมิน: ปกติ</span>
             </button>
         `;
@@ -206,7 +271,6 @@
             popover?.classList.add("hidden");
         });
 
-        // อัปเดตการซ่อน/แสดงปุ่มทันทีเมื่อมีการล็อกอินหรือล็อกเอาต์
         ["userAuthBtn", "logoutUserBtn", "submitAuthBtn"].forEach((id) => {
             document.getElementById(id)?.addEventListener("click", () => {
                 setTimeout(syncAdminControlVisibility, 120);
@@ -223,7 +287,6 @@
             }
         });
 
-        // รักษาพื้นหลังตามโหมดกลางวัน/กลางคืนเดิมเมื่อกดสลับโหมด
         const themeBtn = document.getElementById("themeToggleBtn");
         themeBtn?.addEventListener("click", () => {
             setTimeout(() => {
