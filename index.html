@@ -5925,13 +5925,15 @@ ${fieldsSummary}`;
         const files = Array.from(e.target.files || []);
         if (files.length === 0) return;
 
-                let latestCase = appState.caseLogs[0];
-        if (!latestCase) {
-            const nowStr = new Date().toLocaleString("th-TH");
-            const newCase = {
+                        let latestCase = appState.caseLogs[0];
+        const isNewCaseFlow = !latestCase;
+        const nowStr = new Date().toLocaleString("th-TH");
+
+        if (isNewCaseFlow) {
+            latestCase = {
                 id: "case_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-                patientName: "เคสใหม่",
-                title: "เคสใหม่",
+                patientName: files[0]?.name?.replace(/\.[^/.]+$/, "") || "เคสใหม่",
+                title: files[0]?.name?.replace(/\.[^/.]+$/, "") || "เคสใหม่",
                 createdAt: nowStr,
                 updatedAt: nowStr,
                 updatedAtMs: Date.now(),
@@ -5940,22 +5942,63 @@ ${fieldsSummary}`;
                 analysisText: "",
                 fullText: ""
             };
-            appState.caseLogs.unshift(newCase);
-            latestCase = newCase;
+            appState.caseLogs.unshift(latestCase);
         }
 
-        latestCase.sourceFiles = Array.from(new Set([...(latestCase.sourceFiles || []), ...files.map(f => f.name)]));
-        latestCase.updatedAtMs = Date.now();
-        localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
-        renderCaseHistoryModal();
-        await syncCasesAcrossDevices();
-        e.target.value = "";
-        showMessage(`แนบไฟล์ ${files.length} รายการเข้าแฟ้มของ "${escapeHtml(latestCase.patientName)}" เรียบร้อยแล้วครับ`, "success");
-    });
+        const setSpinStatus = (text) => {
+            try {
+                if (typeof showMessage === "function") {
+                    showMessage(`<span class="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin mr-1.5 align-middle"></span>${escapeHtml(text)}`, "info");
+                }
+            } catch (_) {}
+        };
 
-              window.saveCurrentCaseToHistory = async function(notifyUser = false) {
-          if (!canUserEditOrAddCase()) {
-              showMessage("บัญชีนี้ไม่ได้รับสิทธิ์เพิ่มหรือแก้ไขข้อมูลผู้ป่วยครับ", "error");
+        try {
+            if (isNewCaseFlow) {
+                setSpinStatus("กำลังอ่านรายละเอียดไฟล์และกรอกข้อมูลเคส...");
+                if (typeof extractTextFromUploadedFiles === "function") {
+                    const extracted = await extractTextFromUploadedFiles(files);
+                    if (extracted && String(extracted).trim()) {
+                        latestCase.fullText = String(extracted).trim();
+                        if (typeof callGeminiForCase === "function") {
+                            setSpinStatus("กำลังวิเคราะห์ข้อมูลเคสและเติมรายละเอียด...");
+                            const aiRes = await callGeminiForCase(latestCase.fullText);
+                            if (aiRes) {
+                                const parsedName = aiRes.patientName || aiRes.patient_name || aiRes.caseTitle || "";
+                                if (parsedName) {
+                                    latestCase.patientName = String(parsedName).trim();
+                                    latestCase.title = String(parsedName).trim();
+                                }
+                                const summaryText = aiRes.summary || aiRes.diagnosis || aiRes.analysisText || (typeof aiRes === "string" ? aiRes : JSON.stringify(aiRes, null, 2));
+                                latestCase.analysisText = String(summaryText).trim();
+                                latestCase.notes.push({
+                                    id: "note_" + Date.now(),
+                                    createdAt: nowStr,
+                                    text: latestCase.analysisText
+                                });
+                            }
+                        } else {
+                            latestCase.analysisText = latestCase.fullText.slice(0, 1500);
+                        }
+                    }
+                }
+                setSpinStatus("กำลังบันทึกและซิงค์แฟ้มประวัติ...");
+            }
+
+            latestCase.sourceFiles = Array.from(new Set([...(latestCase.sourceFiles || []), ...files.map(f => f.name)]));
+            latestCase.updatedAt = nowStr;
+            latestCase.updatedAtMs = Date.now();
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            renderCaseHistoryModal();
+            await syncCasesAcrossDevices();
+            e.target.value = "";
+            showMessage(`แนบไฟล์ ${files.length} รายการเข้าแฟ้มของ "${escapeHtml(latestCase.patientName)}" เรียบร้อยแล้วครับ`, "success");
+        } catch (err) {
+            e.target.value = "";
+            localStorage.setItem("lp_case_logs", JSON.stringify(appState.caseLogs));
+            renderCaseHistoryModal();
+            showMessage(`แนบไฟล์แล้ว แต่การอ่านรายละเอียดอัตโนมัติสะดุด: ${escapeHtml(err?.message || "กรอกข้อมูลเพิ่มได้ในแฟ้ม")}`, "error");
+        }
               return;
           }
           const meta = appState.extractedCaseMeta || {};
