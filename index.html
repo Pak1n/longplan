@@ -3721,7 +3721,31 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                 </div>
             `).join("");
         }
-                let savedTemplateLibrary = JSON.parse(localStorage.getItem("lp_template_library_v1") || "[]");
+                        let savedTemplateLibrary = JSON.parse(localStorage.getItem("lp_template_library_v1") || "[]");
+        appState.preScannedSchema = null;
+
+        function renderPreScannedSchemaPreview() {
+            const wrap = document.getElementById("scannedSchemaPreviewWrap");
+            const summaryEl = document.getElementById("scannedSchemaSummaryLabel");
+            const listEl = document.getElementById("scannedSchemaItemsList");
+            if (!wrap || !summaryEl || !listEl) return;
+
+            const schemaItems = Array.isArray(appState.preScannedSchema) ? appState.preScannedSchema : [];
+            if (schemaItems.length === 0) {
+                wrap.classList.add("hidden");
+                listEl.innerHTML = "";
+                return;
+            }
+
+            wrap.classList.remove("hidden");
+            summaryEl.textContent = `ผังหัวข้อที่สแกนเก็บไว้พร้อมใช้งาน (${schemaItems.length} จุด • พร้อมประหยัด Token)`;
+            listEl.innerHTML = schemaItems.map((item, idx) => `
+                <div class="p-1.5 rounded-lg bg-[#F5F5F7]/70 flex items-center justify-between gap-2">
+                    <span class="text-[#1D1D1F] truncate"><strong class="text-[#1B6B32]">#${idx + 1}</strong> ${escapeHtml(item.label)}</span>
+                    ${item.targetLocation ? `<span class="text-[10px] text-[#86868B] shrink-0">${escapeHtml(item.targetLocation)}</span>` : ""}
+                </div>
+            `).join("");
+        }
 
         function updateTemplateLibraryUI(selectedId = "") {
             const countEl = document.getElementById("templateLibraryCount");
@@ -3734,8 +3758,9 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
             const currentVal = selectedId || selectEl.value || "";
             selectEl.innerHTML = `<option value="">-- เลือกแบบฟอร์มจากคลัง (${savedTemplateLibrary.length} รายการ) --</option>` +
                 savedTemplateLibrary.map(tpl => {
-                    const slotInfo = tpl.isDocxTemplate ? ` • ${tpl.slotsCount || 0} ช่อง` : ` • ${tpl.fileTypeLabel || "ไฟล์"}`;
-                    return `<option value="${escapeHtml(tpl.id)}">${escapeHtml(tpl.name)}${escapeHtml(slotInfo)} (${escapeHtml(tpl.savedAtStr || "")})</option>`;
+                    const schemaCount = Array.isArray(tpl.preScannedSchema) ? tpl.preScannedSchema.length : (tpl.slotsCount || 0);
+                    const tag = schemaCount > 0 ? ` • สแกนแล้ว ${schemaCount} จุด` : ` • ${tpl.fileTypeLabel || "ไฟล์"}`;
+                    return `<option value="${escapeHtml(tpl.id)}">${escapeHtml(tpl.name)}${escapeHtml(tag)} (${escapeHtml(tpl.savedAtStr || "")})</option>`;
                 }).join("");
 
             if (currentVal && savedTemplateLibrary.some(t => t.id === currentVal)) {
@@ -3766,6 +3791,129 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
             return new File([u8arr], fileName, { type: mime });
         }
 
+        window.deepScanCurrentTemplateSchema = async function() {
+            if (!requireAuthAction()) return;
+            if (!appState.templateFile) {
+                showMessage("กรุณาอัปโหลดไฟล์แบบฟอร์มในขั้นตอนที่ 1 ก่อนกดสแกนผังหัวข้อครับ", "error");
+                return;
+            }
+
+            const btn = document.getElementById("deepScanTemplateSchemaBtn");
+            const origText = btn?.textContent || "สแกนผังหัวข้อละเอียด";
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "กำลังสแกนผัง...";
+            }
+
+            try {
+                // กรณีไฟล์ .docx ดึงผังจากโครงสร้าง XML ที่อ่านไว้ได้ทันทีโดยไม่เสีย Token เลย
+                if (appState.isDocxTemplate && appState.slots.length > 0) {
+                    appState.preScannedSchema = appState.slots.map((s, idx) => ({
+                        id: s.id || `slot_${idx + 1}`,
+                        label: s.context,
+                        targetLocation: s.targetLocation || ""
+                    }));
+                    renderPreScannedSchemaPreview();
+                    showMessage(`สแกนผังหัวข้อจากไฟล์ Word สำเร็จ <strong>${appState.preScannedSchema.length} จุด</strong> (ไม่เสีย Token)! กด "+ บันทึกเข้าคลัง" เพื่อเก็บไว้ใช้ซ้ำได้เลยครับ`, "success");
+                    return;
+                }
+
+                // กรณีไฟล์รูปภาพ / PDF / ข้อความ ให้ AI สแกนถอดหัวข้อทุกบรรทัดเก็บไว้ครั้งเดียว
+                const keys = getActiveApiKeys();
+                if (keys.length === 0) {
+                    openModalById("settingsModal");
+                    throw new Error("กรุณากรอก Gemini API Key ในตั้งค่าก่อนสแกนแบบฟอร์มรูปภาพ/PDF ครับ");
+                }
+
+                const scanParts = [];
+                if (appState.templateTextPart) {
+                    scanParts.push({ text: appState.templateTextPart });
+                } else if (appState.templateMediaPart) {
+                    scanParts.push(appState.templateMediaPart);
+                } else {
+                    throw new Error("ไม่พบเนื้อหาของไฟล์แบบฟอร์มสำหรับสแกน");
+                }
+
+                scanParts.push({
+                    text: `จงอ่านและสแกนแบบฟอร์มรายงานฉบับนี้ทุกบรรทัด ทุกหัวข้อ และทุกช่องตารางอย่างละเอียดครบทุกตัวอักษร
+แล้วสรุปรายการช่องที่ต้องกรอกข้อมูลทั้งหมดเรียงตามลำดับจากบนลงล่าง (ห้ามข้ามบรรทัดสำคัญ ห้ามใส่อิโมจิ)
+ตอบกลับเป็น JSON ตามโครงสร้างที่กำหนดเท่านั้น`
+                });
+
+                const models = ["gemini-3-flash-preview", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
+                let parsedSchema = null;
+                let lastErr = null;
+
+                for (const mName of models) {
+                    for (let idx = 0; idx < keys.length; idx++) {
+                        try {
+                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[idx])}`;
+                            const res = await fetch(url, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                    contents: [{ role: "user", parts: scanParts }],
+                                    generationConfig: {
+                                        responseMimeType: "application/json",
+                                        responseSchema: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                fields: {
+                                                    type: "ARRAY",
+                                                    items: {
+                                                        type: "OBJECT",
+                                                        properties: {
+                                                            id: { type: "STRING" },
+                                                            label: { type: "STRING" },
+                                                            targetLocation: { type: "STRING" }
+                                                        },
+                                                        required: ["id", "label"]
+                                                    }
+                                                }
+                                            },
+                                            required: ["fields"]
+                                        }
+                                    }
+                                })
+                            });
+                            const data = await res.json();
+                            if (res.ok) {
+                                const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                                if (raw) {
+                                    parsedSchema = JSON.parse(raw);
+                                    break;
+                                }
+                            }
+                            lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                        } catch (e) {
+                            lastErr = e;
+                        }
+                    }
+                    if (parsedSchema) break;
+                }
+
+                if (!parsedSchema || !Array.isArray(parsedSchema.fields)) {
+                    throw lastErr || new Error("ไม่สามารถสแกนหัวข้อจากแบบฟอร์มได้ในขณะนี้");
+                }
+
+                appState.preScannedSchema = parsedSchema.fields.map((f, i) => ({
+                    id: f.id || `slot_${i + 1}`,
+                    label: stripEmojisAndStrangeWords(f.label || `หัวข้อที่ ${i + 1}`),
+                    targetLocation: stripEmojisAndStrangeWords(f.targetLocation || `ลำดับที่ ${i + 1} ในฟอร์ม`)
+                }));
+
+                renderPreScannedSchemaPreview();
+                showMessage(`สแกนผังหัวข้อละเอียดสำเร็จ <strong>${appState.preScannedSchema.length} จุด</strong>! กดปุ่ม "+ บันทึกเข้าคลัง" เพื่อเก็บผังนี้ไว้ลด Token ในรอบถัดไปครับ`, "success");
+            } catch (err) {
+                showMessage(`สแกนผังหัวข้อไม่สำเร็จ: ${escapeHtml(err.message)}`, "error");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
+        };
+
         window.saveCurrentTemplateToLibrary = async function() {
             if (!requireAuthAction()) return;
             if (!appState.templateFile) {
@@ -3786,6 +3934,14 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                     throw new Error("ไฟล์แบบฟอร์มมีขนาดใหญ่เกินกว่าที่จะเก็บในหน่วยความจำเบราว์เซอร์ได้ครับ");
                 }
 
+                if (!appState.preScannedSchema && appState.isDocxTemplate && appState.slots.length > 0) {
+                    appState.preScannedSchema = appState.slots.map((s, idx) => ({
+                        id: s.id || `slot_${idx + 1}`,
+                        label: s.context,
+                        targetLocation: s.targetLocation || ""
+                    }));
+                }
+
                 const now = new Date();
                 const savedAtStr = now.toLocaleDateString("th-TH", { day: "2-digit", month: "short" });
                 const ext = (file.name.split(".").pop() || "FILE").toUpperCase().slice(0, 5);
@@ -3798,6 +3954,7 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                     fileTypeLabel: ext,
                     isDocxTemplate: Boolean(appState.isDocxTemplate),
                     slotsCount: appState.slots.length,
+                    preScannedSchema: appState.preScannedSchema || null,
                     dataUrl,
                     savedAtStr,
                     updatedAtMs: now.getTime()
@@ -3811,13 +3968,14 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
 
                 localStorage.setItem("lp_template_library_v1", JSON.stringify(savedTemplateLibrary));
                 updateTemplateLibraryUI(newEntry.id);
-                showMessage(`บันทึกแบบฟอร์ม <strong>"${escapeHtml(file.name)}"</strong> เข้าคลังเรียบร้อยแล้วครับ`, "success");
+                renderPreScannedSchemaPreview();
+                showMessage(`บันทึกแบบฟอร์ม <strong>"${escapeHtml(file.name)}"</strong> พร้อมผังหัวข้อเข้าคลังเรียบร้อยแล้วครับ`, "success");
             } catch (err) {
                 showMessage(`บันทึกเข้าคลังไม่สำเร็จ: ${escapeHtml(err.message)}`, "error");
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = "+ บันทึกฟอร์มนี้เข้าคลัง";
+                    btn.textContent = "+ บันทึกเข้าคลัง";
                 }
             }
         };
@@ -3840,7 +3998,12 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
             try {
                 const fileObj = dataUrlToFileObj(target.dataUrl, target.name, target.mimeType);
                 await handleTemplateFile(fileObj);
-                showMessage(`โหลดแบบฟอร์ม <strong>"${escapeHtml(target.name)}"</strong> จากคลังพร้อมใช้งานแล้วครับ`, "success");
+                appState.preScannedSchema = Array.isArray(target.preScannedSchema) ? target.preScannedSchema : null;
+                renderPreScannedSchemaPreview();
+                const schemaMsg = appState.preScannedSchema
+                    ? ` (ใช้ผังหัวข้อที่สแกนไว้แล้ว ${appState.preScannedSchema.length} จุด ประหยัด Token)`
+                    : "";
+                showMessage(`โหลดแบบฟอร์ม <strong>"${escapeHtml(target.name)}"</strong> จากคลังแล้ว${schemaMsg}`, "success");
             } catch (err) {
                 showMessage(`เปิดแบบฟอร์มจากคลังไม่สำเร็จ: ${escapeHtml(err.message)}`, "error");
             }
@@ -3858,6 +4021,8 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
                 () => {
                     savedTemplateLibrary = savedTemplateLibrary.filter(t => t.id !== tplId);
                     localStorage.setItem("lp_template_library_v1", JSON.stringify(savedTemplateLibrary));
+                    appState.preScannedSchema = null;
+                    renderPreScannedSchemaPreview();
                     updateTemplateLibraryUI("");
                     showMessage("ลบแบบฟอร์มออกจากคลังเรียบร้อยแล้วครับ", "info");
                 }
