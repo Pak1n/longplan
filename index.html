@@ -16,6 +16,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Kanit:wght@400;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <!-- jsPDF สำหรับส่งออก Mind Map เป็นไฟล์ PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- PDF.js สำหรับอ่านและแบ่งหน้า PDF ยาว 30+ หน้าทีละชุด -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
+
     <style>
         :root {
             --apple-bg: #F5F5F7;
@@ -3839,7 +3843,7 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
             throw lastErr || new Error("เรียกโมเดลไม่สำเร็จ");
         }
 
-        window.trainStyleGuideFromReferencePdf = async function() {
+               window.trainStyleGuideFromReferencePdf = async function() {
             if (!isCurrentUserAdmin()) {
                 showMessage("ฟีเจอร์เทรนสไตล์จาก PDF สงวนสิทธิ์สำหรับแอดมินเท่านั้นครับ", "error");
                 return;
@@ -3862,66 +3866,108 @@ btn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><sv
             const origText = btn?.textContent || "เริ่มเทรนสไตล์จาก PDF";
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = "กำลังสกัดสไตล์...";
+                btn.textContent = "กำลังอ่าน PDF...";
             }
 
             try {
-                const extracted = await extractPdfPagesTextList(file);
-                const nonEmptyPages = extracted.pages.filter(p => p.text && p.text.length > 15);
+                if (!window.pdfjsLib || !pdfjsLib.getDocument) {
+                    throw new Error("ระบบอ่าน PDF ยังโหลดไม่เสร็จ กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้งครับ");
+                }
+
+                const arrayBuffer = await file.arrayBuffer();
+                const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const totalPages = pdfDoc.numPages;
                 const partialNotes = [];
 
-                if (nonEmptyPages.length > 0) {
-                    // แบ่งเป็นชุดละ 6 หน้า เพื่อไม่ให้ Token บวมแม้ไฟล์ยาวเกิน 10 หน้า
+                // อ่านข้อความทีละหน้าก่อน
+                const textPages = [];
+                for (let p = 1; p <= totalPages; p++) {
+                    const page = await pdfDoc.getPage(p);
+                    const tc = await page.getTextContent();
+                    const txt = tc.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
+                    textPages.push({ pageNum: p, text: txt });
+                }
+
+                const nonEmptyTextPages = textPages.filter(p => p.text.length > 20);
+
+                if (nonEmptyTextPages.length >= Math.max(1, Math.floor(totalPages * 0.3))) {
+                    // กรณี PDF มีข้อความปกติ: แบ่งสกัดทีละ 6 หน้าจนครบ 30+ หน้า
                     const chunkSize = 6;
-                    for (let start = 0; start < nonEmptyPages.length; start += chunkSize) {
-                        const chunk = nonEmptyPages.slice(start, start + chunkSize);
+                    const totalChunks = Math.ceil(nonEmptyTextPages.length / chunkSize);
+                    for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
+                        if (btn) btn.textContent = `สกัดสไตล์ (${cIdx + 1}/${totalChunks})...`;
+                        const chunk = nonEmptyTextPages.slice(cIdx * chunkSize, (cIdx + 1) * chunkSize);
                         const joinedChunk = chunk
-                            .map(c => `[หน้า ${c.pageNum}]\n${c.text.slice(0, 2500)}`)
+                            .map(c => `[หน้า ${c.pageNum}]\n${c.text.slice(0, 2200)}`)
                             .join("\n\n");
 
                         const chunkPrompt = `จงวิเคราะห์เฉพาะ "รูปแบบการเขียน ระดับความละเอียด วิธีใช้คำย่อ และโครงสร้างคำตอบ" จากเอกสารตัวอย่างส่วนนี้
 ห้ามดึงชื่อผู้ป่วยหรือข้อมูลส่วนตัวของผู้ป่วยในตัวอย่างไปใช้ และห้ามใส่อิโมจิ
-สรุปเป็นข้อสั้นๆ กระชับไม่เกิน 180 คำ:
+สรุปเป็นข้อสั้นๆ กระชับไม่เกิน 160 คำ:
 
 ${joinedChunk}`;
                         const note = await callGeminiTextOnly(chunkPrompt, keys, "gemini-2.5-flash");
                         partialNotes.push(stripEmojisAndStrangeWords(note));
-                        if (start + chunkSize < nonEmptyPages.length) {
-                            await new Promise(r => setTimeout(r, 400));
-                        }
+                        if (cIdx + 1 < totalChunks) await new Promise(r => setTimeout(r, 350));
                     }
                 } else {
-                    // กรณี PDF เป็นภาพสแกนล้วน (ไม่มี text layer) ส่งเฉพาะส่วนต้นของไฟล์เพื่อคุม Token
-                    const b64 = await fileToBase64(file);
-                    const models = ["gemini-2.5-flash", "gemini-3-flash-preview"];
-                    let visionNote = "";
-                    for (const mName of models) {
-                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[0])}`;
-                        const res = await fetch(url, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                contents: [{
-                                    role: "user",
-                                    parts: [
-                                        { inlineData: { mimeType: "application/pdf", data: b64 } },
-                                        { text: "วิเคราะห์เฉพาะรูปแบบการเขียน ระดับความละเอียด และโครงสร้างคำตอบของไฟล์ตัวอย่างนี้ ห้ามคัดลอกข้อมูลผู้ป่วยจริง ห้ามใส่อิโมจิ สรุปกระชับไม่เกิน 220 คำ" }
-                                    ]
-                                }]
-                            })
-                        });
-                        const data = await res.json();
-                        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-                            visionNote = data.candidates[0].content.parts[0].text.trim();
-                            break;
+                    // กรณี PDF เป็นภาพสแกน / ลายมือ 30+ หน้า: เรนเดอร์เป็นภาพย่อทีละ 4 หน้าแล้วส่งวิเคราะห์ทีละชุด
+                    const batchSize = 4;
+                    const totalBatches = Math.ceil(totalPages / batchSize);
+                    for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+                        const startPage = bIdx * batchSize + 1;
+                        const endPage = Math.min(totalPages, (bIdx + 1) * batchSize);
+                        if (btn) btn.textContent = `สแกนหน้า ${startPage}-${endPage}/${totalPages}...`;
+
+                        const parts = [{
+                            text: `จงวิเคราะห์เฉพาะ "รูปแบบการเขียน ระดับความละเอียด วิธีใช้คำย่อ และโครงสร้างคำตอบ" จากหน้า ${startPage} ถึง ${endPage} นี้ ห้ามคัดลอกข้อมูลผู้ป่วยจริง ห้ามใส่อิโมจิ สรุปสั้นๆ ไม่เกิน 160 คำ`
+                        }];
+
+                        for (let p = startPage; p <= endPage; p++) {
+                            const page = await pdfDoc.getPage(p);
+                            const viewport = page.getViewport({ scale: 1.0 });
+                            const canvas = document.createElement("canvas");
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
+                            const ctx = canvas.getContext("2d");
+                            await page.render({ canvasContext: ctx, viewport }).promise;
+                            const imgB64 = canvas.toDataURL("image/jpeg", 0.65).split(",")[1];
+                            parts.push({ inlineData: { mimeType: "image/jpeg", data: imgB64 } });
                         }
+
+                        const models = ["gemini-2.5-flash", "gemini-3-flash-preview"];
+                        let batchNote = "";
+                        let lastBatchErr = null;
+                        for (const mName of models) {
+                            for (let kIdx = 0; kIdx < keys.length; kIdx++) {
+                                try {
+                                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(keys[kIdx])}`;
+                                    const res = await fetch(url, {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ contents: [{ role: "user", parts }] })
+                                    });
+                                    const data = await res.json();
+                                    if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                                        batchNote = data.candidates[0].content.parts[0].text.trim();
+                                        break;
+                                    }
+                                    lastBatchErr = new Error(data.error?.message || `HTTP ${res.status}`);
+                                } catch (e) {
+                                    lastBatchErr = e;
+                                }
+                            }
+                            if (batchNote) break;
+                        }
+                        if (!batchNote) throw lastBatchErr || new Error(`อ่านหน้า ${startPage}-${endPage} ไม่สำเร็จ`);
+                        partialNotes.push(stripEmojisAndStrangeWords(batchNote));
+                        if (bIdx + 1 < totalBatches) await new Promise(r => setTimeout(r, 400));
                     }
-                    if (!visionNote) throw new Error("ไม่สามารถอ่านเนื้อหาจากไฟล์ PDF นี้ได้");
-                    partialNotes.push(stripEmojisAndStrangeWords(visionNote));
                 }
 
+                if (btn) btn.textContent = "กำลังสรุปคู่มือสไตล์...";
                 const mergedSummary = await callGeminiTextOnly(
-                    `รวมบันทึกสไตล์ต่อไปนี้ให้เป็น "คู่มือสไตล์การตอบมาตรฐาน" ที่กระชับ ชัดเจน ครอบคลุมทุกหัวข้อสำคัญ และยาวรวมไม่เกิน 350 คำ
+                    `รวมบันทึกสไตล์จากเอกสารทั้งหมด ${totalPages} หน้าต่อไปนี้ให้เป็น "คู่มือสไตล์การตอบมาตรฐาน" ที่กระชับ ชัดเจน ครอบคลุมทุกหัวข้อสำคัญ และยาวรวมไม่เกิน 350 คำ
 เน้น: โทนภาษา ความละเอียด วิธีเขียนคำย่อ/ตัวเลข/แผนการดูแล และตัวอย่างสั้นๆ ของรูปแบบคำตอบ (ห้ามใส่ข้อมูลคนไข้จากต้นฉบับ ห้ามใส่อิโมจิ):
 
 ${partialNotes.join("\n---\n")}`,
@@ -3932,7 +3978,6 @@ ${partialNotes.join("\n---\n")}`,
                 appState.activeStyleGuide = stripEmojisAndStrangeWords(mergedSummary).slice(0, 2200);
                 syncAdminStyleTrainerVisibility();
 
-                // บันทึกลงฟอร์มที่เลือกในคลังทันที (ถ้ามี) เพื่อให้ทุกคนใช้งานได้อัตโนมัติ
                 const selectEl = document.getElementById("templateLibrarySelect");
                 const selectedId = selectEl?.value || "";
                 if (selectedId) {
@@ -3947,7 +3992,7 @@ ${partialNotes.join("\n---\n")}`,
                     }
                 }
 
-                showMessage("เทรนสไตล์จาก PDF สำเร็จแล้วครับ! ระบบจะนำสไตล์นี้ไปใช้ให้อัตโนมัติกับทุกเคสและทุกผู้ใช้งาน", "success");
+                showMessage(`เทรนสไตล์จาก PDF (${totalPages} หน้า) สำเร็จแล้วครับ! อย่าลืมกด "+ บันทึกเข้าคลัง" เพื่อเก็บสไตล์นี้ไว้ถาวรครับ`, "success");
             } catch (err) {
                 showMessage(`เทรนสไตล์จาก PDF ไม่สำเร็จ: ${escapeHtml(err.message)}`, "error");
             } finally {
