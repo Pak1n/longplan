@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (1 Chubby Hanger Below Banner)
+   Med Plan Studio — Festival Themes Controller (Unified Single Hanger Position)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
