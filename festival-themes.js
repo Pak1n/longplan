@@ -342,14 +342,6 @@
         getThemes: () => Object.keys(FESTIVALS),
         refreshVisibility: syncAdminControlVisibility
     };
-        setTheme: (id) => {
-            if (!checkIsAdminNow()) return false;
-            applyFestivalTheme(id, true, true);
-            return true;
-        },
-        getThemes: () => Object.keys(FESTIVALS),
-        refreshVisibility: syncAdminControlVisibility
-    };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
