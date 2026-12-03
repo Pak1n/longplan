@@ -649,16 +649,19 @@
                     <div id="templateSlotsList" class="mt-3 space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs"></div>
                 </details>
             </div>
-                        <!-- คลังแบบฟอร์มที่บันทึกไว้ -->
+                                    <!-- คลังแบบฟอร์มที่บันทึกไว้ + สแกนผังหัวข้อละเอียด (คุม Token) -->
             <div id="templateLibraryBox" class="p-4 rounded-2xl bg-[#F5F5F7]/80 border border-black/10 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <p class="text-xs sm:text-sm font-semibold text-[#1D1D1F]">คลังแบบฟอร์มที่บันทึกไว้ (<span id="templateLibraryCount">0</span> แบบฟอร์ม)</p>
-                        <p class="text-[11px] text-[#86868B]">เลือกฟอร์มที่เคยเก็บไว้เพื่อสลับใช้ได้ทันที โดยไม่ต้องอัปโหลดไฟล์ซ้ำ</p>
+                        <p class="text-[11px] text-[#86868B]">สแกนผังหัวข้อเก็บไว้ล่วงหน้า ช่วยให้กรอกครบทุกบรรทัดและประหยัด Token ตอนประมวลผล</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="deepScanTemplateSchemaBtn" onclick="deepScanCurrentTemplateSchema()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F8EE] hover:bg-[#D5F2E0] text-[#1B6B32] border border-[#34C759]/30 transition">
+                            สแกนผังหัวข้อละเอียด
+                        </button>
                         <button type="button" id="saveTemplateToLibraryBtn" onclick="saveCurrentTemplateToLibrary()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-white transition shadow-2xs">
-                            + บันทึกฟอร์มนี้เข้าคลัง
+                            + บันทึกเข้าคลัง
                         </button>
                         <button type="button" id="deleteLibraryTemplateBtn" onclick="deleteSelectedLibraryTemplateConfirm()" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FFEBEB] hover:bg-[#FFD6D6] text-[#D70015] transition">
                             ลบที่เลือก
@@ -669,6 +672,17 @@
                 <select id="templateLibrarySelect" onchange="loadTemplateFromLibrary(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-black/10 text-xs sm:text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none">
                     <option value="">-- เลือกแบบฟอร์มจากคลัง --</option>
                 </select>
+
+                <!-- แสดงผังหัวข้อที่สแกนเก็บไว้ (รองรับทั้ง DOCX และ รูปภาพ/PDF) -->
+                <div id="scannedSchemaPreviewWrap" class="hidden pt-1">
+                    <details class="citation-box rounded-xl bg-white border border-[#34C759]/30 p-3">
+                        <summary class="cursor-pointer flex items-center justify-between text-xs font-bold text-[#1B6B32] select-none">
+                            <span id="scannedSchemaSummaryLabel">ผังหัวข้อที่สแกนเก็บไว้พร้อมใช้งาน (0 จุด)</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#E8F8EE] text-[10px]">ดูรายการทั้งหมด ▼</span>
+                        </summary>
+                        <div id="scannedSchemaItemsList" class="mt-2.5 space-y-1 max-h-48 overflow-y-auto pr-1 text-[11px]"></div>
+                    </details>
+                </div>
             </div>
         </section>
 
