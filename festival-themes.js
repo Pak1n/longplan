@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (1 Chubby Bakery Below Med Plan Studio)
+   Med Plan Studio — Festival Themes Controller (1 Chubby Bakery at Circled Spot)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -56,7 +56,7 @@
     </svg>`;
 
     const CHUBBY_GINGERBREAD_SVG = `
-    <svg width="88" height="116" viewBox="0 0 100 132" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
+    <svg width="88" height="116" viewBox="0 0 100 132" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
         <defs>
             <linearGradient id="chubbyGbGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#CF7E3E"/>
@@ -83,7 +83,7 @@
     </svg>`;
 
     const CHUBBY_NEWYEAR_CAKE_SVG = `
-    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
+    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
         <line x1="48" y1="0" x2="48" y2="16" stroke="#D97706" stroke-width="2.6"/>
         <circle cx="48" cy="18" r="4" fill="#FACC15"/>
         <ellipse cx="48" cy="52" rx="30" ry="22" fill="#60A5FA"/>
@@ -93,7 +93,7 @@
     </svg>`;
 
     const CHUBBY_CNY_BUN_SVG = `
-    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
+    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
         <line x1="48" y1="0" x2="48" y2="16" stroke="#D97706" stroke-width="2.6"/>
         <circle cx="48" cy="18" r="4" fill="#FACC15"/>
         <ellipse cx="48" cy="72" rx="32" ry="28" fill="#EF4444" stroke="#FBBF24" stroke-width="2.2"/>
@@ -104,7 +104,7 @@
     </svg>`;
 
     const CHUBBY_SONGKRAN_TART_SVG = `
-    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.28));">
+    <svg width="84" height="110" viewBox="0 0 96 124" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 10px 16px rgba(0,0,0,0.24));">
         <line x1="48" y1="0" x2="48" y2="16" stroke="#0284C7" stroke-width="2.6"/>
         <circle cx="48" cy="18" r="4" fill="#38BDF8"/>
         <path d="M18 58 L78 58 L69 102 C68 107 28 107 27 102 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
@@ -233,8 +233,27 @@
         document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
     }
 
+    function renderCornerHanger(theme) {
+        let hanger = document.getElementById("festCornerHanger");
+        if (!theme || theme.id === "default" || !theme.hangerSvg) {
+            hanger?.remove();
+            return;
+        }
+
+        if (!hanger) {
+            hanger = document.createElement("div");
+            hanger.id = "festCornerHanger";
+            hanger.className = "fest-corner-hanger";
+            hanger.setAttribute("aria-hidden", "true");
+            document.body.appendChild(hanger);
+        }
+
+        hanger.innerHTML = theme.hangerSvg;
+    }
+
     function renderHeroShowcase(theme) {
         cleanupOldDecorations();
+        renderCornerHanger(theme);
 
         const mainApp = document.getElementById("authenticatedMainApp");
         let showcase = document.getElementById("festHeroShowcase");
@@ -278,7 +297,6 @@
                     <span style="font-size:0.68rem;opacity:0.8;font-weight:600;">
                         Med Plan Studio
                     </span>
-                    ${theme.hangerSvg ? `<div class="fest-ledge-hanger" aria-hidden="true">${theme.hangerSvg}</div>` : ""}
                 </div>
             </div>
         `;
