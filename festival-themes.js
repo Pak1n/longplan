@@ -1,38 +1,68 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (3D Perched Badges, No Fall)
+   Med Plan Studio — Festival Themes Controller (Large 3D Character on Ledge)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
 
-    const MINI_SANTA_3D_SVG = `
-    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    const SANTA_HERO_3D_SVG = `
+    <svg width="118" height="118" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.28));">
         <defs>
-            <linearGradient id="miniSantaRed" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FF4D5A"/>
-                <stop offset="100%" stop-color="#A61420"/>
+            <radialGradient id="s3dFace" cx="45%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#FFE6CE"/>
+                <stop offset="100%" stop-color="#F2B88C"/>
+            </radialGradient>
+            <linearGradient id="s3dRed" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF4B5C"/>
+                <stop offset="55%" stop-color="#C81E2B"/>
+                <stop offset="100%" stop-color="#7E0E17"/>
             </linearGradient>
-        </defs>
-        <circle cx="18" cy="18" r="10" fill="#FFEDD5"/>
-        <path d="M9 15 C10 6 25 5 28 14 Z" fill="url(#miniSantaRed)"/>
-        <rect x="8.5" y="13.5" width="19" height="4.5" rx="2.2" fill="#FFFFFF"/>
-        <circle cx="29" cy="13.5" r="2.8" fill="#FFFFFF"/>
-        <circle cx="15" cy="17.5" r="1.2" fill="#1F2937"/>
-        <circle cx="21" cy="17.5" r="1.2" fill="#1F2937"/>
-        <circle cx="18" cy="20" r="1.8" fill="#EF4444"/>
-        <path d="M11 22 C13 27 23 27 25 22 C22 29 14 29 11 22 Z" fill="#FFFFFF"/>
-    </svg>`;
-
-    const MINI_BELL_3D_SVG = `
-    <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <linearGradient id="miniBellGold" x1="0" y1="0" x2="1" y2="1">
+            <radialGradient id="s3dBeard" cx="50%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="80%" stop-color="#F3F4F6"/>
+                <stop offset="100%" stop-color="#D1D5DB"/>
+            </radialGradient>
+            <linearGradient id="s3dTree" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C55E"/>
+                <stop offset="100%" stop-color="#14532D"/>
+            </linearGradient>
+            <linearGradient id="s3dGold" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#FEF08A"/>
-                <stop offset="100%" stop-color="#B45309"/>
+                <stop offset="100%" stop-color="#CA8A04"/>
             </linearGradient>
         </defs>
-        <path d="M16 5 C11 5 8 9 8 14.5 L6.5 20 H25.5 L24 14.5 C24 9 21 5 16 5 Z" fill="url(#miniBellGold)"/>
-        <circle cx="16" cy="22.5" r="2.5" fill="#92400E"/>
-        <circle cx="16" cy="5.5" r="2.2" fill="#E11D48"/>
+
+        <!-- ต้นคริสต์มาส 3D ด้านหลัง -->
+        <polygon points="106,18 86,56 126,56" fill="url(#s3dTree)"/>
+        <polygon points="106,36 82,76 130,76" fill="url(#s3dTree)"/>
+        <polygon points="106,56 78,98 134,98" fill="url(#s3dTree)"/>
+        <polygon points="106,8 109,15 117,15 111,20 113,27 106,23 99,27 101,20 95,15 103,15" fill="url(#s3dGold)"/>
+        <circle cx="96" cy="64" r="3.5" fill="#FF4B5C"/>
+        <circle cx="116" cy="74" r="3.5" fill="#FACC15"/>
+        <circle cx="92" cy="86" r="3.5" fill="#38BDF8"/>
+
+        <!-- ลำตัวและแขนซานต้า 3D -->
+        <ellipse cx="64" cy="96" rx="34" ry="28" fill="url(#s3dRed)"/>
+        <path d="M24 98 C20 82 32 72 44 82 L48 106 C36 112 27 108 24 98 Z" fill="url(#s3dRed)"/>
+        <path d="M104 98 C108 82 96 72 84 82 L80 106 C92 112 101 108 104 98 Z" fill="url(#s3dRed)"/>
+
+        <!-- ใบหน้าและหมวก 3D -->
+        <circle cx="64" cy="56" r="23" fill="url(#s3dFace)"/>
+        <path d="M39 50 C41 24 84 22 95 46 L82 54 C68 46 52 46 39 50 Z" fill="url(#s3dRed)"/>
+        <path d="M92 45 C106 46 114 58 112 72" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="113" cy="74" r="7" fill="url(#s3dBeard)"/>
+        <rect x="37" y="46" width="54" height="11" rx="5.5" fill="url(#s3dBeard)"/>
+
+        <!-- ดวงตา จมูก และหนวด 3D -->
+        <circle cx="56" cy="55" r="3.2" fill="#1F2937"/>
+        <circle cx="72" cy="55" r="3.2" fill="#1F2937"/>
+        <circle cx="55" cy="54" r="1.1" fill="#FFFFFF"/>
+        <circle cx="71" cy="54" r="1.1" fill="#FFFFFF"/>
+        <ellipse cx="64" cy="61" rx="5" ry="3.8" fill="#EF4444"/>
+        <path d="M41 64 C47 59 58 61 64 66 C70 61 81 59 87 64 C90 74 80 86 64 86 C48 86 38 74 41 64 Z" fill="url(#s3dBeard)"/>
+
+        <!-- มือ 3D เกาะขอบป้าย -->
+        <circle cx="34" cy="108" r="9.5" fill="url(#s3dFace)"/>
+        <circle cx="94" cy="108" r="9.5" fill="url(#s3dFace)"/>
     </svg>`;
 
     const FESTIVALS = {
@@ -43,48 +73,68 @@
             swatch: "#0071E3",
             lightBg: "#F5F5F7",
             darkBg: "#000000",
-            btnBadge: "",
-            cardBadge: ""
-        },
-        newyear: {
-            id: "newyear",
-            label: "ปีใหม่",
-            icon: "✨",
-            swatch: "#2563EB",
-            lightBg: "#F3F6FC",
-            darkBg: "#080D1A",
-            btnBadge: `<span style="font-size:15px;">🎉</span>`,
-            cardBadge: `<span style="font-size:15px;">🥂</span>`
+            heroBg: "",
+            ledgeBg: "",
+            ledgeText: "",
+            headline: "",
+            subline: "",
+            heroArt: ""
         },
         christmas: {
             id: "christmas",
             label: "คริสต์มาส",
             icon: "🎄",
-            swatch: "#C81E2B",
+            swatch: "#B91C28",
             lightBg: "#FFF7F8",
             darkBg: "#180608",
-            btnBadge: MINI_SANTA_3D_SVG,
-            cardBadge: MINI_BELL_3D_SVG
+            heroBg: "linear-gradient(125deg, #B91C28 0%, #8E121C 58%, #630911 100%)",
+            ledgeBg: "#FFF8F0",
+            ledgeText: "#7F1D1D",
+            headline: "MERRY CHRISTMAS",
+            subline: "ธีมเทศกาลคริสต์มาสสำหรับวอร์ด • ดูแลผู้ป่วยอย่างอบอุ่นตลอดเทศกาล",
+            heroArt: SANTA_HERO_3D_SVG
+        },
+        newyear: {
+            id: "newyear",
+            label: "ปีใหม่",
+            icon: "🎉",
+            swatch: "#1D4ED8",
+            lightBg: "#F3F6FC",
+            darkBg: "#080D1A",
+            heroBg: "linear-gradient(125deg, #1E3A8A 0%, #1D4ED8 60%, #0F172A 100%)",
+            ledgeBg: "#FEFCE8",
+            ledgeText: "#854D0E",
+            headline: "HAPPY NEW YEAR",
+            subline: "เริ่มต้นปีใหม่อย่างราบรื่น • พร้อมระบบวางแผนการพยาบาลครบถ้วน",
+            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🥳</div>`
         },
         chinesenewyear: {
             id: "chinesenewyear",
             label: "ตรุษจีน",
-            icon: "🏮",
+            icon: "🧧",
             swatch: "#B91C1C",
             lightBg: "#FFF8F4",
             darkBg: "#190606",
-            btnBadge: `<span style="font-size:15px;">🧧</span>`,
-            cardBadge: `<span style="font-size:15px;">🏮</span>`
+            heroBg: "linear-gradient(125deg, #991B1B 0%, #B91C1C 55%, #7F1D1D 100%)",
+            ledgeBg: "#FFFBEB",
+            ledgeText: "#92400E",
+            headline: "HAPPY CHINESE NEW YEAR",
+            subline: "เฮงๆ รวยๆ สุขภาพแข็งแรง • ธีมมงคลโทนแดง-ทองสำหรับหน้าเว็บ",
+            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🐉</div>`
         },
         songkran: {
             id: "songkran",
             label: "สงกรานต์",
-            icon: "💧",
+            icon: "💦",
             swatch: "#0284C7",
             lightBg: "#F1FAFF",
             darkBg: "#05141D",
-            btnBadge: `<span style="font-size:15px;">💦</span>`,
-            cardBadge: `<span style="font-size:15px;">🌸</span>`
+            heroBg: "linear-gradient(125deg, #0369A1 0%, #0284C7 60%, #0E7490 100%)",
+            ledgeBg: "#F0F9FF",
+            ledgeText: "#0369A1",
+            headline: "SONGKRAN FESTIVAL",
+            subline: "เย็นกายสบายใจรับเทศกาลสงกรานต์ • ธีมฟ้าสดใสสบายตา",
+            heroArt: `<div style="font-size:68px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.25));">🌊</div>`
         }
     };
 
@@ -120,52 +170,62 @@
         }
     }
 
-    // ล้างเลเยอร์ของตกเก่าออกหากเคยมีอยู่
-    function clearLegacyFallingLayer() {
+    function cleanupOldDecorations() {
         document.getElementById("festFallingLayer")?.remove();
         document.getElementById("festMascotBuddy")?.remove();
         document.getElementById("festChristmas3dBanner")?.remove();
-    }
-
-    // ติดลูกเล่น 3D/ไอคอนเกาะบนปุ่มหลักและมุมการ์ดแบบไม่บังข้อความ
-    function renderPerchedAccents(theme) {
-        clearLegacyFallingLayer();
-
         document.querySelectorAll(".fest-perched-badge").forEach((el) => el.remove());
         document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
+    }
 
-        if (!theme || theme.id === "default") return;
+    function renderHeroShowcase(theme) {
+        cleanupOldDecorations();
 
-        // 1. เกาะบนปุ่มหลักสำคัญ (เช่น ปุ่มเริ่มวิเคราะห์, ปุ่มบันทึกเข้าคลัง)
-        const primaryBtns = Array.from(document.querySelectorAll(".apple-btn-primary")).filter(
-            (btn) => btn.offsetParent !== null && !btn.closest("#festThemeWidget")
-        );
+        const mainApp = document.getElementById("authenticatedMainApp");
+        let showcase = document.getElementById("festHeroShowcase");
 
-        if (primaryBtns.length > 0 && theme.btnBadge) {
-            const mainActionBtn = primaryBtns[0];
-            mainActionBtn.classList.add("fest-anchor-host");
-            const badge = document.createElement("span");
-            badge.className = "fest-perched-badge fest-perch-top-right";
-            badge.setAttribute("aria-hidden", "true");
-            badge.innerHTML = theme.btnBadge;
-            mainActionBtn.appendChild(badge);
+        if (!theme || theme.id === "default" || !mainApp) {
+            if (showcase) showcase.remove();
+            return;
         }
 
-        // 2. เกาะมุมบนซ้ายของการ์ดหลักที่มองเห็นอยู่ (ไม่เกิน 2 การ์ดเพื่อไม่ให้รก)
-        const visibleCards = Array.from(document.querySelectorAll("main .apple-card")).filter(
-            (card) => card.offsetParent !== null
-        );
-
-        if (theme.cardBadge) {
-            visibleCards.slice(0, 2).forEach((card) => {
-                card.classList.add("fest-anchor-host");
-                const cornerBadge = document.createElement("span");
-                cornerBadge.className = "fest-perched-badge fest-perch-top-left";
-                cornerBadge.setAttribute("aria-hidden", "true");
-                cornerBadge.innerHTML = theme.cardBadge;
-                card.appendChild(cornerBadge);
-            });
+        if (!showcase) {
+            showcase = document.createElement("div");
+            showcase.id = "festHeroShowcase";
+            showcase.className = "fest-hero-showcase";
+            mainApp.prepend(showcase);
         }
+
+        showcase.innerHTML = `
+            <div class="fest-hero-panel" style="background:${theme.heroBg};">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                    <div style="max-width:34rem;min-width:0;">
+                        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.2rem 0.65rem;border-radius:9999px;background:rgba(255,255,255,0.16);font-size:0.7rem;font-weight:600;margin-bottom:0.45rem;">
+                            <span>${theme.icon}</span>
+                            <span>เทศกาล: ${theme.label}</span>
+                        </div>
+                        <div style="font-size:clamp(1.35rem,3.6vw,2.2rem);font-weight:800;letter-spacing:0.02em;line-height:1.1;text-shadow:0 4px 14px rgba(0,0,0,0.22);">
+                            ${theme.headline}
+                        </div>
+                        <p style="font-size:0.8rem;opacity:0.92;margin-top:0.35rem;line-height:1.4;">
+                            ${theme.subline}
+                        </p>
+                    </div>
+                    <div style="flex-shrink:0;margin-bottom:-2.35rem;z-index:5;">
+                        ${theme.heroArt}
+                    </div>
+                </div>
+
+                <div class="fest-hero-ledge" style="background:${theme.ledgeBg};color:${theme.ledgeText};">
+                    <span style="font-size:0.75rem;font-weight:700;">
+                        ${theme.icon} ยินดีต้อนรับสู่โหมดธีม ${theme.label}
+                    </span>
+                    <span style="font-size:0.68rem;opacity:0.8;font-weight:600;">
+                        Med Plan Studio
+                    </span>
+                </div>
+            </div>
+        `;
     }
 
     async function pushThemeToCloud(themeId) {
@@ -236,7 +296,7 @@
         const isDark = htmlEl.classList.contains("dark");
         htmlEl.style.setProperty("--apple-bg", isDark ? theme.darkBg : theme.lightBg);
 
-        renderPerchedAccents(theme);
+        renderHeroShowcase(theme);
 
         if (persist) {
             try {
