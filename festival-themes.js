@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Controller (Single Hanger at Blue Sketch)
+   Med Plan Studio — Festival Themes Controller (1 Chubby Hanger Below Banner)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
@@ -231,31 +231,13 @@
         document.getElementById("festHangingLayer")?.remove();
         document.getElementById("festCornerHanger")?.remove();
         document.getElementById("festDraftHanger")?.remove();
+        document.getElementById("festSketchHanger")?.remove();
         document.querySelectorAll(".fest-perched-badge").forEach((el) => el.remove());
         document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
     }
 
-    function renderSketchHanger(theme) {
-        let hanger = document.getElementById("festSketchHanger");
-        if (!theme || theme.id === "default" || !theme.hangerSvg) {
-            hanger?.remove();
-            return;
-        }
-
-        if (!hanger) {
-            hanger = document.createElement("div");
-            hanger.id = "festSketchHanger";
-            hanger.className = "fest-sketch-hanger";
-            hanger.setAttribute("aria-hidden", "true");
-            document.body.appendChild(hanger);
-        }
-
-        hanger.innerHTML = theme.hangerSvg;
-    }
-
     function renderHeroShowcase(theme) {
         cleanupOldDecorations();
-        renderSketchHanger(theme);
 
         const mainApp = document.getElementById("authenticatedMainApp");
         let showcase = document.getElementById("festHeroShowcase");
@@ -300,6 +282,7 @@
                         Med Plan Studio
                     </span>
                 </div>
+                ${theme.hangerSvg ? `<div class="fest-sketch-hanger" aria-hidden="true">${theme.hangerSvg}</div>` : ""}
             </div>
         `;
     }
