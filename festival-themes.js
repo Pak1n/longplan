@@ -159,7 +159,7 @@
         } catch (_) {}
     }
 
-    async function pullThemeFromCloud() {
+   async function pullThemeFromCloud() {
         try {
             if (window.appState?.driveAppsScriptUrl) {
                 const res = await fetch(window.appState.driveAppsScriptUrl, { cache: "no-store" });
@@ -169,6 +169,28 @@
                     if (typeof parsed === "string") parsed = JSON.parse(parsed);
                     if (parsed && parsed.festivalTheme && FESTIVALS[parsed.festivalTheme]) {
                         applyFestivalTheme(parsed.festivalTheme, true, false);
+                    }
+                }
+            }
+        } catch (_) {}
+
+        try {
+            const driveFileId = localStorage.getItem("lp_server_drive_file_id");
+            const driveKey =
+                window.appState?.driveReadApiKey ||
+                (localStorage.getItem("lp_gemini_api_keys") || "").split(",")[0]?.trim() ||
+                "";
+            if (driveFileId && driveKey) {
+                const r = await fetch(
+                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}`,
+                    { cache: "no-store" }
+                );
+                if (r.ok) {
+                    const raw = await r.text();
+                    let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                    if (typeof db === "string") db = JSON.parse(db);
+                    if (db && db.festivalTheme && FESTIVALS[db.festivalTheme]) {
+                        applyFestivalTheme(db.festivalTheme, true, false);
                     }
                 }
             }
