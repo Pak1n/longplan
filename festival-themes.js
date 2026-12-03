@@ -1,11 +1,11 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes + Global Nurse Avatar (Auto-Poll Sync)
+   Med Plan Studio — Festival Themes + Global Nurse Avatar (Mobile Theme Sync Fix)
    ============================================================================ */
 (function () {
     const STORAGE_KEY = "lp_festival_theme_v1";
     const NURSE_AVATAR_KEY = "lp_custom_nurse_avatar_url_v1";
     const DEFAULT_DRIVE_NURSE_URL = "https://drive.google.com/thumbnail?id=14DapSMs6ZI4kLyqyux5xMhBAAQWgkbwG&sz=w800";
-    const POLL_INTERVAL_MS = 20000;
+    const POLL_INTERVAL_MS = 15000;
 
     const SANTA_HERO_3D_SVG = `
     <svg width="116" height="116" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,0.28));">
@@ -198,6 +198,17 @@
     let pollTimerId = null;
     let isPulling = false;
 
+    function normalizeThemeId(rawId) {
+        const clean = String(rawId || "").trim().toLowerCase();
+        if (!clean) return "";
+        if (FESTIVALS[clean]) return clean;
+        if (clean === "xmas" || clean === "christmas_theme") return "christmas";
+        if (clean === "new_year" || clean === "new-year") return "newyear";
+        if (clean === "chinese_new_year" || clean === "cny") return "chinesenewyear";
+        if (clean === "normal") return "default";
+        return "";
+    }
+
     function checkIsAdminNow() {
         try {
             if (typeof window.isCurrentUserAdmin === "function") {
@@ -307,13 +318,21 @@
         document.querySelectorAll(".fest-anchor-host").forEach((el) => el.classList.remove("fest-anchor-host"));
     }
 
+    function getBannerTargetContainer() {
+        return (
+            document.getElementById("authenticatedMainApp") ||
+            document.querySelector("main") ||
+            document.body
+        );
+    }
+
     function renderHeroShowcase(theme) {
         cleanupOldDecorations();
 
-        const mainApp = document.getElementById("authenticatedMainApp");
+        const targetContainer = getBannerTargetContainer();
         let showcase = document.getElementById("festHeroShowcase");
 
-        if (!theme || theme.id === "default" || !mainApp) {
+        if (!theme || theme.id === "default") {
             if (showcase) showcase.remove();
             return;
         }
@@ -322,7 +341,9 @@
             showcase = document.createElement("div");
             showcase.id = "festHeroShowcase";
             showcase.className = "fest-hero-showcase";
-            mainApp.prepend(showcase);
+            targetContainer.prepend(showcase);
+        } else if (showcase.parentElement !== targetContainer) {
+            targetContainer.prepend(showcase);
         }
 
         showcase.innerHTML = `
@@ -359,6 +380,7 @@
     }
 
     async function pushConfigToCloud(themeId, nurseAvatarUrl) {
+        const normalizedTheme = normalizeThemeId(themeId) || "default";
         const currentAvatar =
             typeof nurseAvatarUrl === "string"
                 ? nurseAvatarUrl
@@ -371,7 +393,7 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
                         action: "setFestivalTheme",
-                        festivalTheme: themeId,
+                        festivalTheme: normalizedTheme,
                         nurseAvatarUrl: currentAvatar,
                         updatedAt: Date.now()
                     })
@@ -386,6 +408,37 @@
         } catch (_) {}
     }
 
+    function applyCloudPayload(payload) {
+        if (!payload || typeof payload !== "object") return false;
+        let appliedAny = false;
+
+        const incomingTheme = normalizeThemeId(
+            payload.festivalTheme || payload.theme || payload.activeFestivalTheme || ""
+        );
+        if (incomingTheme) {
+            const localTheme = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
+            const currentAttr = document.documentElement.getAttribute("data-festival-theme") || "default";
+            if (incomingTheme !== localTheme || incomingTheme !== currentAttr) {
+                applyFestivalTheme(incomingTheme, true, false);
+            } else if (incomingTheme !== "default" && !document.getElementById("festHeroShowcase")) {
+                renderHeroShowcase(FESTIVALS[incomingTheme]);
+            }
+            appliedAny = true;
+        }
+
+        const rawAvatar = payload.nurseAvatarUrl || payload.nurseAvatar || "";
+        if (typeof rawAvatar === "string" && rawAvatar.trim()) {
+            const resolved = extractDriveDirectUrl(rawAvatar);
+            const localAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || "";
+            if (resolved && resolved !== localAvatar) {
+                applyNurseAvatar(resolved, true, false);
+            }
+            appliedAny = true;
+        }
+
+        return appliedAny;
+    }
+
     async function pullConfigFromCloud() {
         if (isPulling) return;
         isPulling = true;
@@ -394,28 +447,18 @@
             let syncedFromSource = false;
 
             if (window.appState?.driveAppsScriptUrl) {
-                const res = await fetch(window.appState.driveAppsScriptUrl, { cache: "no-store" });
+                const sep = window.appState.driveAppsScriptUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${window.appState.driveAppsScriptUrl}${sep}_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
                 if (res.ok) {
                     const raw = await res.text();
                     let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
                     if (typeof parsed === "string") parsed = JSON.parse(parsed);
-                    if (parsed) {
-                        if (parsed.festivalTheme && FESTIVALS[parsed.festivalTheme]) {
-                            const localTheme = localStorage.getItem(STORAGE_KEY) || "default";
-                            if (parsed.festivalTheme !== localTheme) {
-                                applyFestivalTheme(parsed.festivalTheme, true, false);
-                            }
-                            syncedFromSource = true;
-                        }
-                        if (typeof parsed.nurseAvatarUrl === "string" && parsed.nurseAvatarUrl.trim()) {
-                            const localAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || "";
-                            const resolved = extractDriveDirectUrl(parsed.nurseAvatarUrl);
-                            if (resolved && resolved !== localAvatar) {
-                                applyNurseAvatar(resolved, true, false);
-                            }
-                            syncedFromSource = true;
-                        }
+                    if (parsed && parsed.data && typeof parsed.data === "object") {
+                        syncedFromSource = applyCloudPayload(parsed.data) || syncedFromSource;
                     }
+                    syncedFromSource = applyCloudPayload(parsed) || syncedFromSource;
                 }
             }
 
@@ -427,28 +470,17 @@
                     "";
                 if (driveFileId && driveKey) {
                     const r = await fetch(
-                        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}`,
+                        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&key=${encodeURIComponent(driveKey)}&_t=${Date.now()}`,
                         { cache: "no-store" }
                     );
                     if (r.ok) {
                         const raw = await r.text();
                         let db = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
                         if (typeof db === "string") db = JSON.parse(db);
-                        if (db) {
-                            if (db.festivalTheme && FESTIVALS[db.festivalTheme]) {
-                                const localTheme = localStorage.getItem(STORAGE_KEY) || "default";
-                                if (db.festivalTheme !== localTheme) {
-                                    applyFestivalTheme(db.festivalTheme, true, false);
-                                }
-                            }
-                            if (typeof db.nurseAvatarUrl === "string" && db.nurseAvatarUrl.trim()) {
-                                const localAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || "";
-                                const resolved = extractDriveDirectUrl(db.nurseAvatarUrl);
-                                if (resolved && resolved !== localAvatar) {
-                                    applyNurseAvatar(resolved, true, false);
-                                }
-                            }
+                        if (db && db.data && typeof db.data === "object") {
+                            applyCloudPayload(db.data);
                         }
+                        applyCloudPayload(db);
                     }
                 }
             }
@@ -471,13 +503,30 @@
 
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") {
+                const saved = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
+                applyFestivalTheme(saved, false, false);
                 pullConfigFromCloud();
             }
         });
+
+        window.addEventListener("pageshow", () => {
+            const saved = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
+            applyFestivalTheme(saved, false, false);
+            pullConfigFromCloud();
+        });
+
+        document.addEventListener(
+            "pointerdown",
+            () => {
+                pullConfigFromCloud();
+            },
+            { once: true, passive: true }
+        );
     }
 
     function applyFestivalTheme(themeId, persist = true, syncCloud = false) {
-        const theme = FESTIVALS[themeId] ? FESTIVALS[themeId] : FESTIVALS.default;
+        const normalized = normalizeThemeId(themeId) || "default";
+        const theme = FESTIVALS[normalized] ? FESTIVALS[normalized] : FESTIVALS.default;
         const htmlEl = document.documentElement;
         htmlEl.setAttribute("data-festival-theme", theme.id);
 
@@ -598,12 +647,12 @@
             document.getElementById(id)?.addEventListener("click", () => {
                 setTimeout(() => {
                     syncAdminControlVisibility();
-                    const saved = localStorage.getItem(STORAGE_KEY) || "default";
+                    const saved = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
                     applyFestivalTheme(saved, false, false);
                 }, 150);
                 setTimeout(() => {
                     syncAdminControlVisibility();
-                    const saved = localStorage.getItem(STORAGE_KEY) || "default";
+                    const saved = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
                     applyFestivalTheme(saved, false, false);
                 }, 850);
             });
@@ -624,7 +673,7 @@
         const themeBtn = document.getElementById("themeToggleBtn");
         themeBtn?.addEventListener("click", () => {
             setTimeout(() => {
-                const saved = localStorage.getItem(STORAGE_KEY) || "default";
+                const saved = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
                 applyFestivalTheme(saved, false, false);
             }, 0);
         });
@@ -636,7 +685,7 @@
         let savedTheme = "default";
         let savedAvatar = DEFAULT_DRIVE_NURSE_URL;
         try {
-            savedTheme = localStorage.getItem(STORAGE_KEY) || "default";
+            savedTheme = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
             savedAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || DEFAULT_DRIVE_NURSE_URL;
         } catch (_) {}
 
@@ -648,6 +697,11 @@
         const observer = new MutationObserver(() => {
             const latestAvatar = localStorage.getItem(NURSE_AVATAR_KEY) || DEFAULT_DRIVE_NURSE_URL;
             applyNurseAvatar(latestAvatar, false, false);
+
+            const activeTheme = normalizeThemeId(localStorage.getItem(STORAGE_KEY) || "") || "default";
+            if (activeTheme !== "default" && !document.getElementById("festHeroShowcase")) {
+                renderHeroShowcase(FESTIVALS[activeTheme]);
+            }
         });
         observer.observe(document.body, { childList: true, subtree: true });
     }
@@ -659,8 +713,9 @@
             return true;
         },
         setThemeFromCloud: (id) => {
-            if (!id || !FESTIVALS[id]) return false;
-            applyFestivalTheme(id, true, false);
+            const normalized = normalizeThemeId(id);
+            if (!normalized || !FESTIVALS[normalized]) return false;
+            applyFestivalTheme(normalized, true, false);
             return true;
         },
         setNurseAvatar: (url) => {
