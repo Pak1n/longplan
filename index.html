@@ -2199,7 +2199,7 @@
         document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
             const newKeys = document.getElementById("customApiKeyInput").value.trim();
             const newClientId = document.getElementById("googleClientIdInput").value.trim();
-            const newAdminEmail = document.getElementById("adminGoogleEmailInput").value.trim().toLowerCase() || DEFAULT_ADMIN_GOOGLE_EMAIL;
+            const newAdminEmail = document.getElementById("adminGoogleEmailInput")?.value||"").trim().toLowerCase() || DEFAULT_ADMIN_GOOGLE_EMAIL;
             const newScriptUrl = document.getElementById("driveAppsScriptUrlInput").value.trim();
 
             localStorage.setItem("lp_gemini_api_keys", newKeys);
