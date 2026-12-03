@@ -1,10 +1,11 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Soft Effects + White Snow)
+   Med Plan Studio — Festival Themes Stylesheet (3D Festive Red-White + Snow)
    ============================================================================ */
 
 :root {
     --fest-accent: #0071E3;
     --fest-accent-hover: #0077ED;
+    --fest-btn-grad: linear-gradient(135deg, #0071E3 0%, #28A0F6 100%);
     --fest-badge-bg: rgba(0, 113, 227, 0.12);
     --fest-badge-text: #0071E3;
     --fest-card-border: rgba(0, 0, 0, 0.08);
@@ -14,24 +15,27 @@
 html[data-festival-theme="newyear"] {
     --fest-accent: #1D4ED8;
     --fest-accent-hover: #1E40AF;
+    --fest-btn-grad: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%);
     --fest-badge-bg: rgba(234, 179, 8, 0.16);
     --fest-badge-text: #A16207;
     --fest-card-border: rgba(234, 179, 8, 0.35);
 }
 
-/* ธีมคริสต์มาส */
+/* ธีมคริสต์มาส: แดงเทศกาล-ขาว-ทอง ละมุนสไตล์ 3D */
 html[data-festival-theme="christmas"] {
-    --fest-accent: #1B4332;
-    --fest-accent-hover: #0F3D2E;
-    --fest-badge-bg: rgba(215, 0, 21, 0.1);
-    --fest-badge-text: #B91C1C;
-    --fest-card-border: rgba(27, 67, 50, 0.28);
+    --fest-accent: #C81E2B;
+    --fest-accent-hover: #99131E;
+    --fest-btn-grad: linear-gradient(180deg, #E12D39 0%, #A61420 100%);
+    --fest-badge-bg: rgba(200, 30, 43, 0.12);
+    --fest-badge-text: #B41724;
+    --fest-card-border: rgba(200, 30, 43, 0.24);
 }
 
 /* ธีมตรุษจีน */
 html[data-festival-theme="chinesenewyear"] {
     --fest-accent: #C81E1E;
     --fest-accent-hover: #9B1C1C;
+    --fest-btn-grad: linear-gradient(180deg, #DC2626 0%, #991B1B 100%);
     --fest-badge-bg: rgba(245, 158, 11, 0.16);
     --fest-badge-text: #B45309;
     --fest-card-border: rgba(200, 30, 30, 0.28);
@@ -41,6 +45,7 @@ html[data-festival-theme="chinesenewyear"] {
 html[data-festival-theme="songkran"] {
     --fest-accent: #0284C7;
     --fest-accent-hover: #0369A1;
+    --fest-btn-grad: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%);
     --fest-badge-bg: rgba(244, 63, 94, 0.12);
     --fest-badge-text: #E11D48;
     --fest-card-border: rgba(2, 132, 199, 0.28);
@@ -55,7 +60,34 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
     border-color: var(--fest-card-border) !important;
 }
 
-/* เลเยอร์เอฟเฟกต์ตกแบบจางละมุน (ไม่บังการคลิกและไม่อ่านยาก) */
+html[data-festival-theme="christmas"] .apple-btn-primary {
+    background: var(--fest-btn-grad) !important;
+    box-shadow: 0 6px 18px rgba(166, 20, 32, 0.28) !important;
+}
+
+html[data-festival-theme="christmas"] .apple-nav {
+    border-bottom-color: rgba(200, 30, 43, 0.16) !important;
+}
+
+/* แบนเนอร์ 3D คริสต์มาสในหน้าหลัก (ไม่บังปุ่มและไม่อ่านยาก) */
+.fest-3d-banner {
+    display: none;
+}
+
+html[data-festival-theme="christmas"] .fest-3d-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(120deg, #B91C28 0%, #8F121D 65%, #6E0C15 100%);
+    color: #FFFFFF;
+    box-shadow: 0 10px 24px rgba(143, 18, 29, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+/* เลเยอร์หิมะสีขาวตกแบบจางละมุน */
 .fest-falling-layer {
     position: fixed;
     inset: 0;
@@ -69,8 +101,8 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
     top: -2rem;
     line-height: 1;
     color: #FFFFFF;
-    opacity: 0.42;
-    text-shadow: 0 1px 6px rgba(15, 23, 42, 0.24);
+    opacity: 0.38;
+    text-shadow: 0 1px 6px rgba(15, 23, 42, 0.22);
     z-index: 35;
     user-select: none;
     pointer-events: none;
@@ -82,8 +114,8 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
 
 html.dark .fest-fall-item {
     color: #F8FAFC;
-    opacity: 0.34;
-    text-shadow: 0 1px 5px rgba(255, 255, 255, 0.12);
+    opacity: 0.3;
+    text-shadow: 0 1px 5px rgba(255, 255, 255, 0.1);
 }
 
 @keyframes festFallDrift {
@@ -92,42 +124,40 @@ html.dark .fest-fall-item {
         opacity: 0;
     }
     15% {
-        opacity: 0.42;
+        opacity: 0.38;
     }
     85% {
-        opacity: 0.42;
+        opacity: 0.38;
     }
     100% {
-        transform: translate3d(var(--fest-drift-x, 20px), 106vh, 0) rotate(var(--fest-spin, 140deg));
+        transform: translate3d(var(--fest-drift-x, 18px), 106vh, 0) rotate(var(--fest-spin, 140deg));
         opacity: 0;
     }
 }
 
-/* ตัวละครน่ารักมุมล่างแบบจางละมุน */
+/* ตัวละคร 3D น่ารักมุมล่าง */
 .fest-mascot-buddy {
     position: fixed;
     bottom: 4.9rem;
     right: 1.15rem;
     z-index: 39;
     pointer-events: none;
-    font-size: 1.65rem;
     line-height: 1;
-    opacity: 0.72;
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.1));
-    animation: festBuddyBob 3s ease-in-out infinite;
+    opacity: 0.88;
+    filter: drop-shadow(0 8px 16px rgba(143, 18, 29, 0.2));
+    animation: festBuddyBob 2.8s ease-in-out infinite;
 }
 
 @media (min-width: 640px) {
     .fest-mascot-buddy {
         bottom: 5.75rem;
         right: 1.85rem;
-        font-size: 1.9rem;
     }
 }
 
 @keyframes festBuddyBob {
     0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-    50% { transform: translateY(-4px) rotate(2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
 }
 
 @keyframes festFloatSlow {
@@ -155,7 +185,7 @@ html.dark .fest-fall-item {
     gap: 0.5rem;
     padding: 0.55rem 0.95rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     color: #1D1D1F;
     border: 1px solid var(--fest-card-border);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
