@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Festival Themes Stylesheet (Admin Controlled)
+   Med Plan Studio — Festival Themes Stylesheet (Admin Controlled + Effects)
    ============================================================================ */
 
 :root {
@@ -10,7 +10,7 @@
     --fest-card-border: rgba(0, 0, 0, 0.08);
 }
 
-/* ธีมปีใหม่ (ทอง-น้ำเงินกรมท่า) */
+/* ธีมปีใหม่ */
 html[data-festival-theme="newyear"] {
     --fest-accent: #1D4ED8;
     --fest-accent-hover: #1E40AF;
@@ -19,7 +19,7 @@ html[data-festival-theme="newyear"] {
     --fest-card-border: rgba(234, 179, 8, 0.45);
 }
 
-/* ธีมคริสต์มาส (เขียวเข้ม-แดง-ครีมทอง) */
+/* ธีมคริสต์มาส */
 html[data-festival-theme="christmas"] {
     --fest-accent: #1B4332;
     --fest-accent-hover: #0F3D2E;
@@ -28,7 +28,7 @@ html[data-festival-theme="christmas"] {
     --fest-card-border: rgba(27, 67, 50, 0.35);
 }
 
-/* ธีมตรุษจีน (แดงมงคล-ทองคำ) */
+/* ธีมตรุษจีน */
 html[data-festival-theme="chinesenewyear"] {
     --fest-accent: #C81E1E;
     --fest-accent-hover: #9B1C1C;
@@ -37,7 +37,7 @@ html[data-festival-theme="chinesenewyear"] {
     --fest-card-border: rgba(200, 30, 30, 0.35);
 }
 
-/* ธีมสงกรานต์ (ฟ้าเทอร์ควอยซ์-ปะการังสดใส) */
+/* ธีมสงกรานต์ */
 html[data-festival-theme="songkran"] {
     --fest-accent: #0284C7;
     --fest-accent-hover: #0369A1;
@@ -53,6 +53,68 @@ html[data-festival-theme]:not([data-festival-theme="default"]) {
 
 html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
     border-color: var(--fest-card-border) !important;
+}
+
+/* เลเยอร์เอฟเฟกต์ตกจากด้านบน (ไม่บังการคลิก) */
+.fest-falling-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 30;
+}
+
+.fest-fall-item {
+    position: absolute;
+    top: -2.5rem;
+    user-select: none;
+    will-change: transform, opacity;
+    animation-name: festFallDrift;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes festFallDrift {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.92;
+    }
+    88% {
+        opacity: 0.92;
+    }
+    100% {
+        transform: translate3d(var(--fest-drift-x, 28px), 108vh, 0) rotate(var(--fest-spin, 180deg));
+        opacity: 0;
+    }
+}
+
+/* ตัวละครน่ารักประจำเทศกาลมุมล่าง (ขยับเบาๆ ไม่บังปุ่มแชทขวาล่าง) */
+.fest-mascot-buddy {
+    position: fixed;
+    bottom: 4.9rem;
+    right: 1.15rem;
+    z-index: 39;
+    pointer-events: none;
+    font-size: 1.85rem;
+    line-height: 1;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.14));
+    animation: festBuddyBob 2.6s ease-in-out infinite;
+}
+
+@media (min-width: 640px) {
+    .fest-mascot-buddy {
+        bottom: 5.75rem;
+        right: 1.85rem;
+        font-size: 2.15rem;
+    }
+}
+
+@keyframes festBuddyBob {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
 }
 
 @keyframes festFloatSlow {
@@ -152,4 +214,12 @@ html.dark .fest-menu-popover {
     border-radius: 9999px;
     flex-shrink: 0;
     animation: festFloatSlow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fest-fall-item,
+    .fest-mascot-buddy,
+    .fest-dot {
+        animation: none !important;
+    }
 }
