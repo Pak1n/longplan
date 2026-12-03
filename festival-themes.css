@@ -67,7 +67,13 @@ html[data-festival-theme]:not([data-festival-theme="default"]) .apple-card {
 .fest-fall-item {
     position: absolute;
     top: -2.5rem;
+    font-size: 24px !important;
+    line-height: 1;
+    opacity: 0.95 !important;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    z-index: 35;
     user-select: none;
+    pointer-events: none;
     will-change: transform, opacity;
     animation-name: festFallDrift;
     animation-timing-function: linear;
