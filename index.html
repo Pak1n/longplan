@@ -5731,6 +5731,8 @@ ${fieldsSummary}`;
             if (!sec) return;
             sec.classList.remove("hidden");
 
+            async function saveCurrentCaseToHistory(notifyUser = true) {
+
             const meta = appState.extractedCaseMeta || {};
             const nowStr = new Date().toLocaleString("th-TH", { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
 
