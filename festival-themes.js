@@ -735,5 +735,5 @@ async function pullConfigFromCloud() {
     s.src = "./pdf-to-svg.js";
     s.async = true;
     document.head.appendChild(s);
-})();
+   })();
 })();
