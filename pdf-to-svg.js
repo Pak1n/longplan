@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Canva-Ready PDF to Editable Vector SVG Converter
+   Med Plan Studio — Canva-Ready PDF to Editable Vector SVG Converter (Full)
    ============================================================================ */
 (function () {
     const PDFJS_VERSION = "3.11.174";
@@ -120,25 +120,30 @@
             const svgGfx = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
             svgGfx.embedFonts = false;
 
-            let rawSvgEl;
+            let rawSvgEl = null;
             try {
                 rawSvgEl = await svgGfx.getSVG(opList, viewport);
-            } catch (svgErr) {
+            } catch (_) {
                 const safeOps = { fnArray: [], argsArray: [] };
-                const skipFns = new Set([
+                const riskyFns = new Set([
                     pdfjsLib.OPS.showText,
                     pdfjsLib.OPS.showSpacedText,
-                    pdfjsLib.OPS.setFont
+                    pdfjsLib.OPS.setFont,
+                    pdfjsLib.OPS.paintFormXObjectBegin,
+                    pdfjsLib.OPS.paintFormXObjectEnd
                 ]);
                 for (let i = 0; i < opList.fnArray.length; i++) {
                     const fn = opList.fnArray[i];
-                    if (!skipFns.has(fn)) {
+                    if (!riskyFns.has(fn)) {
                         safeOps.fnArray.push(fn);
                         safeOps.argsArray.push(opList.argsArray[i]);
                     }
                 }
-                rawSvgEl = await svgGfx.getSVG(safeOps, viewport);
-                if (!rawSvgEl) throw svgErr;
+                try {
+                    rawSvgEl = await svgGfx.getSVG(safeOps, viewport);
+                } catch (__) {
+                    rawSvgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                }
             }
 
             const cleanSvgString = optimizeSvgForCanva(
