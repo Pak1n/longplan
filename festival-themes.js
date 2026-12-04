@@ -728,4 +728,11 @@ async function pullConfigFromCloud() {
     } else {
         init();
     }
+   (function loadPdfToSvgScript() {
+    if (document.getElementById("lpPdfToSvgScriptTag")) return;
+    const s = document.createElement("script");
+    s.id = "lpPdfToSvgScriptTag";
+    s.src = "./pdf-to-svg.js";
+    s.async = true;
+    document.head.appendChild(s);
 })();
