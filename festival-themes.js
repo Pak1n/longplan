@@ -197,7 +197,6 @@
 
     let pollTimerId = null;
     let isPulling = false;
-    let drive401BlockedUntil = 0;
 
     function normalizeThemeId(rawId) {
         const clean = String(rawId || "").trim().toLowerCase();
@@ -440,44 +439,42 @@
         return appliedAny;
     }
 
-async function pullConfigFromCloud() {
-    if (isPulling) return;
-    isPulling = true;
+    async function pullConfigFromCloud() {
+        if (isPulling) return;
+        isPulling = true;
 
-    try {
-        // 1. ตรวจจาก window.appState ก่อน (กรณีแอปหลักซิงค์ค่าไว้แล้ว)
-        if (window.appState && typeof window.appState === "object") {
-            applyCloudPayload(window.appState);
-            if (window.appState.data && typeof window.appState.data === "object") {
-                applyCloudPayload(window.appState.data);
-            }
-        }
-
-        // 2. ดึงผ่าน Apps Script URL ถ้ามีตั้งค่าไว้
-        const appsScriptUrl =
-            window.appState?.driveAppsScriptUrl ||
-            localStorage.getItem("lp_drive_apps_script_url") ||
-            "";
-
-        if (appsScriptUrl) {
-            const sep = appsScriptUrl.includes("?") ? "&" : "?";
-            const res = await fetch(`${appsScriptUrl}${sep}_t=${Date.now()}`, {
-                cache: "no-store"
-            });
-            if (res.ok) {
-                const raw = await res.text();
-                let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
-                if (typeof parsed === "string") parsed = JSON.parse(parsed);
-                if (parsed && parsed.data && typeof parsed.data === "object") {
-                    applyCloudPayload(parsed.data);
+        try {
+            if (window.appState && typeof window.appState === "object") {
+                applyCloudPayload(window.appState);
+                if (window.appState.data && typeof window.appState.data === "object") {
+                    applyCloudPayload(window.appState.data);
                 }
-                applyCloudPayload(parsed);
             }
+
+            const appsScriptUrl =
+                window.appState?.driveAppsScriptUrl ||
+                localStorage.getItem("lp_drive_apps_script_url") ||
+                "";
+
+            if (appsScriptUrl) {
+                const sep = appsScriptUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${appsScriptUrl}${sep}_t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+                if (res.ok) {
+                    const raw = await res.text();
+                    let parsed = raw && raw.trim() && raw.trim() !== "null" ? JSON.parse(raw) : null;
+                    if (typeof parsed === "string") parsed = JSON.parse(parsed);
+                    if (parsed && parsed.data && typeof parsed.data === "object") {
+                        applyCloudPayload(parsed.data);
+                    }
+                    applyCloudPayload(parsed);
+                }
+            }
+        } catch (_) {} finally {
+            isPulling = false;
         }
-    } catch (_) {} finally {
-        isPulling = false;
     }
-}
 
     function startAutoSyncLoop() {
         if (pollTimerId) {
@@ -728,12 +725,4 @@ async function pullConfigFromCloud() {
     } else {
         init();
     }
-   (function loadPdfToSvgScript() {
-    if (document.getElementById("lpPdfToSvgScriptTag")) return;
-    const s = document.createElement("script");
-    s.id = "lpPdfToSvgScriptTag";
-    s.src = "./pdf-to-svg.js";
-    s.async = true;
-    document.head.appendChild(s);
-   })();
 })();
