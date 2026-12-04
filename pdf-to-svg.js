@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Canva-Ready PDF to Editable Vector SVG Converter
+   Med Plan Studio — Canva-Ready PDF to Editable Vector SVG Converter (Safe Mode)
    ============================================================================ */
 (function () {
     const PDFJS_VERSION = "3.11.174";
@@ -37,7 +37,6 @@
         return pdfJsLoadingPromise;
     }
 
-    // ปรับแต่ง SVG ให้ Canva นำเข้าแล้วแก้ข้อความ/สี/ชิ้นส่วนได้ครบ
     function optimizeSvgForCanva(svgElement, width, height, options = {}) {
         const { removeBackgroundRect = false, flattenGroups = true } = options;
 
@@ -48,31 +47,32 @@
         svgElement.setAttribute("height", `${height}px`);
         svgElement.removeAttribute("style");
 
-        // ลบ clipPath ที่ซ้อนเกินจำเป็นซึ่งบางครั้งทำให้ Canva ล็อกการคลิกแก้ชิ้นส่วนด้านใน
         if (flattenGroups) {
             svgElement.querySelectorAll("g[clip-path]").forEach((g) => {
                 g.removeAttribute("clip-path");
             });
         }
 
-        // แปลง <tspan> หรือ <text> ให้มีฟอนต์มาตรฐานที่ Canva อ่านและแก้ได้ง่าย
         svgElement.querySelectorAll("text").forEach((textEl) => {
             const currentFont = textEl.getAttribute("font-family") || "";
             if (!currentFont || currentFont.includes("g_d0_")) {
                 textEl.setAttribute("font-family", "Prompt, Sarabun, Arial, sans-serif");
             }
-            // ลบ style ซ้อนที่อาจขวางการแก้สีใน Canva
             if (textEl.style && textEl.style.fill && !textEl.getAttribute("fill")) {
                 textEl.setAttribute("fill", textEl.style.fill);
             }
         });
 
-        // ตัวเลือก: ลบพื้นหลังสีขาวแผ่นใหญ่สุดออก เพื่อให้วางบนพื้นหลัง Canva ได้อิสระ
         if (removeBackgroundRect) {
             const rects = Array.from(svgElement.querySelectorAll("rect, path"));
             for (const el of rects) {
                 const fill = (el.getAttribute("fill") || "").toLowerCase();
-                if (fill === "#ffffff" || fill === "#fff" || fill === "rgb(255,255,255)" || fill === "rgb(255, 255, 255)") {
+                if (
+                    fill === "#ffffff" ||
+                    fill === "#fff" ||
+                    fill === "rgb(255,255,255)" ||
+                    fill === "rgb(255, 255, 255)"
+                ) {
                     const bboxW = parseFloat(el.getAttribute("width") || "0");
                     const bboxH = parseFloat(el.getAttribute("height") || "0");
                     if (bboxW >= width * 0.95 && bboxH >= height * 0.95) {
@@ -96,7 +96,9 @@
         const arrayBuffer = await file.arrayBuffer();
         const loadingTask = pdfjsLib.getDocument({
             data: arrayBuffer,
-            fontExtraProperties: true
+            disableFontFace: true,
+            useSystemFonts: true,
+            stopAtErrors: false
         });
 
         currentPdfDoc = await loadingTask.promise;
@@ -116,9 +118,34 @@
             const opList = await page.getOperatorList();
 
             const svgGfx = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
-            svgGfx.embedFonts = true;
+            // ปิด embedFonts เพื่อเลี่ยง null.subarray ในบางฟอนต์ของ PDF
+            svgGfx.embedFonts = false;
 
-            const rawSvgEl = await svgGfx.getSVG(opList, viewport);
+            let rawSvgEl;
+            try {
+                rawSvgEl = await svgGfx.getSVG(opList, viewport);
+            } catch (svgErr) {
+                // สำรองกรณีบาง operator พิเศษทำให้ getSVG ล้มเหลว: กรอง operator ที่เป็นปัญหาออก
+                const safeOps = {
+                    fnArray: [],
+                    argsArray: []
+                };
+                const skipFns = new Set([
+                    pdfjsLib.OPS.showText,
+                    pdfjsLib.OPS.showSpacedText,
+                    pdfjsLib.OPS.setFont
+                ]);
+                for (let i = 0; i < opList.fnArray.length; i++) {
+                    const fn = opList.fnArray[i];
+                    if (!skipFns.has(fn)) {
+                        safeOps.fnArray.push(fn);
+                        safeOps.argsArray.push(opList.argsArray[i]);
+                    }
+                }
+                rawSvgEl = await svgGfx.getSVG(safeOps, viewport);
+                if (!rawSvgEl) throw svgErr;
+            }
+
             const cleanSvgString = optimizeSvgForCanva(
                 rawSvgEl,
                 Math.round(viewport.width),
@@ -158,7 +185,6 @@
     function buildPdfToSvgUI() {
         if (document.getElementById("lpPdfSvgLauncherBtn")) return;
 
-        // ปุ่มลอยสำหรับเปิดเครื่องมือแปลง PDF -> SVG (มุมซ้ายล่าง เหนือปุ่มธีมแอดมิน)
         const launcher = document.createElement("button");
         launcher.type = "button";
         launcher.id = "lpPdfSvgLauncherBtn";
@@ -167,7 +193,6 @@
             "position:fixed;bottom:16px;left:16px;z-index:44;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;border:1px solid rgba(0,0,0,0.12);background:rgba(255,255,255,0.96);color:#1D1D1F;font-size:0.75rem;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,0.14);backdrop-filter:blur(12px);cursor:pointer;transition:transform 0.15s ease;";
         document.body.appendChild(launcher);
 
-        // หน้าต่าง Modal
         const modal = document.createElement("div");
         modal.id = "lpPdfSvgModal";
         modal.className = "hidden";
@@ -263,6 +288,7 @@
             }
 
             statusEl.style.display = "block";
+            statusEl.style.color = "#0071E3";
             statusEl.textContent = "กำลังโหลดเอนจิน Vector และแปลงหน้า PDF...";
             actionsEl.style.display = "none";
             previewGrid.innerHTML = "";
