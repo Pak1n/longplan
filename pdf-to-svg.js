@@ -1,5 +1,5 @@
 /* ============================================================================
-   Med Plan Studio — Canva-Ready PDF to Editable Vector SVG Converter (Safe Mode)
+   Med Plan Studio — Canva-Ready PDF to Editable Vector SVG Converter
    ============================================================================ */
 (function () {
     const PDFJS_VERSION = "3.11.174";
@@ -9,7 +9,7 @@
     let pdfJsLoadingPromise = null;
     let currentPdfDoc = null;
     let currentFileName = "document";
-    let convertedPages = []; // [{ pageNum, svgString, width, height }]
+    let convertedPages = [];
 
     function loadPdfJs() {
         if (window.pdfjsLib) {
@@ -118,18 +118,13 @@
             const opList = await page.getOperatorList();
 
             const svgGfx = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
-            // ปิด embedFonts เพื่อเลี่ยง null.subarray ในบางฟอนต์ของ PDF
             svgGfx.embedFonts = false;
 
             let rawSvgEl;
             try {
                 rawSvgEl = await svgGfx.getSVG(opList, viewport);
             } catch (svgErr) {
-                // สำรองกรณีบาง operator พิเศษทำให้ getSVG ล้มเหลว: กรอง operator ที่เป็นปัญหาออก
-                const safeOps = {
-                    fnArray: [],
-                    argsArray: []
-                };
+                const safeOps = { fnArray: [], argsArray: [] };
                 const skipFns = new Set([
                     pdfjsLib.OPS.showText,
                     pdfjsLib.OPS.showSpacedText,
@@ -183,7 +178,8 @@
     }
 
     function buildPdfToSvgUI() {
-        if (document.getElementById("lpPdfSvgLauncherBtn")) return;
+        document.getElementById("lpPdfSvgLauncherBtn")?.remove();
+        document.getElementById("lpPdfSvgModal")?.remove();
 
         const launcher = document.createElement("button");
         launcher.type = "button";
@@ -197,7 +193,7 @@
         modal.id = "lpPdfSvgModal";
         modal.className = "hidden";
         modal.style.cssText =
-            "position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0.5);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+            "position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0.5);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;";
 
         modal.innerHTML = `
             <div id="lpPdfSvgCard" style="width:100%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;border-radius:22px;background:#FFFFFF;color:#1D1D1F;box-shadow:0 28px 60px rgba(0,0,0,0.3);overflow:hidden;">
@@ -269,14 +265,33 @@
             }
         }
 
-        launcher.addEventListener("click", () => {
+        function openPdfModal() {
             syncDarkTheme();
             modal.classList.remove("hidden");
+            modal.style.display = "flex";
+        }
+
+        function closePdfModal() {
+            modal.classList.add("hidden");
+            modal.style.display = "none";
+        }
+
+        launcher.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openPdfModal();
         });
 
-        closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+        closeBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closePdfModal();
+        });
+
         modal.addEventListener("click", (e) => {
-            if (e.target === modal) modal.classList.add("hidden");
+            if (e.target === modal) {
+                closePdfModal();
+            }
         });
 
         downloadAllBtn.addEventListener("click", downloadAllSvgsSequentially);
